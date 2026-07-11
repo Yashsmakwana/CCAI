@@ -1,0 +1,128 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
+import 'package:careercraft/features/career_path/domain/entities/interview_evaluation_result.dart';
+import 'package:careercraft/features/career_path/domain/repositories/ai_coach_repository.dart';
+import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
+import 'package:careercraft/features/career_path/domain/entities/roadmap.dart';
+import 'package:careercraft/features/career_path/domain/entities/roadmap_node.dart';
+import 'package:careercraft/features/career_path/presentation/interview_controller.dart';
+import '../../helpers/fake_storage_repository.dart';
+
+class MockAICoachRepository implements AICoachRepository {
+  bool shouldFail = false;
+  InterviewEvaluationResult? nextResult;
+
+  @override
+  Future<InterviewEvaluationResult> evaluateInterviewState({
+    required CareerDNA currentDna,
+    required List<Map<String, String>> chatHistory,
+  }) async {
+    if (shouldFail) throw Exception('API Error');
+    if (nextResult != null) return nextResult!;
+    
+    return InterviewEvaluationResult(
+      assistantResponse: 'Default response',
+      updatedCareerDNA: currentDna,
+      identifiedInformationGaps: [],
+      nextQuestion: 'Default next question',
+      sufficientForRoadmap: false,
+      completionReason: '',
+    );
+  }
+
+  // Not used in these tests
+  @override Future<Roadmap> generateRoadmapSkeleton(CareerDNA dna) async => throw UnimplementedError();
+  @override Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna) async => throw UnimplementedError();
+}
+
+void main() {
+  late MockAICoachRepository mockAiRepo;
+  late StorageRepository fakeStorage;
+
+  setUp(() {
+    mockAiRepo = MockAICoachRepository();
+    fakeStorage = FakeStorageRepository();
+  });
+
+  ProviderContainer createContainer() {
+    final container = ProviderContainer(
+      overrides: [
+        interviewControllerProvider.overrideWith((ref) => InterviewController(mockAiRepo, fakeStorage)),
+      ],
+    );
+    container.listen(interviewControllerProvider, (_, __) {});
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  test('incomplete CareerDNA does not complete', () async {
+    mockAiRepo.nextResult = InterviewEvaluationResult(
+      assistantResponse: 'Welcome!',
+      updatedCareerDNA: CareerDNA(targetRole: 'Flutter Dev'), // Incomplete
+      identifiedInformationGaps: ['currentProficiency'],
+      nextQuestion: 'What is your level?',
+      sufficientForRoadmap: false,
+      completionReason: '',
+    );
+
+    final container = createContainer();
+    
+    // Wait for initial load
+    await Future.delayed(Duration.zero);
+
+    final state = container.read(interviewControllerProvider);
+    expect(state.dna.targetRole, 'Flutter Dev');
+    expect(state.isReadyForRoadmap, false);
+    expect(state.chatHistory.length, 1); // Only assistant's welcome
+  });
+
+  test('sufficiently populated CareerDNA can complete', () async {
+    mockAiRepo.nextResult = InterviewEvaluationResult(
+      assistantResponse: 'Great!',
+      updatedCareerDNA: CareerDNA(
+        targetRole: 'Flutter Dev',
+        currentProficiency: 'Intermediate',
+        backgroundSkills: ['Dart', 'UI'],
+      ),
+      identifiedInformationGaps: [],
+      nextQuestion: '',
+      sufficientForRoadmap: true,
+      completionReason: 'All set',
+    );
+
+    final container = createContainer();
+    await Future.delayed(Duration.zero);
+
+    final state = container.read(interviewControllerProvider);
+    expect(state.isReadyForRoadmap, true);
+    expect(state.dna.currentProficiency, 'Intermediate');
+  });
+
+  test('repository/provider failures produce recoverable UI state', () async {
+    mockAiRepo.shouldFail = true;
+    final container = createContainer();
+    await Future.delayed(Duration.zero);
+
+    var state = container.read(interviewControllerProvider);
+    expect(state.error, contains('API Error'));
+    expect(state.isLoading, false);
+
+    // Recover by fixing repo and sending a message
+    mockAiRepo.shouldFail = false;
+    mockAiRepo.nextResult = InterviewEvaluationResult(
+      assistantResponse: 'Recovered!',
+      updatedCareerDNA: CareerDNA(),
+      identifiedInformationGaps: [],
+      nextQuestion: 'Next?',
+      sufficientForRoadmap: false,
+      completionReason: '',
+    );
+
+    await container.read(interviewControllerProvider.notifier).sendMessage('Retry');
+    
+    state = container.read(interviewControllerProvider);
+    expect(state.error, null); // Error cleared
+    expect(state.chatHistory.last['content'], contains('Recovered!'));
+  });
+}

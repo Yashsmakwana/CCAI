@@ -1,60 +1,39 @@
-# CareerCraft AI Tasks
+# CareerCraft AI MVP Tasks
 
 ## Current Sprint
-
-Sprint 0
-
----
-
-## In Progress
-
-None
+MVP Sprint (5 Days)
 
 ---
 
-## Next Tasks
+## Day 1: Domain & Foundation (Today)
+- [ ] Update tracking docs (ROADMAP, TASKS)
+- [ ] Define Domain Models: CareerDNA, Roadmap, RoadmapNode
+- [ ] Define Interfaces: AILayer, StorageLayer
+- [ ] Scaffold Isar Collections & Run build_runner
+- [ ] Setup Dependency Injection for Storage
 
-- [ ] Initialize Flutter project
-- [ ] Configure Melos/workspace (optional)
-- [ ] Configure Riverpod
-- [ ] Configure GoRouter
-- [ ] Setup Material 3 Theme
-- [ ] Configure Isar
-- [ ] Configure Supabase
-- [ ] Dependency Injection
-- [ ] Logging
-- [ ] Environment Config
+## Day 2: AI & Interview Engine
+- [ ] Implement DioAICoachRepository
+- [ ] Develop System Prompts for Interview Engine
+- [ ] Wire UI to AI (Chat interface)
+- [ ] Detect "Completion" (confidence > threshold)
 
----
+## Day 3: Roadmap Generation & Skeleton UI
+- [ ] Generate Roadmap Skeleton from CareerDNA
+- [ ] Parse structured JSON response
+- [ ] Build Gamified Path UI (Locked vs Unlocked)
 
-## Backlog
+## Day 4: Node Expansion & Progression
+- [ ] Implement Deep Detail Generation (unlocking nodes)
+- [ ] Build Node Details UI
+- [ ] Implement Progression Logic (unlocking next nodes)
 
-### Authentication
-
-- [ ] Login
-- [ ] Register
-- [ ] Google Sign In
-
-### Career DNA
-
-- [ ] Interview Engine
-- [ ] Confidence Engine
-- [ ] Dynamic Questions
-
-### Roadmap
-
-- [ ] Graph Engine
-- [ ] Node Engine
-- [ ] Unlock Engine
-
-### Memory
-
-- [ ] Memory Extraction
-- [ ] Embeddings
-- [ ] Semantic Search
+## Day 5: Polish & Handoff
+- [ ] Error handling & Loading states
+- [ ] Micro-animations
+- [ ] Final code cleanup
 
 ---
 
 ## Completed
-
-None
+- [x] Phase 0 - Foundation setup (Riverpod, GoRouter, DI, Env, Network, Material 3)

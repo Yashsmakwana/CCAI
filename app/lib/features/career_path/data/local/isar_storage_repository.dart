@@ -1,0 +1,75 @@
+import 'package:isar/isar.dart';
+import '../../domain/entities/career_dna.dart';
+import '../../domain/entities/roadmap.dart';
+import '../../domain/repositories/storage_repository.dart';
+import 'models/career_dna_isar.dart';
+import 'models/chat_history_isar.dart';
+import 'models/roadmap_isar.dart';
+
+class IsarStorageRepository implements StorageRepository {
+  final Isar isar;
+
+  IsarStorageRepository(this.isar);
+
+  @override
+  Future<void> saveCareerDNA(CareerDNA dna) async {
+    final isarDna = CareerDnaIsar.fromEntity(dna);
+    // Keep only one DNA record for MVP
+    isarDna.id = 1;
+    await isar.writeTxn(() async {
+      await isar.careerDnaIsars.put(isarDna);
+    });
+  }
+
+  @override
+  Future<CareerDNA?> getCareerDNA() async {
+    final isarDna = await isar.careerDnaIsars.get(1);
+    return isarDna?.toEntity();
+  }
+
+  @override
+  Future<void> saveRoadmap(Roadmap roadmap) async {
+    final isarRoadmap = RoadmapIsar.fromEntity(roadmap);
+    isarRoadmap.id = 1;
+    await isar.writeTxn(() async {
+      await isar.roadmapIsars.put(isarRoadmap);
+    });
+  }
+
+  @override
+  Future<Roadmap?> getRoadmap() async {
+    final isarRoadmap = await isar.roadmapIsars.get(1);
+    return isarRoadmap?.toEntity();
+  }
+
+  @override
+  Future<void> saveChatHistory(List<Map<String, String>> history) async {
+    final flatList = history.map((e) => "${e['role']}|${e['content']}").toList();
+    final isarHistory = ChatHistoryIsar()..id = 1..messages = flatList;
+    
+    await isar.writeTxn(() async {
+      await isar.chatHistoryIsars.put(isarHistory);
+    });
+  }
+
+  @override
+  Future<List<Map<String, String>>> getChatHistory() async {
+    final isarHistory = await isar.chatHistoryIsars.get(1);
+    if (isarHistory == null || isarHistory.messages == null) return [];
+    
+    return isarHistory.messages!.map((msg) {
+      final parts = msg.split('|');
+      return {
+        'role': parts.first,
+        'content': parts.sublist(1).join('|'),
+      };
+    }).toList();
+  }
+
+  @override
+  Future<void> clearAll() async {
+    await isar.writeTxn(() async {
+      await isar.clear();
+    });
+  }
+}

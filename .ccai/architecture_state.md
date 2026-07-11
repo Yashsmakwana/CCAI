@@ -44,6 +44,10 @@ Architecture Drift
 
 None
 
+Dependency Injection
+
+GetIt (Manual) - Decided due to version conflict with injectable_generator and isar_generator
+
 Known Violations
 
 None

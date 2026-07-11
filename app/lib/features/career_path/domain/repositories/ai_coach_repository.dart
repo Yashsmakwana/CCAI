@@ -1,0 +1,19 @@
+import '../entities/career_dna.dart';
+import '../entities/roadmap.dart';
+import '../entities/roadmap_node.dart';
+import '../entities/interview_evaluation_result.dart';
+
+abstract class AICoachRepository {
+  /// Evaluates current DNA and conversation to ask the next question,
+  /// or returns a completed DNA if confidence threshold is met.
+  Future<InterviewEvaluationResult> evaluateInterviewState({
+    required CareerDNA currentDna,
+    required List<Map<String, String>> chatHistory,
+  });
+
+  /// Generates the initial high-level roadmap skeleton
+  Future<Roadmap> generateRoadmapSkeleton(CareerDNA dna);
+
+  /// Expands a locked roadmap node into deep detail
+  Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna);
+}

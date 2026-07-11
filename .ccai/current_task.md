@@ -1,23 +1,23 @@
 # Current Task
 
-No active task.
+Phase 0 Dependency Setup
 
 Next Task
 
-Initialize Flutter project.
+Proceed to Phase 1 (User System/Auth)
 
 Current Phase
 
-Phase 0
+Phase 1
 
 Current Sprint
 
-Sprint 0
+Sprint 1
 
 Status
 
-Ready
+Completed
 
 Notes
 
-Waiting for implementation.
+Flutter project initialized. Dependencies configured (Option B: removed injectable, retained GetIt and Isar).
