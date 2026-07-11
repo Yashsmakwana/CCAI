@@ -51,7 +51,7 @@ void main() {
         interviewControllerProvider.overrideWith((ref) => InterviewController(mockAiRepo, fakeStorage)),
       ],
     );
-    container.listen(interviewControllerProvider, (_, __) {});
+    container.listen(interviewControllerProvider, (previous, next) {});
     addTearDown(container.dispose);
     return container;
   }

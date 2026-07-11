@@ -42,7 +42,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
         children: [
           if (state.error != null)
             Container(
-              color: Colors.red.withOpacity(0.2),
+              color: Colors.red.withAlpha(51),
               padding: const EdgeInsets.all(8),
               child: Text(state.error!, style: const TextStyle(color: Colors.red)),
             ),

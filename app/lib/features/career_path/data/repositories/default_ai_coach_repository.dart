@@ -6,7 +6,6 @@ import '../../domain/entities/career_dna.dart';
 import '../../domain/entities/roadmap.dart';
 import '../../domain/entities/roadmap_node.dart';
 import '../../domain/repositories/ai_coach_repository.dart';
-import 'dart:convert';
 import '../../domain/entities/interview_evaluation_result.dart';
 import '../../domain/services/interview_completion_policy.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/interview_prompt.dart';

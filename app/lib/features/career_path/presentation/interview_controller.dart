@@ -87,8 +87,7 @@ class InterviewController extends StateNotifier<InterviewState> {
     final updatedHistory = List<Map<String, String>>.from(state.chatHistory)
       ..add({
         'role': 'assistant',
-        'content': result.assistantResponse +
-            (result.nextQuestion.isNotEmpty ? '\n\n' + result.nextQuestion : '')
+        'content': '${result.assistantResponse}${result.nextQuestion.isNotEmpty ? '\n\n${result.nextQuestion}' : ''}'
       });
 
     await _storageRepo.saveCareerDNA(result.updatedCareerDNA);
