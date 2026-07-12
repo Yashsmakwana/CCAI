@@ -8,8 +8,8 @@ abstract class StorageRepository {
   Future<void> saveRoadmap(Roadmap roadmap);
   Future<Roadmap?> getRoadmap();
   
-  Future<void> saveChatHistory(List<Map<String, String>> history);
-  Future<List<Map<String, String>>> getChatHistory();
+  Future<void> saveChatState(List<Map<String, String>> history, String status);
+  Future<Map<String, dynamic>> getChatState();
   
   Future<void> clearAll();
 }

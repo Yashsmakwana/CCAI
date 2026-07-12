@@ -21,6 +21,11 @@ const ChatHistoryIsarSchema = CollectionSchema(
       id: 0,
       name: r'messages',
       type: IsarType.stringList,
+    ),
+    r'status': PropertySchema(
+      id: 1,
+      name: r'status',
+      type: IsarType.string,
     )
   },
   estimateSize: _chatHistoryIsarEstimateSize,
@@ -55,6 +60,7 @@ int _chatHistoryIsarEstimateSize(
       }
     }
   }
+  bytesCount += 3 + object.status.length * 3;
   return bytesCount;
 }
 
@@ -65,6 +71,7 @@ void _chatHistoryIsarSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeStringList(offsets[0], object.messages);
+  writer.writeString(offsets[1], object.status);
 }
 
 ChatHistoryIsar _chatHistoryIsarDeserialize(
@@ -76,6 +83,7 @@ ChatHistoryIsar _chatHistoryIsarDeserialize(
   final object = ChatHistoryIsar();
   object.id = id;
   object.messages = reader.readStringList(offsets[0]);
+  object.status = reader.readString(offsets[1]);
   return object;
 }
 
@@ -88,6 +96,8 @@ P _chatHistoryIsarDeserializeProp<P>(
   switch (propertyId) {
     case 0:
       return (reader.readStringList(offset)) as P;
+    case 1:
+      return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -486,6 +496,142 @@ extension ChatHistoryIsarQueryFilter
       );
     });
   }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'status',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'status',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'status',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterFilterCondition>
+      statusIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'status',
+        value: '',
+      ));
+    });
+  }
 }
 
 extension ChatHistoryIsarQueryObject
@@ -495,7 +641,20 @@ extension ChatHistoryIsarQueryLinks
     on QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QFilterCondition> {}
 
 extension ChatHistoryIsarQuerySortBy
-    on QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QSortBy> {}
+    on QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QSortBy> {
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterSortBy> sortByStatus() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'status', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterSortBy>
+      sortByStatusDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'status', Sort.desc);
+    });
+  }
+}
 
 extension ChatHistoryIsarQuerySortThenBy
     on QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QSortThenBy> {
@@ -510,6 +669,19 @@ extension ChatHistoryIsarQuerySortThenBy
       return query.addSortBy(r'id', Sort.desc);
     });
   }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterSortBy> thenByStatus() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'status', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QAfterSortBy>
+      thenByStatusDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'status', Sort.desc);
+    });
+  }
 }
 
 extension ChatHistoryIsarQueryWhereDistinct
@@ -518,6 +690,13 @@ extension ChatHistoryIsarQueryWhereDistinct
       distinctByMessages() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'messages');
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, ChatHistoryIsar, QDistinct> distinctByStatus(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'status', caseSensitive: caseSensitive);
     });
   }
 }
@@ -534,6 +713,12 @@ extension ChatHistoryIsarQueryProperty
       messagesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'messages');
+    });
+  }
+
+  QueryBuilder<ChatHistoryIsar, String, QQueryOperations> statusProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'status');
     });
   }
 }

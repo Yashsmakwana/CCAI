@@ -5,20 +5,20 @@ MVP Sprint (5 Days)
 
 ---
 
-## Day 1: Domain & Foundation (Today)
-- [ ] Update tracking docs (ROADMAP, TASKS)
-- [ ] Define Domain Models: CareerDNA, Roadmap, RoadmapNode
-- [ ] Define Interfaces: AILayer, StorageLayer
-- [ ] Scaffold Isar Collections & Run build_runner
-- [ ] Setup Dependency Injection for Storage
+## Day 1: Domain & Foundation
+- [x] Update tracking docs (ROADMAP, TASKS)
+- [x] Define Domain Models: CareerDNA, Roadmap, RoadmapNode
+- [x] Define Interfaces: AILayer, StorageLayer
+- [x] Scaffold Isar Collections & Run build_runner
+- [x] Setup Dependency Injection for Storage
 
-## Day 2: AI & Interview Engine
-- [ ] Implement DioAICoachRepository
-- [ ] Develop System Prompts for Interview Engine
-- [ ] Wire UI to AI (Chat interface)
-- [ ] Detect "Completion" (confidence > threshold)
+## Day 2: AI & Interview Engine (Including 2.5 Stabilization)
+- [x] Implement DioAICoachRepository (OpenRouterProviderClient)
+- [x] Develop System Prompts for Interview Engine (Bounded, Information Value optimized)
+- [x] Wire UI to AI (Chat interface, history restoration, bounded adaptive questioning)
+- [x] Detect "Completion" (Deterministic bounds, Generation Offer UX)
 
-## Day 3: Roadmap Generation & Skeleton UI
+## Day 3: Roadmap Generation & Skeleton UI (Current)
 - [ ] Generate Roadmap Skeleton from CareerDNA
 - [ ] Parse structured JSON response
 - [ ] Build Gamified Path UI (Locked vs Unlocked)

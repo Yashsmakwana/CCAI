@@ -43,9 +43,9 @@ class IsarStorageRepository implements StorageRepository {
   }
 
   @override
-  Future<void> saveChatHistory(List<Map<String, String>> history) async {
+  Future<void> saveChatState(List<Map<String, String>> history, String status) async {
     final flatList = history.map((e) => "${e['role']}|${e['content']}").toList();
-    final isarHistory = ChatHistoryIsar()..id = 1..messages = flatList;
+    final isarHistory = ChatHistoryIsar()..id = 1..messages = flatList..status = status;
     
     await isar.writeTxn(() async {
       await isar.chatHistoryIsars.put(isarHistory);
@@ -53,17 +53,18 @@ class IsarStorageRepository implements StorageRepository {
   }
 
   @override
-  Future<List<Map<String, String>>> getChatHistory() async {
+  Future<Map<String, dynamic>> getChatState() async {
     final isarHistory = await isar.chatHistoryIsars.get(1);
-    if (isarHistory == null || isarHistory.messages == null) return [];
+    if (isarHistory == null || isarHistory.messages == null) return {'history': <Map<String, String>>[], 'status': 'interviewing'};
     
-    return isarHistory.messages!.map((msg) {
+    final history = isarHistory.messages!.map((msg) {
       final parts = msg.split('|');
       return {
         'role': parts.first,
         'content': parts.sublist(1).join('|'),
       };
     }).toList();
+    return {'history': history, 'status': isarHistory.status};
   }
 
   @override

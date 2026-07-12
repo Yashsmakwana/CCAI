@@ -1,14 +1,37 @@
 import '../entities/career_dna.dart';
 
-class InterviewCompletionPolicy {
-  /// Evaluates if the Career DNA has sufficient critical dimensions to generate a roadmap.
-  /// Minimizes user fatigue by requiring only high-value information.
-  bool isSufficient(CareerDNA dna) {
-    if (dna.targetRole.trim().isEmpty) return false;
-    if (dna.currentProficiency.trim().isEmpty) return false;
-    // We need at least one background skill or relevant experience
-    if (dna.backgroundSkills.isEmpty) return false;
+enum InterviewDecision {
+  continueInterview,
+  offerGeneration,
+}
 
-    return true;
+class InterviewCompletionPolicy {
+  static const int minQuestions = 3;
+  static const int recommendedQuestions = 5;
+  static const int maxQuestions = 7;
+
+  InterviewDecision evaluate({
+    required CareerDNA dna,
+    required int questionCount,
+    required bool aiSufficientFlag,
+  }) {
+    bool hasCritical = dna.targetRole.trim().isNotEmpty && 
+                       dna.currentProficiency.trim().isNotEmpty && 
+                       dna.backgroundSkills.isNotEmpty;
+    
+    if (questionCount >= maxQuestions) {
+      return InterviewDecision.offerGeneration;
+    }
+
+    if (hasCritical) {
+      if (questionCount >= recommendedQuestions) {
+         return InterviewDecision.offerGeneration;
+      }
+      if (aiSufficientFlag && questionCount >= minQuestions) {
+         return InterviewDecision.offerGeneration;
+      }
+    }
+
+    return InterviewDecision.continueInterview;
   }
 }

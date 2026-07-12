@@ -27,14 +27,17 @@ class FakeStorageRepository implements StorageRepository {
     return _roadmap;
   }
 
+  String _status = 'interviewing';
+
   @override
-  Future<void> saveChatHistory(List<Map<String, String>> history) async {
+  Future<void> saveChatState(List<Map<String, String>> history, String status) async {
     _history = List.from(history);
+    _status = status;
   }
 
   @override
-  Future<List<Map<String, String>>> getChatHistory() async {
-    return _history;
+  Future<Map<String, dynamic>> getChatState() async {
+    return {'history': _history, 'status': _status};
   }
 
   @override

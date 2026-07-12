@@ -44,9 +44,27 @@ class OpenRouterProviderClient implements AIProviderClient {
       if (data['choices'] != null && data['choices'].isNotEmpty) {
         return data['choices'][0]['message']['content'] ?? '';
       }
-      throw Exception('Invalid response format from OpenRouter');
+      throw AIFailure('Received a malformed response from the AI provider.');
     } on DioException catch (e) {
-      throw Exception('Failed to generate text: ${e.message}');
+      if (e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.receiveTimeout) {
+        throw AIFailure('Network timeout connecting to AI provider.');
+      }
+      final statusCode = e.response?.statusCode;
+      if (statusCode == 401) {
+        throw AIFailure('Invalid API Key. Please check your settings.');
+      } else if (statusCode == 404) {
+        throw AIFailure('Model not found. Please verify the Model ID.');
+      } else if (statusCode == 402 || statusCode == 429) {
+        throw AIFailure('Rate limit or quota exceeded. Please try again later.');
+      } else if (statusCode != null && statusCode >= 500) {
+        throw AIFailure('AI Provider is currently unavailable.');
+      } else if (e.type == DioExceptionType.connectionError) {
+        throw AIFailure('Network connection failed. Please check your internet connection.');
+      }
+      throw AIFailure('An unknown AI provider error occurred.');
+    } catch (e) {
+      if (e is AIFailure) rethrow;
+      throw AIFailure('An unexpected error occurred during generation.');
     }
   }
 

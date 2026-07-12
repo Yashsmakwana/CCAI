@@ -1,5 +1,13 @@
 import 'ai_model_config.dart';
 
+class AIFailure implements Exception {
+  final String message;
+  AIFailure(this.message);
+
+  @override
+  String toString() => message;
+}
+
 abstract class AIProviderClient {
   /// Generates text from the provider
   Future<String> generateText({

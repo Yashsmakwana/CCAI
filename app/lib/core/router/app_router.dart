@@ -15,9 +15,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         if (!hasConfig && !isSettings) {
           return '/settings';
         }
-        if (hasConfig && isSettings) {
-          return '/';
-        }
       } catch (_) {
         if (!isSettings) return '/settings';
       }

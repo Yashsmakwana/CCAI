@@ -4,19 +4,28 @@ import '../domain/entities/career_dna.dart';
 import '../domain/repositories/ai_coach_repository.dart';
 import '../domain/repositories/storage_repository.dart';
 
+import '../domain/services/interview_completion_policy.dart';
+
+enum InterviewStatus {
+  interviewing,
+  generationAvailable,
+  generating,
+  roadmapReady,
+}
+
 class InterviewState {
   final CareerDNA dna;
   final List<Map<String, String>> chatHistory;
   final bool isLoading;
   final String? error;
-  final bool isReadyForRoadmap;
+  final InterviewStatus status;
 
   InterviewState({
     required this.dna,
     this.chatHistory = const [],
     this.isLoading = false,
     this.error,
-    this.isReadyForRoadmap = false,
+    this.status = InterviewStatus.interviewing,
   });
 
   InterviewState copyWith({
@@ -25,14 +34,14 @@ class InterviewState {
     bool? isLoading,
     String? error,
     bool clearError = false,
-    bool? isReadyForRoadmap,
+    InterviewStatus? status,
   }) {
     return InterviewState(
       dna: dna ?? this.dna,
       chatHistory: chatHistory ?? this.chatHistory,
       isLoading: isLoading ?? this.isLoading,
       error: clearError ? null : (error ?? this.error),
-      isReadyForRoadmap: isReadyForRoadmap ?? this.isReadyForRoadmap,
+      status: status ?? this.status,
     );
   }
 }
@@ -40,6 +49,7 @@ class InterviewState {
 class InterviewController extends StateNotifier<InterviewState> {
   final AICoachRepository _aiCoachRepo;
   final StorageRepository _storageRepo;
+  final InterviewCompletionPolicy _policy = InterviewCompletionPolicy();
 
   InterviewController(this._aiCoachRepo, this._storageRepo)
       : super(InterviewState(dna: CareerDNA())) {
@@ -50,10 +60,26 @@ class InterviewController extends StateNotifier<InterviewState> {
     state = state.copyWith(isLoading: true);
     try {
       final savedDna = await _storageRepo.getCareerDNA();
+      final chatData = await _storageRepo.getChatState();
+      
+      final history = (chatData['history'] as List).cast<Map<String, String>>();
+      final statusStr = chatData['status'] as String;
+
+      final restoredStatus = InterviewStatus.values.firstWhere(
+        (e) => e.name == statusStr, 
+        orElse: () => InterviewStatus.interviewing,
+      );
+
       if (savedDna != null) {
-        state = state.copyWith(dna: savedDna);
+        state = state.copyWith(
+          dna: savedDna, 
+          chatHistory: history,
+          status: restoredStatus,
+        );
+        if (history.isEmpty) {
+           await _evaluate();
+        }
       } else {
-        // Initial welcome evaluation
         await _evaluate();
       }
     } catch (e) {
@@ -69,7 +95,7 @@ class InterviewController extends StateNotifier<InterviewState> {
     final newHistory = List<Map<String, String>>.from(state.chatHistory)
       ..add({'role': 'user', 'content': message});
 
-    state = state.copyWith(chatHistory: newHistory, isLoading: true, clearError: true);
+    state = state.copyWith(chatHistory: newHistory, isLoading: true, clearError: true, status: InterviewStatus.interviewing);
 
     try {
       await _evaluate();
@@ -90,14 +116,36 @@ class InterviewController extends StateNotifier<InterviewState> {
         'content': '${result.assistantResponse}${result.nextQuestion.isNotEmpty ? '\n\n${result.nextQuestion}' : ''}'
       });
 
+    final questionCount = updatedHistory.where((m) => m['role'] == 'user').length;
+    
+    final decision = _policy.evaluate(
+      dna: result.updatedCareerDNA,
+      questionCount: questionCount,
+      aiSufficientFlag: result.sufficientForRoadmap,
+    );
+
+    final newStatus = decision == InterviewDecision.offerGeneration 
+      ? InterviewStatus.generationAvailable 
+      : InterviewStatus.interviewing;
+
     await _storageRepo.saveCareerDNA(result.updatedCareerDNA);
+    await _storageRepo.saveChatState(updatedHistory, newStatus.name);
 
     state = state.copyWith(
       dna: result.updatedCareerDNA,
       chatHistory: updatedHistory,
       isLoading: false,
-      isReadyForRoadmap: result.sufficientForRoadmap,
+      status: newStatus,
     );
+  }
+
+  void personalizeFurther() {
+    state = state.copyWith(status: InterviewStatus.interviewing);
+  }
+
+  Future<void> generateRoadmap() async {
+    state = state.copyWith(status: InterviewStatus.generating);
+    // Boundary for Day 3
   }
 }
 

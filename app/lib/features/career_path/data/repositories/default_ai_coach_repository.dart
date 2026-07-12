@@ -7,7 +7,6 @@ import '../../domain/entities/roadmap.dart';
 import '../../domain/entities/roadmap_node.dart';
 import '../../domain/repositories/ai_coach_repository.dart';
 import '../../domain/entities/interview_evaluation_result.dart';
-import '../../domain/services/interview_completion_policy.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/interview_prompt.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/roadmap_prompt.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/node_expansion_prompt.dart';
@@ -16,7 +15,6 @@ class DefaultAICoachRepository implements AICoachRepository {
   final AIProviderClient _client;
   final AIConfigRepository _configRepo;
   final AICredentialStore _credStore;
-  final InterviewCompletionPolicy _completionPolicy = InterviewCompletionPolicy();
 
   DefaultAICoachRepository(this._client, this._configRepo, this._credStore);
 
@@ -56,14 +54,12 @@ class DefaultAICoachRepository implements AICoachRepository {
       backgroundSkills: List<String>.from(data['updatedCareerDNA']['backgroundSkills'] ?? []),
     );
 
-    final sufficient = _completionPolicy.isSufficient(updatedDna) && (data['sufficientForRoadmap'] == true);
-
     return InterviewEvaluationResult(
       assistantResponse: data['assistantResponse'] ?? '',
       updatedCareerDNA: updatedDna,
       identifiedInformationGaps: List<String>.from(data['identifiedInformationGaps'] ?? []),
       nextQuestion: data['nextQuestion'] ?? '',
-      sufficientForRoadmap: sufficient,
+      sufficientForRoadmap: data['sufficientForRoadmap'] == true,
       completionReason: data['completionReason'] ?? '',
     );
   }

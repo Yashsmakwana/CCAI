@@ -34,7 +34,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
-            onPressed: () => context.go('/settings'), // Assuming GoRouter context extension is available
+            onPressed: () => context.push('/settings'),
           )
         ],
       ),
@@ -73,16 +73,34 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
               padding: EdgeInsets.all(16.0),
               child: CircularProgressIndicator(),
             ),
-          if (state.isReadyForRoadmap)
+          if (state.status == InterviewStatus.generationAvailable)
             Padding(
               padding: const EdgeInsets.all(16.0),
-              child: ElevatedButton(
-                onPressed: () {
-                  // TODO: Navigate to roadmap generation screen
-                },
-                style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
-                child: const Text('Generate Career Roadmap'),
+              child: Column(
+                children: [
+                  const Text('I have enough information to build your first personalized career path.', textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () {
+                      ref.read(interviewControllerProvider.notifier).generateRoadmap();
+                    },
+                    style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
+                    child: const Text('Generate My Path'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () {
+                      ref.read(interviewControllerProvider.notifier).personalizeFurther();
+                    },
+                    child: const Text('Personalize Further'),
+                  ),
+                ],
               ),
+            )
+          else if (state.status == InterviewStatus.generating)
+            const Padding(
+              padding: EdgeInsets.all(32.0),
+              child: Text('Generating Roadmap...', style: TextStyle(fontStyle: FontStyle.italic)),
             )
           else
             Padding(

@@ -73,7 +73,7 @@ void main() {
 
     final state = container.read(interviewControllerProvider);
     expect(state.dna.targetRole, 'Flutter Dev');
-    expect(state.isReadyForRoadmap, false);
+    expect(state.status, InterviewStatus.interviewing);
     expect(state.chatHistory.length, 1); // Only assistant's welcome
   });
 
@@ -92,10 +92,17 @@ void main() {
     );
 
     final container = createContainer();
+    
+    // We need to simulate user sending messages to hit the minQuestion bounds
+    // Since mock doesn't care, we just send 3 messages to hit questionCount >= 3
+    await container.read(interviewControllerProvider.notifier).sendMessage('1');
+    await container.read(interviewControllerProvider.notifier).sendMessage('2');
+    await container.read(interviewControllerProvider.notifier).sendMessage('3');
+    
     await Future.delayed(Duration.zero);
 
     final state = container.read(interviewControllerProvider);
-    expect(state.isReadyForRoadmap, true);
+    expect(state.status, InterviewStatus.generationAvailable);
     expect(state.dna.currentProficiency, 'Intermediate');
   });
 
