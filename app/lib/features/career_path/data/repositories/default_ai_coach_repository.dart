@@ -4,6 +4,7 @@ import 'package:careercraft/core/ai/domain/ai_provider_client.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
 import 'package:careercraft/features/settings/domain/repositories/ai_config_repository.dart';
 import '../../domain/entities/career_dna.dart';
+import '../../domain/entities/learning_resource.dart';
 import '../../domain/entities/roadmap_draft.dart';
 import '../../domain/entities/roadmap_node.dart';
 import '../../domain/repositories/ai_coach_repository.dart';
@@ -192,29 +193,174 @@ Do not add commentary.''';
 
   @override
   Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna) async {
-    final config = await _configRepo.getConfig();
-    if (config == null) throw Exception('AI Configuration not found');
-    final apiKey = await _getApiKey(config.provider.name);
-
-    final response = await _generateTextWithRetry(
-      config: config,
-      apiKey: apiKey,
-      systemPrompt: nodeExpansionSystemPrompt,
-      userPrompt: 'Expand Node: ${node.title} for Role: ${dna.targetRole}',
-    );
-
     try {
-      final json = _decodeObject(response);
-      return node.copyWith(
-        deepDetail: _requiredString(json, 'deepDetail'),
-        tasks: _requiredStrings(json, 'tasks'),
-      );
-    } on FormatException catch (error) {
-      throw AIFailure(
-        'Validation failed: ${error.message}',
-        AIFailureType.validation,
-      );
+      final config = await _configRepo.getConfig();
+      if (config == null) throw Exception('AI Configuration not found');
+      final apiKey = await _getApiKey(config.provider.name);
+
+      final history = <Map<String, String>>[];
+      final initialUserPrompt = 'Expand Node: ${node.title} for Role: ${dna.targetRole}';
+      String currentUserPrompt = initialUserPrompt;
+      int repairAttempts = 0;
+      const int maxRepairAttempts = 3;
+
+      while (repairAttempts <= maxRepairAttempts) {
+        String response = '';
+        try {
+          response = await _generateTextWithRetry(
+            config: config,
+            apiKey: apiKey,
+            systemPrompt: nodeExpansionSystemPrompt,
+            userPrompt: currentUserPrompt,
+            history: history,
+          );
+
+          final json = _decodeObject(response);
+
+          // Required fields validation
+          final title = json['title'];
+          final description = json['description'] ?? json['deepDetail'];
+          final refinedEffortHours = json['refinedEffortHours'];
+          final tasks = json['tasks'];
+          final resources = json['resources'];
+          final milestones = json['milestones'];
+
+          if (title == null || description == null || refinedEffortHours == null || tasks == null || resources == null || milestones == null) {
+            throw const FormatException('Missing required fields in response (title, description/deepDetail, refinedEffortHours, tasks, resources, milestones).');
+          }
+
+          if (title is! String || description is! String || refinedEffortHours is! int) {
+            throw const FormatException('Invalid type for title, description, or refinedEffortHours.');
+          }
+
+          // Case-insensitive trimmed check for title
+          if (title.trim().toLowerCase() != node.title.trim().toLowerCase()) {
+            throw FormatException('Title "$title" does not match expected title "${node.title}".');
+          }
+
+          // Check tasks
+          if (tasks is! List || tasks.length < 3) {
+            throw const FormatException('tasks must be a list with at least 3 items.');
+          }
+          final parsedTasks = <String>[];
+          for (var t in tasks) {
+            if (t is! String) throw const FormatException('All tasks must be strings.');
+            parsedTasks.add(t);
+          }
+
+          // Check milestones
+          if (milestones is! List || milestones.isEmpty) {
+            throw const FormatException('milestones must be a list with at least 1 item.');
+          }
+          final parsedMilestones = <String>[];
+          for (var m in milestones) {
+            if (m is! String) throw const FormatException('All milestones must be strings.');
+            parsedMilestones.add(m);
+          }
+
+          // Check resources
+          if (resources is! List || resources.isEmpty) {
+            throw const FormatException('resources must be a list with at least 1 item.');
+          }
+          final parsedResources = <LearningResource>[];
+          for (var r in resources) {
+            if (r is! Map) throw const FormatException('Resource must be a JSON object.');
+            final rMap = Map<String, dynamic>.from(r);
+            final resTitle = rMap['title'];
+            final resType = rMap['type'];
+            final resQuery = rMap['searchQuery'];
+            final resDesc = rMap['description'];
+
+            if (resTitle == null || resType == null || resQuery == null || resDesc == null) {
+              throw const FormatException('Resource object missing required fields (title, type, searchQuery, description).');
+            }
+            if (resTitle is! String || resType is! String || resQuery is! String || resDesc is! String) {
+              throw const FormatException('Resource fields must be strings.');
+            }
+
+            // Check no URL pattern
+            if (_hasUrlPattern(resTitle) || _hasUrlPattern(resType) || _hasUrlPattern(resQuery) || _hasUrlPattern(resDesc)) {
+              throw const FormatException('Resource contains a URL pattern. URLs are strictly forbidden; use search queries instead.');
+            }
+
+            parsedResources.add(LearningResource(
+              id: '${DateTime.now().microsecondsSinceEpoch}_${parsedResources.length}',
+              title: resTitle,
+              type: resType,
+              searchQuery: resQuery,
+              description: resDesc,
+            ));
+          }
+
+          // Success!
+          return node.copyWith(
+            deepDetail: description,
+            refinedEffortHours: refinedEffortHours,
+            tasks: parsedTasks,
+            resources: parsedResources,
+            milestones: parsedMilestones,
+          );
+
+        } catch (error) {
+          if (error is AIFailure && error.type == AIFailureType.nonRetryable) {
+            rethrow;
+          }
+
+          repairAttempts++;
+          if (repairAttempts > maxRepairAttempts) {
+            break;
+          }
+
+          final sanitizedDescription = error.toString().replaceAll(RegExp(r'Exception: |FormatException: '), '');
+
+          history.add({'role': 'user', 'content': currentUserPrompt});
+          history.add({'role': 'assistant', 'content': response});
+
+          currentUserPrompt = '''
+The response violated the contract. Correct it: (1) Output search queries, not URLs. (2) Match the JSON schema exactly. Return JSON only.
+Error details: $sanitizedDescription''';
+        }
+      }
+    } catch (_) {
+      // Catch any exception thrown in setup or otherwise
     }
+    return _generateFallbackNode(node);
+  }
+
+  bool _hasUrlPattern(String text) {
+    final lower = text.toLowerCase();
+    if (lower.contains('http://') || lower.contains('https://')) return true;
+    
+    // Check for common domain endings with a slash or boundary, e.g. .com/, .org/, .net/, or .dev/
+    final urlRegex = RegExp(r'\b[a-z0-9\-]+\.(com|org|net|edu|gov|io|dev|co)\b');
+    return urlRegex.hasMatch(lower);
+  }
+
+  RoadmapNode _generateFallbackNode(RoadmapNode node) {
+    final skill = node.skillTags.isNotEmpty ? node.skillTags.first : node.title;
+    final effort = node.estimatedEffortHours ?? 10;
+    
+    return node.copyWith(
+      deepDetail: 'This guide covers foundational and advanced concepts of $skill, including best practices, common architectures, and implementation patterns.',
+      refinedEffortHours: effort,
+      tasks: [
+        'Research core concepts and official documentation for $skill',
+        'Set up a local development environment and write a hello-world application for $skill',
+        'Build a comprehensive practice project applying best practices and advanced features of $skill',
+      ],
+      resources: [
+        LearningResource(
+          id: 'fallback_res_1_${node.id}',
+          title: 'Official $skill Documentation',
+          type: 'documentation',
+          searchQuery: 'official $skill documentation and getting started guide',
+          description: 'The official documentation portal containing guides, API references, and tutorials.',
+        ),
+      ],
+      milestones: [
+        'Successfully build and run a demo project demonstrating proficiency in $skill',
+      ],
+    );
   }
 
   RoadmapStageDraft _readStageDraft(dynamic value) {

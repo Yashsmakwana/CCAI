@@ -1,10 +1,12 @@
 import 'package:isar/isar.dart';
 import '../../domain/entities/career_dna.dart';
 import '../../domain/entities/roadmap.dart';
+import '../../domain/entities/pacing_preferences.dart';
 import '../../domain/repositories/storage_repository.dart';
 import 'models/career_dna_isar.dart';
 import 'models/chat_history_isar.dart';
 import 'models/roadmap_isar.dart';
+import 'models/pacing_preferences_isar.dart';
 
 class IsarStorageRepository implements StorageRepository {
   final Isar isar;
@@ -65,6 +67,21 @@ class IsarStorageRepository implements StorageRepository {
       };
     }).toList();
     return {'history': history, 'status': isarHistory.status};
+  }
+
+  @override
+  Future<void> savePacingPreferences(PacingPreferences preferences) async {
+    final isarPreferences = PacingPreferencesIsar.fromEntity(preferences);
+    isarPreferences.id = 1;
+    await isar.writeTxn(() async {
+      await isar.pacingPreferencesIsars.put(isarPreferences);
+    });
+  }
+
+  @override
+  Future<PacingPreferences?> getPacingPreferences() async {
+    final isarPreferences = await isar.pacingPreferencesIsars.get(1);
+    return isarPreferences?.toEntity();
   }
 
   @override

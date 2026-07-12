@@ -1,10 +1,12 @@
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap.dart';
+import 'package:careercraft/features/career_path/domain/entities/pacing_preferences.dart';
 import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
 
 class FakeStorageRepository implements StorageRepository {
   CareerDNA? _dna;
   Roadmap? _roadmap;
+  PacingPreferences? _preferences;
   List<Map<String, String>> _history = [];
 
   @override
@@ -41,9 +43,20 @@ class FakeStorageRepository implements StorageRepository {
   }
 
   @override
+  Future<void> savePacingPreferences(PacingPreferences preferences) async {
+    _preferences = preferences;
+  }
+
+  @override
+  Future<PacingPreferences?> getPacingPreferences() async {
+    return _preferences;
+  }
+
+  @override
   Future<void> clearAll() async {
     _dna = null;
     _roadmap = null;
+    _preferences = null;
     _history = [];
   }
 }

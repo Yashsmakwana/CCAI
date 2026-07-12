@@ -4,6 +4,7 @@ import '../../features/settings/presentation/ai_settings_controller.dart';
 import '../../features/settings/presentation/ai_settings_screen.dart';
 import '../../features/career_path/presentation/interview_screen.dart';
 import '../../features/career_path/presentation/career_path_screen.dart';
+import '../../features/career_path/presentation/node_details_screen.dart';
 import '../../features/career_path/domain/repositories/storage_repository.dart';
 import '../di/injection.dart';
 
@@ -39,6 +40,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/path',
         builder: (context, state) => const CareerPathScreen(),
+        routes: [
+          GoRoute(
+            path: 'node/:nodeId',
+            builder: (context, state) {
+              final nodeId = state.pathParameters['nodeId']!;
+              return NodeDetailsScreen(nodeId: nodeId);
+            },
+          ),
+        ],
       ),
     ],
   );

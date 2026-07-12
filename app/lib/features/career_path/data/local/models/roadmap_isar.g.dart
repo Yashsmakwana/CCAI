@@ -58,7 +58,8 @@ const RoadmapIsarSchema = CollectionSchema(
   links: {},
   embeddedSchemas: {
     r'RoadmapStageIsar': RoadmapStageIsarSchema,
-    r'RoadmapNodeIsar': RoadmapNodeIsarSchema
+    r'RoadmapNodeIsar': RoadmapNodeIsarSchema,
+    r'LearningResourceIsar': LearningResourceIsarSchema
   },
   getId: _roadmapIsarGetId,
   getLinks: _roadmapIsarGetLinks,

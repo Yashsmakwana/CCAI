@@ -18,53 +18,109 @@ const RoadmapNodeIsarSchema = Schema(
       name: r'briefDescription',
       type: IsarType.string,
     ),
-    r'deepDetail': PropertySchema(
+    r'completedAt': PropertySchema(
       id: 1,
+      name: r'completedAt',
+      type: IsarType.dateTime,
+    ),
+    r'deepDetail': PropertySchema(
+      id: 2,
       name: r'deepDetail',
       type: IsarType.string,
     ),
     r'estimatedDuration': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'estimatedDuration',
       type: IsarType.string,
     ),
-    r'isCompleted': PropertySchema(
-      id: 3,
-      name: r'isCompleted',
-      type: IsarType.bool,
-    ),
-    r'isUnlocked': PropertySchema(
+    r'estimatedEffortHours': PropertySchema(
       id: 4,
-      name: r'isUnlocked',
-      type: IsarType.bool,
+      name: r'estimatedEffortHours',
+      type: IsarType.long,
+    ),
+    r'milestoneCompletionKeys': PropertySchema(
+      id: 5,
+      name: r'milestoneCompletionKeys',
+      type: IsarType.stringList,
+    ),
+    r'milestoneCompletionValues': PropertySchema(
+      id: 6,
+      name: r'milestoneCompletionValues',
+      type: IsarType.boolList,
+    ),
+    r'milestones': PropertySchema(
+      id: 7,
+      name: r'milestones',
+      type: IsarType.stringList,
     ),
     r'nodeId': PropertySchema(
-      id: 5,
+      id: 8,
       name: r'nodeId',
       type: IsarType.string,
     ),
     r'prerequisiteIds': PropertySchema(
-      id: 6,
+      id: 9,
       name: r'prerequisiteIds',
       type: IsarType.stringList,
     ),
+    r'refinedEffortHours': PropertySchema(
+      id: 10,
+      name: r'refinedEffortHours',
+      type: IsarType.long,
+    ),
+    r'resources': PropertySchema(
+      id: 11,
+      name: r'resources',
+      type: IsarType.objectList,
+      target: r'LearningResourceIsar',
+    ),
+    r'scheduledEndDate': PropertySchema(
+      id: 12,
+      name: r'scheduledEndDate',
+      type: IsarType.dateTime,
+    ),
+    r'scheduledStartDate': PropertySchema(
+      id: 13,
+      name: r'scheduledStartDate',
+      type: IsarType.dateTime,
+    ),
     r'skillTags': PropertySchema(
-      id: 7,
+      id: 14,
       name: r'skillTags',
       type: IsarType.stringList,
     ),
+    r'startedAt': PropertySchema(
+      id: 15,
+      name: r'startedAt',
+      type: IsarType.dateTime,
+    ),
+    r'status': PropertySchema(
+      id: 16,
+      name: r'status',
+      type: IsarType.string,
+    ),
+    r'taskCompletionKeys': PropertySchema(
+      id: 17,
+      name: r'taskCompletionKeys',
+      type: IsarType.stringList,
+    ),
+    r'taskCompletionValues': PropertySchema(
+      id: 18,
+      name: r'taskCompletionValues',
+      type: IsarType.boolList,
+    ),
     r'tasks': PropertySchema(
-      id: 8,
+      id: 19,
       name: r'tasks',
       type: IsarType.stringList,
     ),
     r'title': PropertySchema(
-      id: 9,
+      id: 20,
       name: r'title',
       type: IsarType.string,
     ),
     r'whyThisMatters': PropertySchema(
-      id: 10,
+      id: 21,
       name: r'whyThisMatters',
       type: IsarType.string,
     )
@@ -100,6 +156,36 @@ int _roadmapNodeIsarEstimateSize(
     }
   }
   {
+    final list = object.milestoneCompletionKeys;
+    if (list != null) {
+      bytesCount += 3 + list.length * 3;
+      {
+        for (var i = 0; i < list.length; i++) {
+          final value = list[i];
+          bytesCount += value.length * 3;
+        }
+      }
+    }
+  }
+  {
+    final value = object.milestoneCompletionValues;
+    if (value != null) {
+      bytesCount += 3 + value.length;
+    }
+  }
+  {
+    final list = object.milestones;
+    if (list != null) {
+      bytesCount += 3 + list.length * 3;
+      {
+        for (var i = 0; i < list.length; i++) {
+          final value = list[i];
+          bytesCount += value.length * 3;
+        }
+      }
+    }
+  }
+  {
     final value = object.nodeId;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -118,6 +204,20 @@ int _roadmapNodeIsarEstimateSize(
     }
   }
   {
+    final list = object.resources;
+    if (list != null) {
+      bytesCount += 3 + list.length * 3;
+      {
+        final offsets = allOffsets[LearningResourceIsar]!;
+        for (var i = 0; i < list.length; i++) {
+          final value = list[i];
+          bytesCount += LearningResourceIsarSchema.estimateSize(
+              value, offsets, allOffsets);
+        }
+      }
+    }
+  }
+  {
     final list = object.skillTags;
     if (list != null) {
       bytesCount += 3 + list.length * 3;
@@ -127,6 +227,30 @@ int _roadmapNodeIsarEstimateSize(
           bytesCount += value.length * 3;
         }
       }
+    }
+  }
+  {
+    final value = object.status;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final list = object.taskCompletionKeys;
+    if (list != null) {
+      bytesCount += 3 + list.length * 3;
+      {
+        for (var i = 0; i < list.length; i++) {
+          final value = list[i];
+          bytesCount += value.length * 3;
+        }
+      }
+    }
+  }
+  {
+    final value = object.taskCompletionValues;
+    if (value != null) {
+      bytesCount += 3 + value.length;
     }
   }
   {
@@ -163,16 +287,32 @@ void _roadmapNodeIsarSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeString(offsets[0], object.briefDescription);
-  writer.writeString(offsets[1], object.deepDetail);
-  writer.writeString(offsets[2], object.estimatedDuration);
-  writer.writeBool(offsets[3], object.isCompleted);
-  writer.writeBool(offsets[4], object.isUnlocked);
-  writer.writeString(offsets[5], object.nodeId);
-  writer.writeStringList(offsets[6], object.prerequisiteIds);
-  writer.writeStringList(offsets[7], object.skillTags);
-  writer.writeStringList(offsets[8], object.tasks);
-  writer.writeString(offsets[9], object.title);
-  writer.writeString(offsets[10], object.whyThisMatters);
+  writer.writeDateTime(offsets[1], object.completedAt);
+  writer.writeString(offsets[2], object.deepDetail);
+  writer.writeString(offsets[3], object.estimatedDuration);
+  writer.writeLong(offsets[4], object.estimatedEffortHours);
+  writer.writeStringList(offsets[5], object.milestoneCompletionKeys);
+  writer.writeBoolList(offsets[6], object.milestoneCompletionValues);
+  writer.writeStringList(offsets[7], object.milestones);
+  writer.writeString(offsets[8], object.nodeId);
+  writer.writeStringList(offsets[9], object.prerequisiteIds);
+  writer.writeLong(offsets[10], object.refinedEffortHours);
+  writer.writeObjectList<LearningResourceIsar>(
+    offsets[11],
+    allOffsets,
+    LearningResourceIsarSchema.serialize,
+    object.resources,
+  );
+  writer.writeDateTime(offsets[12], object.scheduledEndDate);
+  writer.writeDateTime(offsets[13], object.scheduledStartDate);
+  writer.writeStringList(offsets[14], object.skillTags);
+  writer.writeDateTime(offsets[15], object.startedAt);
+  writer.writeString(offsets[16], object.status);
+  writer.writeStringList(offsets[17], object.taskCompletionKeys);
+  writer.writeBoolList(offsets[18], object.taskCompletionValues);
+  writer.writeStringList(offsets[19], object.tasks);
+  writer.writeString(offsets[20], object.title);
+  writer.writeString(offsets[21], object.whyThisMatters);
 }
 
 RoadmapNodeIsar _roadmapNodeIsarDeserialize(
@@ -183,16 +323,32 @@ RoadmapNodeIsar _roadmapNodeIsarDeserialize(
 ) {
   final object = RoadmapNodeIsar();
   object.briefDescription = reader.readStringOrNull(offsets[0]);
-  object.deepDetail = reader.readStringOrNull(offsets[1]);
-  object.estimatedDuration = reader.readStringOrNull(offsets[2]);
-  object.isCompleted = reader.readBoolOrNull(offsets[3]);
-  object.isUnlocked = reader.readBoolOrNull(offsets[4]);
-  object.nodeId = reader.readStringOrNull(offsets[5]);
-  object.prerequisiteIds = reader.readStringList(offsets[6]);
-  object.skillTags = reader.readStringList(offsets[7]);
-  object.tasks = reader.readStringList(offsets[8]);
-  object.title = reader.readStringOrNull(offsets[9]);
-  object.whyThisMatters = reader.readStringOrNull(offsets[10]);
+  object.completedAt = reader.readDateTimeOrNull(offsets[1]);
+  object.deepDetail = reader.readStringOrNull(offsets[2]);
+  object.estimatedDuration = reader.readStringOrNull(offsets[3]);
+  object.estimatedEffortHours = reader.readLongOrNull(offsets[4]);
+  object.milestoneCompletionKeys = reader.readStringList(offsets[5]);
+  object.milestoneCompletionValues = reader.readBoolList(offsets[6]);
+  object.milestones = reader.readStringList(offsets[7]);
+  object.nodeId = reader.readStringOrNull(offsets[8]);
+  object.prerequisiteIds = reader.readStringList(offsets[9]);
+  object.refinedEffortHours = reader.readLongOrNull(offsets[10]);
+  object.resources = reader.readObjectList<LearningResourceIsar>(
+    offsets[11],
+    LearningResourceIsarSchema.deserialize,
+    allOffsets,
+    LearningResourceIsar(),
+  );
+  object.scheduledEndDate = reader.readDateTimeOrNull(offsets[12]);
+  object.scheduledStartDate = reader.readDateTimeOrNull(offsets[13]);
+  object.skillTags = reader.readStringList(offsets[14]);
+  object.startedAt = reader.readDateTimeOrNull(offsets[15]);
+  object.status = reader.readStringOrNull(offsets[16]);
+  object.taskCompletionKeys = reader.readStringList(offsets[17]);
+  object.taskCompletionValues = reader.readBoolList(offsets[18]);
+  object.tasks = reader.readStringList(offsets[19]);
+  object.title = reader.readStringOrNull(offsets[20]);
+  object.whyThisMatters = reader.readStringOrNull(offsets[21]);
   return object;
 }
 
@@ -206,24 +362,51 @@ P _roadmapNodeIsarDeserializeProp<P>(
     case 0:
       return (reader.readStringOrNull(offset)) as P;
     case 1:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 2:
       return (reader.readStringOrNull(offset)) as P;
     case 3:
-      return (reader.readBoolOrNull(offset)) as P;
-    case 4:
-      return (reader.readBoolOrNull(offset)) as P;
-    case 5:
       return (reader.readStringOrNull(offset)) as P;
-    case 6:
+    case 4:
+      return (reader.readLongOrNull(offset)) as P;
+    case 5:
       return (reader.readStringList(offset)) as P;
+    case 6:
+      return (reader.readBoolList(offset)) as P;
     case 7:
       return (reader.readStringList(offset)) as P;
     case 8:
-      return (reader.readStringList(offset)) as P;
-    case 9:
       return (reader.readStringOrNull(offset)) as P;
+    case 9:
+      return (reader.readStringList(offset)) as P;
     case 10:
+      return (reader.readLongOrNull(offset)) as P;
+    case 11:
+      return (reader.readObjectList<LearningResourceIsar>(
+        offset,
+        LearningResourceIsarSchema.deserialize,
+        allOffsets,
+        LearningResourceIsar(),
+      )) as P;
+    case 12:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 13:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 14:
+      return (reader.readStringList(offset)) as P;
+    case 15:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 16:
+      return (reader.readStringOrNull(offset)) as P;
+    case 17:
+      return (reader.readStringList(offset)) as P;
+    case 18:
+      return (reader.readBoolList(offset)) as P;
+    case 19:
+      return (reader.readStringList(offset)) as P;
+    case 20:
+      return (reader.readStringOrNull(offset)) as P;
+    case 21:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -382,6 +565,80 @@ extension RoadmapNodeIsarQueryFilter
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'briefDescription',
         value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      completedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'completedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      completedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'completedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      completedAtEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'completedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      completedAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'completedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      completedAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'completedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      completedAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'completedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
       ));
     });
   }
@@ -695,58 +952,681 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      isCompletedIsNull() {
+      estimatedEffortHoursIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'isCompleted',
+        property: r'estimatedEffortHours',
       ));
     });
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      isCompletedIsNotNull() {
+      estimatedEffortHoursIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'isCompleted',
+        property: r'estimatedEffortHours',
       ));
     });
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      isCompletedEqualTo(bool? value) {
+      estimatedEffortHoursEqualTo(int? value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isCompleted',
+        property: r'estimatedEffortHours',
         value: value,
       ));
     });
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      isUnlockedIsNull() {
+      estimatedEffortHoursGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'isUnlocked',
-      ));
-    });
-  }
-
-  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      isUnlockedIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'isUnlocked',
-      ));
-    });
-  }
-
-  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      isUnlockedEqualTo(bool? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isUnlocked',
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'estimatedEffortHours',
         value: value,
       ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedEffortHoursLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'estimatedEffortHours',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedEffortHoursBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'estimatedEffortHours',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'milestoneCompletionKeys',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'milestoneCompletionKeys',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'milestoneCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'milestoneCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'milestoneCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'milestoneCompletionKeys',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'milestoneCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'milestoneCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementContains(String value,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'milestoneCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'milestoneCompletionKeys',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'milestoneCompletionKeys',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'milestoneCompletionKeys',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionKeys',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionKeys',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionKeys',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionKeys',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionKeys',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionKeysLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionKeys',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionValuesIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'milestoneCompletionValues',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionValuesIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'milestoneCompletionValues',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionValuesElementEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'milestoneCompletionValues',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionValuesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionValues',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionValuesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionValues',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionValuesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionValues',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionValuesLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionValues',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionValuesLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionValues',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestoneCompletionValuesLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestoneCompletionValues',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'milestones',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'milestones',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'milestones',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'milestones',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'milestones',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'milestones',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'milestones',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'milestones',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'milestones',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'milestones',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'milestones',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'milestones',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestones',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestones',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestones',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestones',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestones',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      milestonesLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'milestones',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
     });
   }
 
@@ -1150,6 +2030,335 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      refinedEffortHoursIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'refinedEffortHours',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      refinedEffortHoursIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'refinedEffortHours',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      refinedEffortHoursEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'refinedEffortHours',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      refinedEffortHoursGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'refinedEffortHours',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      refinedEffortHoursLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'refinedEffortHours',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      refinedEffortHoursBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'refinedEffortHours',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      resourcesIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'resources',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      resourcesIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'resources',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      resourcesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'resources',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      resourcesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'resources',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      resourcesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'resources',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      resourcesLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'resources',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      resourcesLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'resources',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      resourcesLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'resources',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledEndDateIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'scheduledEndDate',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledEndDateIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'scheduledEndDate',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledEndDateEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'scheduledEndDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledEndDateGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'scheduledEndDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledEndDateLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'scheduledEndDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledEndDateBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'scheduledEndDate',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledStartDateIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'scheduledStartDate',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledStartDateIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'scheduledStartDate',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledStartDateEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'scheduledStartDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledStartDateGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'scheduledStartDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledStartDateLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'scheduledStartDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      scheduledStartDateBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'scheduledStartDate',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
       skillTagsIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -1384,6 +2593,596 @@ extension RoadmapNodeIsarQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.listLength(
         r'skillTags',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      startedAtIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'startedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      startedAtIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'startedAt',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      startedAtEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'startedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      startedAtGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'startedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      startedAtLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'startedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      startedAtBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'startedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'status',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'status',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'status',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'status',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'status',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'status',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      statusIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'status',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'taskCompletionKeys',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'taskCompletionKeys',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'taskCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'taskCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'taskCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'taskCompletionKeys',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'taskCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'taskCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementContains(String value,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'taskCompletionKeys',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'taskCompletionKeys',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'taskCompletionKeys',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'taskCompletionKeys',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionKeys',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionKeys',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionKeys',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionKeys',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionKeys',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionKeysLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionKeys',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionValuesIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'taskCompletionValues',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionValuesIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'taskCompletionValues',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionValuesElementEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'taskCompletionValues',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionValuesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionValues',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionValuesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionValues',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionValuesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionValues',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionValuesLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionValues',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionValuesLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionValues',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      taskCompletionValuesLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'taskCompletionValues',
         lower,
         includeLower,
         upper,
@@ -1945,4 +3744,11 @@ extension RoadmapNodeIsarQueryFilter
 }
 
 extension RoadmapNodeIsarQueryObject
-    on QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QFilterCondition> {}
+    on QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QFilterCondition> {
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      resourcesElement(FilterQuery<LearningResourceIsar> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'resources');
+    });
+  }
+}

@@ -15,6 +15,8 @@ import 'package:careercraft/features/settings/data/local_ai_config_repository.da
 import 'package:careercraft/features/career_path/domain/repositories/ai_coach_repository.dart';
 import 'package:careercraft/features/career_path/data/repositories/default_ai_coach_repository.dart';
 import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
+import 'package:careercraft/features/career_path/application/calculate_roadmap_pacing_use_case.dart';
+import 'package:careercraft/features/career_path/data/local/models/pacing_preferences_isar.dart';
 import 'package:dio/dio.dart';
 import 'package:logger/logger.dart';
 import 'package:isar/isar.dart';
@@ -25,7 +27,7 @@ final getIt = GetIt.instance;
 Future<void> setupInjection() async {
   final dir = await getApplicationDocumentsDirectory();
   final isar = await Isar.open(
-    [CareerDnaIsarSchema, RoadmapIsarSchema, ChatHistoryIsarSchema],
+    [CareerDnaIsarSchema, RoadmapIsarSchema, ChatHistoryIsarSchema, PacingPreferencesIsarSchema],
     directory: dir.path,
   );
   getIt.registerSingleton<Isar>(isar);
@@ -43,4 +45,5 @@ Future<void> setupInjection() async {
   getIt.registerLazySingleton<AIConfigRepository>(() => LocalAIConfigRepository());
   getIt.registerLazySingleton<AICoachRepository>(() => DefaultAICoachRepository(getIt(), getIt(), getIt()));
   getIt.registerLazySingleton<GenerateRoadmapUseCase>(() => GenerateRoadmapUseCase(getIt(), getIt()));
+  getIt.registerLazySingleton<CalculateRoadmapPacingUseCase>(() => CalculateRoadmapPacingUseCase(getIt()));
 }

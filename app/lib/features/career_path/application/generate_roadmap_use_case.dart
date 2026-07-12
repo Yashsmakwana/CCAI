@@ -3,8 +3,10 @@ import '../domain/entities/roadmap.dart';
 import '../domain/entities/roadmap_draft.dart';
 import '../domain/entities/roadmap_node.dart';
 import '../domain/entities/roadmap_stage.dart';
+import '../domain/entities/node_completion_state.dart';
 import '../domain/repositories/ai_coach_repository.dart';
 import '../domain/repositories/storage_repository.dart';
+import '../domain/utils/cycle_detector.dart';
 
 class GenerateRoadmapUseCase {
   final AICoachRepository _aiCoachRepository;
@@ -75,7 +77,7 @@ class GenerateRoadmapUseCase {
       }
       prerequisites[entry.id] = ids;
     }
-    _rejectCycles(prerequisites);
+    CycleDetector.rejectCycles(prerequisites);
 
     final stages = <RoadmapStage>[];
     for (var stageIndex = 0; stageIndex < draft.stages.length; stageIndex++) {
@@ -91,7 +93,9 @@ class GenerateRoadmapUseCase {
                 estimatedDuration: entry.draft.estimatedDuration.trim(),
                 skillTags: entry.draft.skillTags.map((tag) => tag.trim()).toList(),
                 prerequisiteIds: prerequisites[entry.id]!,
-                isUnlocked: prerequisites[entry.id]!.isEmpty,
+                status: prerequisites[entry.id]!.isEmpty
+                    ? NodeCompletionState.unlocked
+                    : NodeCompletionState.locked,
               ))
           .toList();
       stages.add(RoadmapStage(
@@ -132,27 +136,6 @@ class GenerateRoadmapUseCase {
   }
 
   String _titleKey(String title) => title.trim().toLowerCase();
-
-  void _rejectCycles(Map<String, List<String>> prerequisites) {
-    final visiting = <String>{};
-    final visited = <String>{};
-
-    void visit(String nodeId) {
-      if (visited.contains(nodeId)) return;
-      if (!visiting.add(nodeId)) {
-        throw FormatException('Roadmap prerequisites contain a cycle.');
-      }
-      for (final prerequisite in prerequisites[nodeId]!) {
-        visit(prerequisite);
-      }
-      visiting.remove(nodeId);
-      visited.add(nodeId);
-    }
-
-    for (final nodeId in prerequisites.keys) {
-      visit(nodeId);
-    }
-  }
 }
 
 class _NodeEntry {

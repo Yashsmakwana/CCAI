@@ -2,6 +2,7 @@ import 'package:isar/isar.dart';
 import '../../../domain/entities/roadmap.dart';
 import 'roadmap_stage_isar.dart';
 import 'roadmap_node_isar.dart';
+import 'learning_resource_isar.dart';
 
 part 'roadmap_isar.g.dart';
 

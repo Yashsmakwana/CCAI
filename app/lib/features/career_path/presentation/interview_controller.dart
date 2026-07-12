@@ -71,21 +71,41 @@ class InterviewController extends StateNotifier<InterviewState> {
           .whereType<Map>()
           .map((message) => Map<String, String>.from(message))
           .toList();
-      final status = InterviewStatus.values.firstWhere(
+      var status = InterviewStatus.values.firstWhere(
         (value) => value.name == chatData['status'],
         orElse: () => InterviewStatus.interviewing,
       );
+
+      // Fix: Override status if a roadmap has already been generated
+      final roadmap = await _storageRepo.getRoadmap();
+      if (roadmap != null) {
+        status = InterviewStatus.roadmapReady;
+      }
+
+      if (!mounted) return;
 
       state = state.copyWith(
         dna: savedDna ?? CareerDNA(),
         chatHistory: history,
         status: savedDna == null ? InterviewStatus.interviewing : status,
       );
-      if (history.isEmpty) await _evaluate();
+
+      // Recover interrupted flow: if history ends with a user message, trigger _evaluate
+      if (status == InterviewStatus.interviewing &&
+          history.isNotEmpty &&
+          history.last['role'] == 'user') {
+        await _evaluate();
+      } else if (history.isEmpty && status == InterviewStatus.interviewing) {
+        await _evaluate();
+      }
     } catch (error) {
-      state = state.copyWith(error: error.toString());
+      if (mounted) {
+        state = state.copyWith(error: error.toString());
+      }
     } finally {
-      state = state.copyWith(isLoading: false);
+      if (mounted) {
+        state = state.copyWith(isLoading: false);
+      }
     }
   }
 
@@ -106,7 +126,9 @@ class InterviewController extends StateNotifier<InterviewState> {
       await _storageRepo.saveChatState(history, InterviewStatus.interviewing.name);
       await _evaluate();
     } catch (error) {
-      state = state.copyWith(error: error.toString(), isLoading: false);
+      if (mounted) {
+        state = state.copyWith(error: error.toString(), isLoading: false);
+      }
     }
   }
 
@@ -136,6 +158,7 @@ class InterviewController extends StateNotifier<InterviewState> {
 
     await _storageRepo.saveCareerDNA(dna);
     await _storageRepo.saveChatState(history, status.name);
+    if (!mounted) return;
     state = state.copyWith(
       dna: dna,
       chatHistory: history,
