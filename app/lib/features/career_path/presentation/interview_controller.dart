@@ -5,6 +5,7 @@ import '../domain/entities/career_dna.dart';
 import '../domain/repositories/ai_coach_repository.dart';
 import '../domain/repositories/storage_repository.dart';
 import '../domain/services/interview_completion_policy.dart';
+import '../../../../core/ai/domain/ai_provider_client.dart';
 
 enum InterviewStatus {
   interviewing,
@@ -204,10 +205,20 @@ class InterviewController extends StateNotifier<InterviewState> {
         isLoading: false,
       );
     } catch (error) {
+      String displayError = 'We encountered an error generating your career roadmap. Please try again.';
+      if (error is AIFailure) {
+        if (error.type == AIFailureType.nonRetryable) {
+          displayError = 'AI configuration or credential error: ${error.message}';
+        } else if (error.type == AIFailureType.transient) {
+          displayError = 'AI Service is temporarily unavailable. Please try again.';
+        } else if (error.type == AIFailureType.validation) {
+          displayError = 'Unable to parse AI response. Please try again.';
+        }
+      }
       state = state.copyWith(
         status: InterviewStatus.generationAvailable,
         isLoading: false,
-        error: error.toString(),
+        error: displayError,
       );
     }
   }

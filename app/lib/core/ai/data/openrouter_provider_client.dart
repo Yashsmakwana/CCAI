@@ -46,25 +46,35 @@ class OpenRouterProviderClient implements AIProviderClient {
       }
       throw AIFailure('Received a malformed response from the AI provider.');
     } on DioException catch (e) {
+      final retryAfterHeader = e.response?.headers.value('retry-after');
+      Duration? retryAfter;
+      if (retryAfterHeader != null) {
+        final seconds = int.tryParse(retryAfterHeader);
+        if (seconds != null) {
+          retryAfter = Duration(seconds: seconds);
+        }
+      }
+
       if (e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.receiveTimeout) {
-        throw AIFailure('Network timeout connecting to AI provider.');
+        throw AIFailure('Network timeout connecting to AI provider.', AIFailureType.transient);
       }
       final statusCode = e.response?.statusCode;
-      if (statusCode == 401) {
-        throw AIFailure('Invalid API Key. Please check your settings.');
+      if (statusCode == 401 || statusCode == 403) {
+        throw AIFailure('Invalid API Key. Please check your settings.', AIFailureType.nonRetryable);
       } else if (statusCode == 404) {
-        throw AIFailure('Model not found. Please verify the Model ID.');
+        throw AIFailure('Model not found. Please verify the Model ID.', AIFailureType.nonRetryable);
       } else if (statusCode == 402 || statusCode == 429) {
-        throw AIFailure('Rate limit or quota exceeded. Please try again later.');
+        throw AIFailure('Rate limit or quota exceeded. Please try again later.', AIFailureType.transient, retryAfter);
       } else if (statusCode != null && statusCode >= 500) {
-        throw AIFailure('AI Provider is currently unavailable.');
+        throw AIFailure('AI Provider is currently unavailable.', AIFailureType.transient);
       } else if (e.type == DioExceptionType.connectionError) {
-        throw AIFailure('Network connection failed. Please check your internet connection.');
+        throw AIFailure('Network connection failed. Please check your internet connection.', AIFailureType.transient);
       }
-      throw AIFailure('An unknown AI provider error occurred.');
+      // If we got a status code but it wasn't handled, treat as non-retryable by default unless it's a transient server issue.
+      throw AIFailure('An unknown AI provider error occurred.', AIFailureType.nonRetryable);
     } catch (e) {
       if (e is AIFailure) rethrow;
-      throw AIFailure('An unexpected error occurred during generation.');
+      throw AIFailure('An unexpected error occurred during generation.', AIFailureType.nonRetryable);
     }
   }
 

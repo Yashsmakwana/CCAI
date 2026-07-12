@@ -1,8 +1,17 @@
 import 'ai_model_config.dart';
 
+enum AIFailureType {
+  nonRetryable,
+  transient,
+  validation,
+}
+
 class AIFailure implements Exception {
   final String message;
-  AIFailure(this.message);
+  final AIFailureType type;
+  final Duration? retryAfter;
+
+  AIFailure(this.message, [this.type = AIFailureType.nonRetryable, this.retryAfter]);
 
   @override
   String toString() => message;
