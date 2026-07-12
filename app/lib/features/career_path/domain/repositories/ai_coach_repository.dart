@@ -1,5 +1,5 @@
 import '../entities/career_dna.dart';
-import '../entities/roadmap.dart';
+import '../entities/roadmap_draft.dart';
 import '../entities/roadmap_node.dart';
 import '../entities/interview_evaluation_result.dart';
 
@@ -12,7 +12,7 @@ abstract class AICoachRepository {
   });
 
   /// Generates the initial high-level roadmap skeleton
-  Future<Roadmap> generateRoadmapSkeleton(CareerDNA dna);
+  Future<RoadmapDraft> generateRoadmapSkeleton(CareerDNA dna);
 
   /// Expands a locked roadmap node into deep detail
   Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna);

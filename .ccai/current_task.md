@@ -1,10 +1,10 @@
 # Current Task
 
-Day 3: Roadmap Generation & Skeleton UI
+Day 4: Node Expansion & Progression
 
 Next Task
 
-Day 4: Node Expansion & Progression
+Day 5: Polish & Handoff
 
 Current Phase
 
@@ -20,4 +20,4 @@ In Progress
 
 Notes
 
-Day 1 (Foundation) and Day 2/2.5 (AI & Interview Engine, Chat History, Stabilization) are complete. The application is now ready to receive the AI-generated Roadmap data and render the Gamified Path UI.
+Day 3 (Roadmap Generation & Skeleton UI, Isar generation, parser checks, `/path` routing, and visual locked/unlocked state) is complete. The application is now ready for Day 4 Node Expansion & Progression features.

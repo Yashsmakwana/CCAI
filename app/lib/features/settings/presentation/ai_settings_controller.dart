@@ -64,6 +64,7 @@ class AISettingsController extends StateNotifier<AISettingsState> {
   }
 
   Future<bool> testAndSave(String apiKey) async {
+    if (state.isLoading) return false;
     if (apiKey.isEmpty) {
       state = state.copyWith(error: 'API Key is required');
       return false;
@@ -76,15 +77,19 @@ class AISettingsController extends StateNotifier<AISettingsState> {
       modelId: state.modelId,
     );
 
-    final success = await _client.testConnection(config: config, apiKey: apiKey);
+    try {
+      final success = await _client.testConnection(config: config, apiKey: apiKey);
+      if (!success) {
+        state = state.copyWith(isLoading: false, error: 'Connection failed. Check API key and model ID.');
+        return false;
+      }
 
-    if (success) {
       await _configRepo.saveConfig(config);
       await _credStore.saveApiKey(state.provider.name, apiKey);
       state = state.copyWith(isLoading: false, connectionSuccess: true);
       return true;
-    } else {
-      state = state.copyWith(isLoading: false, error: 'Connection failed. Check API key and model ID.');
+    } catch (error) {
+      state = state.copyWith(isLoading: false, error: error.toString());
       return false;
     }
   }

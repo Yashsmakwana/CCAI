@@ -30,11 +30,8 @@ class FakeAIProviderClient implements AIProviderClient {
 
 void main() {
   setUpAll(() async {
-    getIt.reset();
+    await getIt.reset();
     getIt.allowReassignment = true;
-    await setupInjection();
-    
-    // Override with test fakes
     getIt.registerSingleton<StorageRepository>(FakeStorageRepository());
     getIt.registerSingleton<AIConfigRepository>(FakeAIConfigRepository());
     getIt.registerSingleton<AICredentialStore>(FakeAICredentialStore());

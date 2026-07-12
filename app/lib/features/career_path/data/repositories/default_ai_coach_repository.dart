@@ -3,7 +3,7 @@ import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
 import 'package:careercraft/core/ai/domain/ai_provider_client.dart';
 import 'package:careercraft/features/settings/domain/repositories/ai_config_repository.dart';
 import '../../domain/entities/career_dna.dart';
-import '../../domain/entities/roadmap.dart';
+import '../../domain/entities/roadmap_draft.dart';
 import '../../domain/entities/roadmap_node.dart';
 import '../../domain/repositories/ai_coach_repository.dart';
 import '../../domain/entities/interview_evaluation_result.dart';
@@ -45,27 +45,27 @@ class DefaultAICoachRepository implements AICoachRepository {
       history: chatHistory,
     );
     
-    final cleanedJson = response.replaceAll('```json', '').replaceAll('```', '');
-    final data = jsonDecode(cleanedJson);
+    final data = _decodeObject(response);
+    final dnaData = _requiredObject(data, 'updatedCareerDNA');
 
     final updatedDna = currentDna.copyWith(
-      targetRole: data['updatedCareerDNA']['targetRole'] ?? currentDna.targetRole,
-      currentProficiency: data['updatedCareerDNA']['currentProficiency'] ?? currentDna.currentProficiency,
-      backgroundSkills: List<String>.from(data['updatedCareerDNA']['backgroundSkills'] ?? []),
+      targetRole: _optionalString(dnaData, 'targetRole') ?? currentDna.targetRole,
+      currentProficiency: _optionalString(dnaData, 'currentProficiency') ?? currentDna.currentProficiency,
+      backgroundSkills: _requiredStrings(dnaData, 'backgroundSkills'),
     );
 
     return InterviewEvaluationResult(
-      assistantResponse: data['assistantResponse'] ?? '',
+      assistantResponse: _requiredString(data, 'assistantResponse'),
       updatedCareerDNA: updatedDna,
-      identifiedInformationGaps: List<String>.from(data['identifiedInformationGaps'] ?? []),
-      nextQuestion: data['nextQuestion'] ?? '',
+      identifiedInformationGaps: _requiredStrings(data, 'identifiedInformationGaps'),
+      nextQuestion: _requiredString(data, 'nextQuestion'),
       sufficientForRoadmap: data['sufficientForRoadmap'] == true,
-      completionReason: data['completionReason'] ?? '',
+      completionReason: _requiredString(data, 'completionReason'),
     );
   }
 
   @override
-  Future<Roadmap> generateRoadmapSkeleton(CareerDNA dna) async {
+  Future<RoadmapDraft> generateRoadmapSkeleton(CareerDNA dna) async {
     final config = await _configRepo.getConfig();
     if (config == null) throw Exception('AI Configuration not found');
     final apiKey = await _getApiKey(config.provider.name);
@@ -74,18 +74,19 @@ class DefaultAICoachRepository implements AICoachRepository {
       config: config,
       apiKey: apiKey,
       systemPrompt: roadmapSystemPrompt,
-      userPrompt: 'Generate roadmap for: ${dna.targetRole}, Skills: ${dna.backgroundSkills}',
+      userPrompt: 'Generate a roadmap for Career DNA: ${jsonEncode({
+        'targetRole': dna.targetRole,
+        'currentProficiency': dna.currentProficiency,
+        'backgroundSkills': dna.backgroundSkills,
+      })}',
     );
 
-    final json = jsonDecode(response.replaceAll('```json', '').replaceAll('```', ''));
-    return Roadmap(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      generatedForRole: json['generatedForRole'],
-      nodes: (json['nodes'] as List).map((n) => RoadmapNode(
-        id: n['id'],
-        title: n['title'],
-        summary: n['summary'],
-      )).toList(),
+    final data = _decodeObject(response);
+    return RoadmapDraft(
+      title: _requiredString(data, 'title'),
+      summary: _requiredString(data, 'summary'),
+      estimatedDuration: _requiredString(data, 'estimatedDuration'),
+      stages: _requiredList(data, 'stages').map(_readStageDraft).toList(),
     );
   }
 
@@ -102,10 +103,92 @@ class DefaultAICoachRepository implements AICoachRepository {
       userPrompt: 'Expand Node: ${node.title} for Role: ${dna.targetRole}',
     );
 
-    final json = jsonDecode(response.replaceAll('```json', '').replaceAll('```', ''));
+    final json = _decodeObject(response);
     return node.copyWith(
-      deepDetail: json['deepDetail'],
-      tasks: List<String>.from(json['tasks']),
+      deepDetail: _requiredString(json, 'deepDetail'),
+      tasks: _requiredStrings(json, 'tasks'),
     );
+  }
+
+  RoadmapStageDraft _readStageDraft(dynamic value) {
+    final data = _asObject(value, 'stage');
+    return RoadmapStageDraft(
+      title: _requiredString(data, 'title'),
+      objective: _requiredString(data, 'objective'),
+      nodes: _requiredList(data, 'nodes').map(_readNodeDraft).toList(),
+    );
+  }
+
+  RoadmapNodeDraft _readNodeDraft(dynamic value) {
+    final data = _asObject(value, 'node');
+    return RoadmapNodeDraft(
+      title: _requiredString(data, 'title'),
+      briefDescription: _requiredString(data, 'briefDescription'),
+      whyThisMatters: _requiredString(data, 'whyThisMatters'),
+      estimatedDuration: _requiredString(data, 'estimatedDuration'),
+      skillTags: _requiredStrings(data, 'skillTags'),
+      prerequisiteReferences: _optionalStrings(data, 'prerequisites'),
+    );
+  }
+
+  Map<String, dynamic> _decodeObject(String response) {
+    try {
+      return _asObject(jsonDecode(_stripCodeFence(response)), 'response');
+    } on FormatException catch (error) {
+      throw AIFailure('AI returned invalid structured data: ${error.message}');
+    }
+  }
+
+  String _stripCodeFence(String response) {
+    return response
+        .trim()
+        .replaceFirst(RegExp(r'^```(?:json)?\s*', caseSensitive: false), '')
+        .replaceFirst(RegExp(r'\s*```$'), '');
+  }
+
+  Map<String, dynamic> _requiredObject(Map<String, dynamic> data, String key) {
+    return _asObject(data[key], key);
+  }
+
+  Map<String, dynamic> _asObject(dynamic value, String field) {
+    if (value is! Map) throw FormatException('$field must be an object.');
+    return Map<String, dynamic>.from(value);
+  }
+
+  String _requiredString(Map<String, dynamic> data, String key) {
+    final value = data[key];
+    if (value is! String) throw FormatException('$key must be a string.');
+    return value;
+  }
+
+  String? _optionalString(Map<String, dynamic> data, String key) {
+    final value = data[key];
+    if (value == null) return null;
+    if (value is! String) throw FormatException('$key must be a string.');
+    return value;
+  }
+
+  List<dynamic> _requiredList(Map<String, dynamic> data, String key) {
+    final value = data[key];
+    if (value is! List) throw FormatException('$key must be a list.');
+    return value;
+  }
+
+  List<String> _requiredStrings(Map<String, dynamic> data, String key) {
+    return _asStrings(_requiredList(data, key), key);
+  }
+
+  List<String> _optionalStrings(Map<String, dynamic> data, String key) {
+    final value = data[key];
+    if (value == null) return const [];
+    if (value is! List) throw FormatException('$key must be a list.');
+    return _asStrings(value, key);
+  }
+
+  List<String> _asStrings(List<dynamic> values, String field) {
+    if (values.any((value) => value is! String)) {
+      throw FormatException('$field must contain only strings.');
+    }
+    return values.cast<String>();
   }
 }

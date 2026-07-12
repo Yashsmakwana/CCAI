@@ -18,10 +18,10 @@ MVP Sprint (5 Days)
 - [x] Wire UI to AI (Chat interface, history restoration, bounded adaptive questioning)
 - [x] Detect "Completion" (Deterministic bounds, Generation Offer UX)
 
-## Day 3: Roadmap Generation & Skeleton UI (Current)
-- [ ] Generate Roadmap Skeleton from CareerDNA
-- [ ] Parse structured JSON response
-- [ ] Build Gamified Path UI (Locked vs Unlocked)
+## Day 3: Roadmap Generation & Skeleton UI
+- [x] Generate Roadmap Skeleton from CareerDNA
+- [x] Parse structured JSON response (strict verification, cyclic prerequisites, stage count)
+- [x] Build Gamified Path UI (Locked vs Unlocked, basic layout)
 
 ## Day 4: Node Expansion & Progression
 - [ ] Implement Deep Detail Generation (unlocking nodes)

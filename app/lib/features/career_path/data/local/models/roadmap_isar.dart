@@ -1,5 +1,6 @@
 import 'package:isar/isar.dart';
 import '../../../domain/entities/roadmap.dart';
+import 'roadmap_stage_isar.dart';
 import 'roadmap_node_isar.dart';
 
 part 'roadmap_isar.g.dart';
@@ -10,20 +11,29 @@ class RoadmapIsar {
   
   String? roadmapId;
   String? generatedForRole;
-  List<RoadmapNodeIsar>? nodes;
+  String? title;
+  String? summary;
+  String? estimatedDuration;
+  List<RoadmapStageIsar>? stages;
 
   static RoadmapIsar fromEntity(Roadmap roadmap) {
     return RoadmapIsar()
       ..roadmapId = roadmap.id
       ..generatedForRole = roadmap.generatedForRole
-      ..nodes = roadmap.nodes.map((n) => RoadmapNodeIsar.fromEntity(n)).toList();
+      ..title = roadmap.title
+      ..summary = roadmap.summary
+      ..estimatedDuration = roadmap.estimatedDuration
+      ..stages = roadmap.stages.map(RoadmapStageIsar.fromEntity).toList();
   }
 
   Roadmap toEntity() {
     return Roadmap(
       id: roadmapId ?? '',
       generatedForRole: generatedForRole ?? '',
-      nodes: nodes?.map((n) => n.toEntity()).toList() ?? [],
+      title: title ?? '',
+      summary: summary ?? '',
+      estimatedDuration: estimatedDuration ?? '',
+      stages: stages?.map((stage) => stage.toEntity()).toList() ?? [],
     );
   }
 }

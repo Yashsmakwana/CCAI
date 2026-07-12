@@ -4,9 +4,11 @@ import 'package:careercraft/features/career_path/domain/entities/career_dna.dart
 import 'package:careercraft/features/career_path/domain/entities/interview_evaluation_result.dart';
 import 'package:careercraft/features/career_path/domain/repositories/ai_coach_repository.dart';
 import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
-import 'package:careercraft/features/career_path/domain/entities/roadmap.dart';
+import 'package:careercraft/features/career_path/domain/entities/roadmap_draft.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_node.dart';
+import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
 import 'package:careercraft/features/career_path/presentation/interview_controller.dart';
+import 'package:careercraft/features/career_path/domain/services/interview_completion_policy.dart';
 import '../../helpers/fake_storage_repository.dart';
 
 class MockAICoachRepository implements AICoachRepository {
@@ -32,7 +34,7 @@ class MockAICoachRepository implements AICoachRepository {
   }
 
   // Not used in these tests
-  @override Future<Roadmap> generateRoadmapSkeleton(CareerDNA dna) async => throw UnimplementedError();
+  @override Future<RoadmapDraft> generateRoadmapSkeleton(CareerDNA dna) async => throw UnimplementedError();
   @override Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna) async => throw UnimplementedError();
 }
 
@@ -48,7 +50,13 @@ void main() {
   ProviderContainer createContainer() {
     final container = ProviderContainer(
       overrides: [
-        interviewControllerProvider.overrideWith((ref) => InterviewController(mockAiRepo, fakeStorage)),
+        interviewControllerProvider.overrideWith(
+          (ref) => InterviewController(
+            mockAiRepo,
+            fakeStorage,
+            GenerateRoadmapUseCase(mockAiRepo, fakeStorage),
+          ),
+        ),
       ],
     );
     container.listen(interviewControllerProvider, (previous, next) {});
@@ -93,8 +101,7 @@ void main() {
 
     final container = createContainer();
     
-    // We need to simulate user sending messages to hit the minQuestion bounds
-    // Since mock doesn't care, we just send 3 messages to hit questionCount >= 3
+    await Future<void>.delayed(Duration.zero);
     await container.read(interviewControllerProvider.notifier).sendMessage('1');
     await container.read(interviewControllerProvider.notifier).sendMessage('2');
     await container.read(interviewControllerProvider.notifier).sendMessage('3');
@@ -131,5 +138,28 @@ void main() {
     state = container.read(interviewControllerProvider);
     expect(state.error, null); // Error cleared
     expect(state.chatHistory.last['content'], contains('Recovered!'));
+    final storedState = await fakeStorage.getChatState();
+    expect(storedState['history'].first['content'], 'Retry');
+  });
+
+  test('question limit requires critical details before generation', () {
+    final decision = InterviewCompletionPolicy().evaluate(
+      dna: CareerDNA(targetRole: 'Flutter Developer'),
+      questionCount: InterviewCompletionPolicy.maxQuestions,
+      aiSufficientFlag: true,
+    );
+
+    expect(decision, InterviewDecision.requireCriticalDetails);
+  });
+
+  test('failed evaluations retain the visible user message in storage', () async {
+    final container = createContainer();
+    await Future<void>.delayed(Duration.zero);
+    mockAiRepo.shouldFail = true;
+
+    await container.read(interviewControllerProvider.notifier).sendMessage('My answer');
+
+    final storedState = await fakeStorage.getChatState();
+    expect(storedState['history'].last['content'], 'My answer');
   });
 }

@@ -14,6 +14,7 @@ import 'package:careercraft/features/settings/domain/repositories/ai_config_repo
 import 'package:careercraft/features/settings/data/local_ai_config_repository.dart';
 import 'package:careercraft/features/career_path/domain/repositories/ai_coach_repository.dart';
 import 'package:careercraft/features/career_path/data/repositories/default_ai_coach_repository.dart';
+import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
 import 'package:dio/dio.dart';
 import 'package:logger/logger.dart';
 import 'package:isar/isar.dart';
@@ -22,17 +23,12 @@ import 'package:path_provider/path_provider.dart';
 final getIt = GetIt.instance;
 
 Future<void> setupInjection() async {
-  // ponytail: Initialize Isar
-  try {
-    final dir = await getApplicationDocumentsDirectory();
-    final isar = await Isar.open(
-      [CareerDnaIsarSchema, RoadmapIsarSchema, ChatHistoryIsarSchema],
-      directory: dir.path,
-    );
-    getIt.registerSingleton<Isar>(isar);
-  } catch (e) {
-    // Ignored during testing environment
-  }
+  final dir = await getApplicationDocumentsDirectory();
+  final isar = await Isar.open(
+    [CareerDnaIsarSchema, RoadmapIsarSchema, ChatHistoryIsarSchema],
+    directory: dir.path,
+  );
+  getIt.registerSingleton<Isar>(isar);
 
   // Core Dependencies
   getIt.registerLazySingleton<Logger>(() => appLogger);
@@ -43,10 +39,8 @@ Future<void> setupInjection() async {
   getIt.registerLazySingleton<AIProviderClient>(() => OpenRouterProviderClient(getIt()));
   
   // Repositories
-  if (getIt.isRegistered<Isar>()) {
-    getIt.registerLazySingleton<StorageRepository>(() => IsarStorageRepository(getIt()));
-  }
-  
+  getIt.registerLazySingleton<StorageRepository>(() => IsarStorageRepository(getIt()));
   getIt.registerLazySingleton<AIConfigRepository>(() => LocalAIConfigRepository());
   getIt.registerLazySingleton<AICoachRepository>(() => DefaultAICoachRepository(getIt(), getIt(), getIt()));
+  getIt.registerLazySingleton<GenerateRoadmapUseCase>(() => GenerateRoadmapUseCase(getIt(), getIt()));
 }

@@ -7,7 +7,11 @@ part 'roadmap_node_isar.g.dart';
 class RoadmapNodeIsar {
   String? nodeId;
   String? title;
-  String? summary;
+  String? briefDescription;
+  String? whyThisMatters;
+  String? estimatedDuration;
+  List<String>? skillTags;
+  List<String>? prerequisiteIds;
   bool? isUnlocked;
   bool? isCompleted;
   String? deepDetail;
@@ -17,7 +21,11 @@ class RoadmapNodeIsar {
     return RoadmapNodeIsar()
       ..nodeId = entity.id
       ..title = entity.title
-      ..summary = entity.summary
+      ..briefDescription = entity.briefDescription
+      ..whyThisMatters = entity.whyThisMatters
+      ..estimatedDuration = entity.estimatedDuration
+      ..skillTags = entity.skillTags
+      ..prerequisiteIds = entity.prerequisiteIds
       ..isUnlocked = entity.isUnlocked
       ..isCompleted = entity.isCompleted
       ..deepDetail = entity.deepDetail
@@ -28,7 +36,11 @@ class RoadmapNodeIsar {
     return RoadmapNode(
       id: nodeId ?? '',
       title: title ?? '',
-      summary: summary ?? '',
+      briefDescription: briefDescription ?? '',
+      whyThisMatters: whyThisMatters ?? '',
+      estimatedDuration: estimatedDuration ?? '',
+      skillTags: skillTags ?? [],
+      prerequisiteIds: prerequisiteIds ?? [],
       isUnlocked: isUnlocked ?? false,
       isCompleted: isCompleted ?? false,
       deepDetail: deepDetail,

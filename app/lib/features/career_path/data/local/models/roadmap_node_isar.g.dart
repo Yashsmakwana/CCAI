@@ -13,39 +13,59 @@ const RoadmapNodeIsarSchema = Schema(
   name: r'RoadmapNodeIsar',
   id: -7104369306155500391,
   properties: {
-    r'deepDetail': PropertySchema(
+    r'briefDescription': PropertySchema(
       id: 0,
+      name: r'briefDescription',
+      type: IsarType.string,
+    ),
+    r'deepDetail': PropertySchema(
+      id: 1,
       name: r'deepDetail',
       type: IsarType.string,
     ),
+    r'estimatedDuration': PropertySchema(
+      id: 2,
+      name: r'estimatedDuration',
+      type: IsarType.string,
+    ),
     r'isCompleted': PropertySchema(
-      id: 1,
+      id: 3,
       name: r'isCompleted',
       type: IsarType.bool,
     ),
     r'isUnlocked': PropertySchema(
-      id: 2,
+      id: 4,
       name: r'isUnlocked',
       type: IsarType.bool,
     ),
     r'nodeId': PropertySchema(
-      id: 3,
+      id: 5,
       name: r'nodeId',
       type: IsarType.string,
     ),
-    r'summary': PropertySchema(
-      id: 4,
-      name: r'summary',
-      type: IsarType.string,
+    r'prerequisiteIds': PropertySchema(
+      id: 6,
+      name: r'prerequisiteIds',
+      type: IsarType.stringList,
+    ),
+    r'skillTags': PropertySchema(
+      id: 7,
+      name: r'skillTags',
+      type: IsarType.stringList,
     ),
     r'tasks': PropertySchema(
-      id: 5,
+      id: 8,
       name: r'tasks',
       type: IsarType.stringList,
     ),
     r'title': PropertySchema(
-      id: 6,
+      id: 9,
       name: r'title',
+      type: IsarType.string,
+    ),
+    r'whyThisMatters': PropertySchema(
+      id: 10,
+      name: r'whyThisMatters',
       type: IsarType.string,
     )
   },
@@ -62,7 +82,19 @@ int _roadmapNodeIsarEstimateSize(
 ) {
   var bytesCount = offsets.last;
   {
+    final value = object.briefDescription;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final value = object.deepDetail;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.estimatedDuration;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
@@ -74,9 +106,27 @@ int _roadmapNodeIsarEstimateSize(
     }
   }
   {
-    final value = object.summary;
-    if (value != null) {
-      bytesCount += 3 + value.length * 3;
+    final list = object.prerequisiteIds;
+    if (list != null) {
+      bytesCount += 3 + list.length * 3;
+      {
+        for (var i = 0; i < list.length; i++) {
+          final value = list[i];
+          bytesCount += value.length * 3;
+        }
+      }
+    }
+  }
+  {
+    final list = object.skillTags;
+    if (list != null) {
+      bytesCount += 3 + list.length * 3;
+      {
+        for (var i = 0; i < list.length; i++) {
+          final value = list[i];
+          bytesCount += value.length * 3;
+        }
+      }
     }
   }
   {
@@ -97,6 +147,12 @@ int _roadmapNodeIsarEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  {
+    final value = object.whyThisMatters;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -106,13 +162,17 @@ void _roadmapNodeIsarSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.deepDetail);
-  writer.writeBool(offsets[1], object.isCompleted);
-  writer.writeBool(offsets[2], object.isUnlocked);
-  writer.writeString(offsets[3], object.nodeId);
-  writer.writeString(offsets[4], object.summary);
-  writer.writeStringList(offsets[5], object.tasks);
-  writer.writeString(offsets[6], object.title);
+  writer.writeString(offsets[0], object.briefDescription);
+  writer.writeString(offsets[1], object.deepDetail);
+  writer.writeString(offsets[2], object.estimatedDuration);
+  writer.writeBool(offsets[3], object.isCompleted);
+  writer.writeBool(offsets[4], object.isUnlocked);
+  writer.writeString(offsets[5], object.nodeId);
+  writer.writeStringList(offsets[6], object.prerequisiteIds);
+  writer.writeStringList(offsets[7], object.skillTags);
+  writer.writeStringList(offsets[8], object.tasks);
+  writer.writeString(offsets[9], object.title);
+  writer.writeString(offsets[10], object.whyThisMatters);
 }
 
 RoadmapNodeIsar _roadmapNodeIsarDeserialize(
@@ -122,13 +182,17 @@ RoadmapNodeIsar _roadmapNodeIsarDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = RoadmapNodeIsar();
-  object.deepDetail = reader.readStringOrNull(offsets[0]);
-  object.isCompleted = reader.readBoolOrNull(offsets[1]);
-  object.isUnlocked = reader.readBoolOrNull(offsets[2]);
-  object.nodeId = reader.readStringOrNull(offsets[3]);
-  object.summary = reader.readStringOrNull(offsets[4]);
-  object.tasks = reader.readStringList(offsets[5]);
-  object.title = reader.readStringOrNull(offsets[6]);
+  object.briefDescription = reader.readStringOrNull(offsets[0]);
+  object.deepDetail = reader.readStringOrNull(offsets[1]);
+  object.estimatedDuration = reader.readStringOrNull(offsets[2]);
+  object.isCompleted = reader.readBoolOrNull(offsets[3]);
+  object.isUnlocked = reader.readBoolOrNull(offsets[4]);
+  object.nodeId = reader.readStringOrNull(offsets[5]);
+  object.prerequisiteIds = reader.readStringList(offsets[6]);
+  object.skillTags = reader.readStringList(offsets[7]);
+  object.tasks = reader.readStringList(offsets[8]);
+  object.title = reader.readStringOrNull(offsets[9]);
+  object.whyThisMatters = reader.readStringOrNull(offsets[10]);
   return object;
 }
 
@@ -142,16 +206,24 @@ P _roadmapNodeIsarDeserializeProp<P>(
     case 0:
       return (reader.readStringOrNull(offset)) as P;
     case 1:
-      return (reader.readBoolOrNull(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 2:
-      return (reader.readBoolOrNull(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 3:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset)) as P;
     case 4:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset)) as P;
     case 5:
-      return (reader.readStringList(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 6:
+      return (reader.readStringList(offset)) as P;
+    case 7:
+      return (reader.readStringList(offset)) as P;
+    case 8:
+      return (reader.readStringList(offset)) as P;
+    case 9:
+      return (reader.readStringOrNull(offset)) as P;
+    case 10:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -160,6 +232,160 @@ P _roadmapNodeIsarDeserializeProp<P>(
 
 extension RoadmapNodeIsarQueryFilter
     on QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QFilterCondition> {
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'briefDescription',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'briefDescription',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'briefDescription',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'briefDescription',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'briefDescription',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'briefDescription',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'briefDescription',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'briefDescription',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'briefDescription',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'briefDescription',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'briefDescription',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      briefDescriptionIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'briefDescription',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
       deepDetailIsNull() {
     return QueryBuilder.apply(this, (query) {
@@ -309,6 +535,160 @@ extension RoadmapNodeIsarQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'deepDetail',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'estimatedDuration',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'estimatedDuration',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'estimatedDuration',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'estimatedDuration',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'estimatedDuration',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'estimatedDuration',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'estimatedDuration',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'estimatedDuration',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'estimatedDuration',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'estimatedDuration',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'estimatedDuration',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      estimatedDurationIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'estimatedDuration',
         value: '',
       ));
     });
@@ -525,31 +905,31 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryIsNull() {
+      prerequisiteIdsIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'summary',
+        property: r'prerequisiteIds',
       ));
     });
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryIsNotNull() {
+      prerequisiteIdsIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'summary',
+        property: r'prerequisiteIds',
       ));
     });
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryEqualTo(
-    String? value, {
+      prerequisiteIdsElementEqualTo(
+    String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'summary',
+        property: r'prerequisiteIds',
         value: value,
         caseSensitive: caseSensitive,
       ));
@@ -557,15 +937,15 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryGreaterThan(
-    String? value, {
+      prerequisiteIdsElementGreaterThan(
+    String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         include: include,
-        property: r'summary',
+        property: r'prerequisiteIds',
         value: value,
         caseSensitive: caseSensitive,
       ));
@@ -573,15 +953,15 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryLessThan(
-    String? value, {
+      prerequisiteIdsElementLessThan(
+    String value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.lessThan(
         include: include,
-        property: r'summary',
+        property: r'prerequisiteIds',
         value: value,
         caseSensitive: caseSensitive,
       ));
@@ -589,16 +969,16 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryBetween(
-    String? lower,
-    String? upper, {
+      prerequisiteIdsElementBetween(
+    String lower,
+    String upper, {
     bool includeLower = true,
     bool includeUpper = true,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
-        property: r'summary',
+        property: r'prerequisiteIds',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -609,13 +989,13 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryStartsWith(
+      prerequisiteIdsElementStartsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'summary',
+        property: r'prerequisiteIds',
         value: value,
         caseSensitive: caseSensitive,
       ));
@@ -623,13 +1003,13 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryEndsWith(
+      prerequisiteIdsElementEndsWith(
     String value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'summary',
+        property: r'prerequisiteIds',
         value: value,
         caseSensitive: caseSensitive,
       ));
@@ -637,10 +1017,11 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryContains(String value, {bool caseSensitive = true}) {
+      prerequisiteIdsElementContains(String value,
+          {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.contains(
-        property: r'summary',
+        property: r'prerequisiteIds',
         value: value,
         caseSensitive: caseSensitive,
       ));
@@ -648,10 +1029,11 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryMatches(String pattern, {bool caseSensitive = true}) {
+      prerequisiteIdsElementMatches(String pattern,
+          {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.matches(
-        property: r'summary',
+        property: r'prerequisiteIds',
         wildcard: pattern,
         caseSensitive: caseSensitive,
       ));
@@ -659,22 +1041,354 @@ extension RoadmapNodeIsarQueryFilter
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryIsEmpty() {
+      prerequisiteIdsElementIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'summary',
+        property: r'prerequisiteIds',
         value: '',
       ));
     });
   }
 
   QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
-      summaryIsNotEmpty() {
+      prerequisiteIdsElementIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'summary',
+        property: r'prerequisiteIds',
         value: '',
       ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      prerequisiteIdsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'prerequisiteIds',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      prerequisiteIdsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'prerequisiteIds',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      prerequisiteIdsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'prerequisiteIds',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      prerequisiteIdsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'prerequisiteIds',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      prerequisiteIdsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'prerequisiteIds',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      prerequisiteIdsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'prerequisiteIds',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'skillTags',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'skillTags',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'skillTags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'skillTags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'skillTags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'skillTags',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'skillTags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'skillTags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'skillTags',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'skillTags',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'skillTags',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'skillTags',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'skillTags',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'skillTags',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'skillTags',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'skillTags',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'skillTags',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      skillTagsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'skillTags',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
     });
   }
 
@@ -1070,6 +1784,160 @@ extension RoadmapNodeIsarQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'title',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'whyThisMatters',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'whyThisMatters',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'whyThisMatters',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'whyThisMatters',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'whyThisMatters',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'whyThisMatters',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'whyThisMatters',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'whyThisMatters',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'whyThisMatters',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'whyThisMatters',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'whyThisMatters',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapNodeIsar, RoadmapNodeIsar, QAfterFilterCondition>
+      whyThisMattersIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'whyThisMatters',
         value: '',
       ));
     });

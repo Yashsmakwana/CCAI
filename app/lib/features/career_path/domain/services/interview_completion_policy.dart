@@ -2,6 +2,7 @@ import '../entities/career_dna.dart';
 
 enum InterviewDecision {
   continueInterview,
+  requireCriticalDetails,
   offerGeneration,
 }
 
@@ -19,17 +20,19 @@ class InterviewCompletionPolicy {
                        dna.currentProficiency.trim().isNotEmpty && 
                        dna.backgroundSkills.isNotEmpty;
     
-    if (questionCount >= maxQuestions) {
+    if (!hasCritical && questionCount >= maxQuestions) {
+      return InterviewDecision.requireCriticalDetails;
+    }
+
+    if (hasCritical && questionCount >= maxQuestions) {
       return InterviewDecision.offerGeneration;
     }
 
-    if (hasCritical) {
-      if (questionCount >= recommendedQuestions) {
-         return InterviewDecision.offerGeneration;
-      }
-      if (aiSufficientFlag && questionCount >= minQuestions) {
-         return InterviewDecision.offerGeneration;
-      }
+    if (hasCritical && questionCount >= recommendedQuestions) {
+      return InterviewDecision.offerGeneration;
+    }
+    if (hasCritical && aiSufficientFlag && questionCount >= minQuestions) {
+      return InterviewDecision.offerGeneration;
     }
 
     return InterviewDecision.continueInterview;
