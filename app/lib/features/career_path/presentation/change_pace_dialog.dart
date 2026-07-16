@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../domain/entities/pacing_preferences.dart';
 
@@ -89,9 +90,8 @@ class _ChangePaceDialogState extends State<ChangePaceDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
+    final fgMuted = theme.fgMuted;
+    final fgSubtle = theme.fgSubtle;
 
     return AlertDialog(
       title: Text(

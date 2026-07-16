@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -48,11 +49,9 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(aiSettingsControllerProvider);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    
-    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
-    final accent = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+    final fgMuted = theme.fgMuted;
+    final fgSubtle = theme.fgSubtle;
+    final accent = theme.accent;
 
     return Scaffold(
       appBar: AppBar(

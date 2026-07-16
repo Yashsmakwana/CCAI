@@ -47,7 +47,7 @@ class StartupFailureApp extends StatelessWidget {
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('CareerCraft could not open local storage. Restart the app and try again.\n$error'),
+            child: Text('CCAI could not open local storage. Restart the app and try again.\n$error'),
           ),
         ),
       ),

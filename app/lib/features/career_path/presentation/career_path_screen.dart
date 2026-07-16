@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,10 +16,8 @@ class CareerPathScreen extends ConsumerWidget {
     final roadmapState = ref.watch(roadmapNotifierProvider);
     final roadmap = roadmapState.roadmap;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
+    final fgMuted = theme.fgMuted;
+    final fgSubtle = theme.fgSubtle;
 
     return Scaffold(
       appBar: AppBar(
@@ -170,12 +169,11 @@ class _RoadmapNodeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final isLocked = node.status == NodeCompletionState.locked;
     final isCompleted = node.status == NodeCompletionState.completed;
 
-    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    final accent = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+    final fgMuted = theme.fgMuted;
+    final accent = theme.accent;
 
     return Opacity(
       opacity: isLocked ? 0.4 : 1.0,

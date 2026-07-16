@@ -252,3 +252,29 @@ class AppTheme {
     );
   }
 }
+
+/// Convenience extension to access CCAI design tokens from any [ThemeData].
+///
+/// Eliminates the need to re-derive brightness-dependent colors in every
+/// widget's build method.
+extension CcaiThemeExtension on ThemeData {
+  bool get _isDark => brightness == Brightness.dark;
+
+  /// Muted foreground — secondary text, descriptions.
+  Color get fgMuted => _isDark ? AppTheme.darkFgMuted : AppTheme.lightFgMuted;
+
+  /// Subtle foreground — tertiary text, hints, placeholders.
+  Color get fgSubtle => _isDark ? AppTheme.darkFgSubtle : AppTheme.lightFgSubtle;
+
+  /// Primary accent — emerald green.
+  Color get accent => _isDark ? AppTheme.darkAccent : AppTheme.lightAccent;
+
+  /// Faint border/divider color.
+  Color get fgFaint => _isDark ? const Color(0xFF374151) : const Color(0xFFD1D5DB);
+
+  /// User chat bubble background.
+  Color get bubbleUserBg => _isDark ? AppTheme.darkBubbleUserBg : AppTheme.lightBubbleUserBg;
+
+  /// User chat bubble foreground (text).
+  Color get bubbleUserFg => _isDark ? AppTheme.darkBubbleUserFg : AppTheme.lightBubbleUserFg;
+}

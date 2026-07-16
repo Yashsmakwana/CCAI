@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../application/roadmap_notifier.dart';
 import '../domain/entities/node_completion_state.dart';
 import '../domain/entities/learning_resource.dart';
+import '../domain/entities/roadmap_node.dart';
 
 class NodeDetailsScreen extends ConsumerStatefulWidget {
   final String nodeId;
@@ -24,9 +26,7 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
     final node = roadmapState.findNode(widget.nodeId);
     final isExpanding = roadmapState.expandingNodeId == widget.nodeId;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    
-    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
+    final fgSubtle = theme.fgSubtle;
 
     if (node == null) {
       return Scaffold(
@@ -61,15 +61,14 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
 
   Widget _buildBody(
     BuildContext context,
-    dynamic node,
+    RoadmapNode node,
     bool isExpanding,
     String? error,
     ThemeData theme,
     Color fgSubtle,
   ) {
-    final isDark = theme.brightness == Brightness.dark;
-    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    final accent = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+    final fgMuted = theme.fgMuted;
+    final accent = theme.accent;
 
     if (isExpanding) {
       return Center(
@@ -406,7 +405,7 @@ class _StatusChip extends StatelessWidget {
 }
 
 class _EffortRow extends StatelessWidget {
-  final dynamic node;
+  final RoadmapNode node;
   final Color fgMuted;
 
   const _EffortRow({required this.node, required this.fgMuted});

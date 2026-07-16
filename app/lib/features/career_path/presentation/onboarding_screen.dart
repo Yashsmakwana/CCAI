@@ -1,17 +1,27 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/ai/domain/ai_provider.dart';
 import '../../settings/presentation/ai_settings_controller.dart';
 
+/// The visual phases of the onboarding wizard.
+///
+/// Controls which view is rendered: the intro/outro typewriter splash,
+/// or the multi-step configuration form.
 enum OnboardingView {
   introSplash,
   formSteps,
   outroSplash,
 }
 
+/// A multi-step onboarding wizard that collects AI provider configuration.
+///
+/// Displays a typewriter splash intro, walks the user through provider
+/// selection, model ID entry, and API key input, then plays an outro
+/// splash before redirecting to the main application.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -170,7 +180,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
   }
 
-  void _finishAndSave() async {
+  Future<void> _finishAndSave() async {
     if (!(_step3FormKey.currentState?.validate() ?? false)) return;
     
     final apiKey = _apiKeyController.text.trim();
@@ -193,11 +203,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     final state = ref.watch(aiSettingsControllerProvider);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    
-    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
-    final accent = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+    final fgMuted = theme.fgMuted;
+    final fgSubtle = theme.fgSubtle;
+    final accent = theme.accent;
 
     final showSplash = _view == OnboardingView.introSplash || _view == OnboardingView.outroSplash;
 
@@ -555,8 +563,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
+/// A blinking terminal-style block cursor widget.
+///
+/// Blinks at 500ms intervals using a periodic timer.
+/// Accepts an optional [color] parameter; defaults to emerald green.
 class BlinkingCursor extends StatefulWidget {
-  const BlinkingCursor({super.key});
+  /// The color of the cursor block.
+  final Color? color;
+
+  const BlinkingCursor({super.key, this.color});
 
   @override
   State<BlinkingCursor> createState() => _BlinkingCursorState();
@@ -588,7 +603,7 @@ class _BlinkingCursorState extends State<BlinkingCursor> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final cursorColor = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+    final cursorColor = widget.color ?? (isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A));
     return Opacity(
       opacity: _visible ? 1.0 : 0.0,
       child: Container(

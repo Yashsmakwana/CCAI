@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -61,14 +62,12 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(interviewControllerProvider);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
-    final fgFaint = isDark ? const Color(0xFF374151) : const Color(0xFFD1D5DB);
-    final accent = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
-    final bubbleUserBg = isDark ? const Color(0xFFF0F0F0) : const Color(0xFF111111);
-    final bubbleUserFg = isDark ? const Color(0xFF0D0D0D) : const Color(0xFFFFFFFF);
+    final fgMuted = theme.fgMuted;
+    final fgSubtle = theme.fgSubtle;
+    final fgFaint = theme.fgFaint;
+    final accent = theme.accent;
+    final bubbleUserBg = theme.bubbleUserBg;
+    final bubbleUserFg = theme.bubbleUserFg;
 
     // Auto-scroll to bottom on new messages
     ref.listen<InterviewState>(interviewControllerProvider, (prev, next) {
