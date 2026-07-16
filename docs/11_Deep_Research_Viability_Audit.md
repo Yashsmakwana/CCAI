@@ -72,6 +72,20 @@ graph TD
 4.  **Context-Injected Node Expander (LLM):** The current `expandNodeDetail` prompt, augmented with a `<MARKET_INTELLIGENCE>` section containing the retrieved snippets.
 5.  **Local Storage (Isar Cache):** Persists the expanded details. Research never runs twice for the same node unless the user explicitly requests a refresh.
 
+### User-Controlled Research Intensity Levels (SIL)
+
+To balance user speed expectations with the depth of the career profile, the UI will present a selector before generating the path, allowing the user to configure the retrieval budget:
+
+| Intensity Tier | Search Query Budget | Target Sources | Target Latency | API Cost |
+| :--- | :--- | :--- | :--- | :--- |
+| **0. Direct Path** | 0 queries | None (Internal LLM Knowledge Only) | <1.0s | $0.00 |
+| **1. Fast Search** | 2–3 queries | Official Docs, Package Repositories | ~1.5s | ~$0.04 |
+| **2. Deep Search** | 5 queries | Docs, GitHub production setups, top StackOverflow results | ~1.8s | ~$0.08 |
+| **3. Deep Research**| 10 queries | Docs, GitHub, StackOverflow, Reddit, and release bulletins | ~3.0s | ~$0.15 |
+
+> [!NOTE]
+> All search queries in a given budget are executed **in parallel** (via `Future.wait()`) to keep the search phase latency bounded to the single slowest search query (~1.2 seconds).
+
 ---
 
 ## Part 4 — Operational Cost Estimation
