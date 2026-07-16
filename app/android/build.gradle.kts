@@ -29,6 +29,35 @@ subprojects {
             } catch (e: Exception) {
                 // Ignore
             }
+            try {
+                var success = false
+                try {
+                    val setCompileSdk = androidExt.javaClass.getMethod("setCompileSdk", java.lang.Integer::class.java)
+                    setCompileSdk.invoke(androidExt, 36)
+                    success = true
+                } catch (e: Exception) {
+                    // Ignore
+                }
+                if (!success) {
+                    try {
+                        val compileSdkVersion = androidExt.javaClass.getMethod("compileSdkVersion", Int::class.java)
+                        compileSdkVersion.invoke(androidExt, 36)
+                        success = true
+                    } catch (e: Exception) {
+                        // Ignore
+                    }
+                }
+                if (!success) {
+                    try {
+                        val setCompileSdkVersion = androidExt.javaClass.getMethod("setCompileSdkVersion", Int::class.java)
+                        setCompileSdkVersion.invoke(androidExt, 36)
+                    } catch (e: Exception) {
+                        // Ignore
+                    }
+                }
+            } catch (e: Exception) {
+                // Ignore
+            }
         }
     }
 }
