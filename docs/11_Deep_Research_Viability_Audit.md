@@ -51,40 +51,60 @@ CCAI roadmaps are generated as skeletons first, and then expanded *incrementally
 
 ## Part 3 — Minimum Viable Research Architecture (MVRA)
 
-To avoid the massive operational and developer overhead of multi-agent runtimes like LangGraph or Odysseus, we design the **Single-Query Sequential Retrieval (SQSR)** pipeline:
+To avoid the massive operational and developer overhead of multi-agent runtimes like LangGraph or Odysseus, we design the **Single-Query Sequential Retrieval (SQSR)** pipeline augmented with an **Evidence Curation** stage:
 
 ```mermaid
 graph TD
     User([User opens Node]) --> DNA[Fetch CareerDNA & Node Title]
     DNA --> QGen[Query Generator LLM]
-    QGen -- "e.g. 'site:pub.dev riverpod code generation 2026'" --> Search[Search API - Tavily/Serper]
-    Search --> Extract[Evidence Extractor & URL Stripper]
-    Extract -- "Clean Text Snippets" --> Expander[Node Expander LLM]
+    QGen -- "Search Queries" --> Search[SearchProvider Interface]
+    Search --> Curate[Evidence Curation & Deduplication]
+    Curate -- "Curated Evidence Packet" --> Expander[Node Expander LLM]
     Expander --> Cache[Save to Isar Cache]
     Cache --> UI[Render Node Details]
 ```
 
 ### Component Responsibilities
 
-1.  **Query Generator (LLM):** Translates the target node title and stack constraints into a single, search-engine-optimized query (e.g., `site:pub.dev riverpod code generation async notifier`).
-2.  **Search Provider (API):** Executed via a single call to a fast search engine (e.g., Tavily or Serper) returning the top 5 markdown/text results.
-3.  **Evidence Extractor & URL Stripper:** Parses results, extracts clean text, and **strips all raw URLs** to prevent LLM hallucinations.
-4.  **Context-Injected Node Expander (LLM):** The current `expandNodeDetail` prompt, augmented with a `<MARKET_INTELLIGENCE>` section containing the retrieved snippets.
-5.  **Local Storage (Isar Cache):** Persists the expanded details. Research never runs twice for the same node unless the user explicitly requests a refresh.
+1.  **Query Generator (LLM):** Translates the target node title and stack constraints into search-engine-optimized queries.
+2.  **SearchProvider (Interface):** An abstraction layer shielding the app from specific search vendors. Initial concrete wrapper is `TavilySearchProvider`, but extensible to `SerperSearchProvider`, `GoogleSearchProvider`, or custom scrape layers.
+3.  **Evidence Curation & Deduplication:** Cleans raw text, strips all raw URLs to prevent hallucinations, resolves duplicate snippets, and ranks evidence based on freshness and source domain authority. It compiles a clean **Evidence Packet** for the LLM rather than passing raw API blobs.
+4.  **Context-Injected Node Expander (LLM):** The current `expandNodeDetail` prompt, augmented with the curated evidence packet inside a `<MARKET_INTELLIGENCE>` section.
+5.  **Local Storage (Isar Cache):** Persists the expanded details under a time-based cache policy.
 
-### User-Controlled Research Intensity Levels (SIL)
+### User Intent-Based Research Policies
 
-To balance user speed expectations with the depth of the career profile, the UI will present a selector before generating the path, allowing the user to configure the retrieval budget:
+To balance user speed expectations with retrieval depth, the UI will present a selector before generating the path. This maps directly to a `ResearchPolicy` object rather than a hardcoded query budget:
 
-| Intensity Tier | Search Query Budget | Target Sources | Target Latency | API Cost |
-| :--- | :--- | :--- | :--- | :--- |
-| **0. Direct Path** | 0 queries | None (Internal LLM Knowledge Only) | <1.0s | $0.00 |
-| **1. Fast Search** | 2–3 queries | Official Docs, Package Repositories | ~1.5s | ~$0.04 |
-| **2. Deep Search** | 5 queries | Docs, GitHub production setups, top StackOverflow results | ~1.8s | ~$0.08 |
-| **3. Deep Research**| 10 queries | Docs, GitHub, StackOverflow, Reddit, and release bulletins | ~3.0s | ~$0.15 |
+```dart
+class ResearchPolicy {
+  final String name;
+  final String description;
+  final int maxQueries;
+  final List<String> targetSources;
+  final Duration cacheTtl;
+  final bool enableReranking;
+  final double costLimit;
 
-> [!NOTE]
-> All search queries in a given budget are executed **in parallel** (via `Future.wait()`) to keep the search phase latency bounded to the single slowest search query (~1.2 seconds).
+  const ResearchPolicy({
+    required this.name,
+    required this.description,
+    required this.maxQueries,
+    required this.targetSources,
+    required this.cacheTtl,
+    required this.enableReranking,
+    required this.costLimit,
+  });
+}
+```
+
+The user selects their target profile, and the system executes the corresponding policy:
+
+| User-Facing Profile | Technical Intent | Under-the-Hood Policy Parameters | Target Latency |
+| :--- | :--- | :--- | :--- |
+| **Speed First** | Official documentation + package ecosystem only | `maxQueries: 2`, `cacheTtl: 30 days`, `enableReranking: false` | ~1.2s |
+| **Balanced** | Adds implementation examples and community guidance | `maxQueries: 5`, `cacheTtl: 14 days`, `enableReranking: true` | ~1.8s |
+| **Maximum Accuracy**| Comprehensive ecosystem scan | `maxQueries: 10`, `cacheTtl: 1 day`, `enableReranking: true` | ~3.0s |
 
 ---
 
@@ -159,15 +179,16 @@ Sequential RAG:     Query Gen -> Search -> LLM Context (Latency: 3-5s, Cost: $0.
 *   **Confidence:** 95%
 
 ### Conditions for Implementation
-1.  **No Swarm Agents:** Scrap the LangGraph/EDR multi-agent architecture. Use a single-run sequential pipeline.
-2.  **Lazy Loading Only:** Never execute research during the initial interview or skeleton roadmap generation. Execute search strictly during node expansion.
-3.  **Strict URL Safety:** Strip all URLs in the evidence parsing layer.
-4.  **Deduplicated Semantic Cache:** Cache search results on the server or locally in Isar to prevent duplicate queries for common nodes.
+1.  **No Swarm Agents:** Avoid multi-agent orchestration frameworks (LangGraph, EDR). Build a sequential RAG pipeline.
+2.  **Lazy Loading Only:** Execute research tasks only during node expansion, never during roadmap generation.
+3.  **Strict URL Safety:** Filter and strip all URLs in the evidence curation layer to prevent LLM hallucinations.
+4.  **Abstracted Search Infrastructure:** Implement a decoupled `SearchProvider` interface rather than hardcoding Tavily or Google.
+5.  **Evidence Curation Stage:** Integrate an evidence ranking/deduplication stage before feeding context snippets to the LLM.
 
 ### Recommended MVP Scope
-1.  Add a `TavilySearchService` to the backend.
-2.  In `default_ai_coach_repository.dart`, modify `expandNodeDetail` to fetch the top 3 Tavily results for the target node title before invoking the LLM.
-3.  Feed the Tavily text snippets into the existing `nodeExpansionSystemPrompt` under a `<RETRIEVED_CONTEXT>` block.
+1.  Define the `SearchProvider` interface and implement `TavilySearchProvider` as the first concrete implementation.
+2.  Create `EvidenceCurator` to clean, deduplicate, and rank search snippets, outputting a structured `EvidencePacket`.
+3.  In `default_ai_coach_repository.dart`, modify `expandNodeDetail` to accept a `ResearchPolicy` parameter, fetch context via the `SearchProvider` based on policy limits, curate it, and present the `EvidencePacket` to the LLM.
 
 ---
 
