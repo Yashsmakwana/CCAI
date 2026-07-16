@@ -154,3 +154,31 @@ Sequential RAG:     Query Gen -> Search -> LLM Context (Latency: 3-5s, Cost: $0.
 1.  Add a `TavilySearchService` to the backend.
 2.  In `default_ai_coach_repository.dart`, modify `expandNodeDetail` to fetch the top 3 Tavily results for the target node title before invoking the LLM.
 3.  Feed the Tavily text snippets into the existing `nodeExpansionSystemPrompt` under a `<RETRIEVED_CONTEXT>` block.
+
+---
+
+## Future Evolution
+
+```mermaid
+graph TD
+    v1[v1: Single Search SQSR] --> v2[v2: Multi-source & Ranking]
+    v2 --> v3[v3: Background Watchers]
+    v3 --> v4[v4: Continuous Market Intelligence Layer]
+```
+
+### v1 (Current MVP)
+*   **Pipeline:** `Roadmap → Node Expansion → Single Search → LLM`
+*   **Focus:** Verify and update specific libraries and syntax. Minimize latency (<3s).
+
+### v2 (Multi-source Retrieval & Ranking)
+*   **Pipeline:** `Roadmap → Node Expansion → Multi-source Search → Evidence Ranking → LLM`
+*   **Focus:** Aggregate multiple search sources (documentation + GitHub issues). Add heuristics to filter out low-relevance results.
+
+### v3 (Background Intelligence)
+*   **Pipeline:** `Roadmap → Background Watchers → Cached Intelligence → User Refresh`
+*   **Focus:** Pre-fetch market data asynchronously to guarantee instantaneous node expansion. Add explicit on-demand user refresh buttons.
+
+### v4 (Continuous Market Intelligence Layer)
+*   **Pipeline:** `Continuous Market Intelligence Layer`
+*   **Focus:** Establish a centralized, vector-indexed market database that periodically pulls community trends and official release notes, serving as a unified RAG context for all active users.
+
