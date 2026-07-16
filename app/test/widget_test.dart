@@ -42,7 +42,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: CareerCraftApp()));
     await tester.pumpAndSettle();
 
-    // Verify we are redirected to Settings (since fake config is null)
-    expect(find.text('AI Configuration'), findsOneWidget);
+    // Verify we are redirected to Onboarding (since fake config is null)
+    expect(find.text('Select Provider'), findsOneWidget);
   });
 }

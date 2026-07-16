@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/ai/domain/ai_provider.dart';
 import 'ai_settings_controller.dart';
 
@@ -13,6 +14,7 @@ class AiSettingsScreen extends ConsumerStatefulWidget {
 
 class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
   final _apiKeyController = TextEditingController();
+  bool _obscureApiKey = true;
 
   @override
   void dispose() {
@@ -25,13 +27,17 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
         .testAndSave(_apiKeyController.text.trim());
     
     if (success && mounted) {
-      // Refresh global state so router can proceed
       ref.invalidate(aiConfigStateProvider);
       
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Configuration saved!')),
+        SnackBar(
+          content: Text(
+            'Configuration saved successfully!',
+            style: GoogleFonts.jetBrainsMono(fontSize: 12),
+          ),
+          backgroundColor: Theme.of(context).primaryColor,
+        ),
       );
-      // Wait a moment then go back to home/interview
       Future.delayed(const Duration(seconds: 1), () {
         if (mounted) context.go('/');
       });
@@ -41,68 +47,228 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(aiSettingsControllerProvider);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
+    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
+    final accent = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('AI Configuration'),
+        centerTitle: false,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DropdownButtonFormField<AIProvider>(
-              initialValue: state.provider,
-              decoration: const InputDecoration(labelText: 'Provider'),
-              items: AIProvider.values.where((e) => e == AIProvider.openRouter).map((p) {
-                return DropdownMenuItem(
-                  value: p,
-                  child: Text(p.displayName),
-                );
-              }).toList(),
-              onChanged: (val) {
-                if (val != null) {
-                  ref.read(aiSettingsControllerProvider.notifier).updateProvider(val);
-                }
-              },
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Steps indicator styled like SetupScreen
+                Text(
+                  'SETUP STAGE',
+                  style: GoogleFonts.jetBrainsMono(
+                    textStyle: TextStyle(
+                      color: fgSubtle,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Prompt
+                Text(
+                  'Configure your AI engine',
+                  style: GoogleFonts.jetBrainsMono(
+                    textStyle: TextStyle(
+                      color: theme.colorScheme.onSurface,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'These credentials are saved locally in your secure app storage.',
+                  style: GoogleFonts.jetBrainsMono(
+                    textStyle: TextStyle(
+                      color: fgMuted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+
+                // LLM Provider (Dropdown)
+                Text(
+                  'LLM Provider',
+                  style: GoogleFonts.jetBrainsMono(
+                    textStyle: TextStyle(
+                      color: fgMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                DropdownButtonFormField<AIProvider>(
+                  initialValue: state.provider,
+                  dropdownColor: theme.scaffoldBackgroundColor,
+                  icon: Icon(Icons.arrow_drop_down, color: fgMuted),
+                  style: GoogleFonts.jetBrainsMono(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: 14,
+                  ),
+                  decoration: const InputDecoration(
+                    contentPadding: EdgeInsets.symmetric(vertical: 8),
+                  ),
+                  items: AIProvider.values.where((e) => e == AIProvider.openRouter).map((p) {
+                    return DropdownMenuItem(
+                      value: p,
+                      child: Text(p.displayName),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      ref.read(aiSettingsControllerProvider.notifier).updateProvider(val);
+                    }
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                // Model ID
+                Text(
+                  'Model ID',
+                  style: GoogleFonts.jetBrainsMono(
+                    textStyle: TextStyle(
+                      color: fgMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                TextFormField(
+                  initialValue: state.modelId,
+                  style: GoogleFonts.jetBrainsMono(fontSize: 14),
+                  decoration: const InputDecoration(
+                    hintText: 'e.g. google/gemini-2.5-pro',
+                    helperText: 'Enter the exact model identifier from the provider.',
+                  ),
+                  onChanged: (val) {
+                    ref.read(aiSettingsControllerProvider.notifier).updateModelId(val);
+                  },
+                ),
+                const SizedBox(height: 24),
+
+                // API Key
+                Text(
+                  'API Key',
+                  style: GoogleFonts.jetBrainsMono(
+                    textStyle: TextStyle(
+                      color: fgMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                TextField(
+                  controller: _apiKeyController,
+                  obscureText: _obscureApiKey,
+                  style: GoogleFonts.jetBrainsMono(fontSize: 14),
+                  decoration: InputDecoration(
+                    hintText: 'sk-or-...',
+                    suffixIconConstraints: const BoxConstraints(),
+                    suffixIcon: TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _obscureApiKey = !_obscureApiKey;
+                        });
+                      },
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        _obscureApiKey ? 'show' : 'hide',
+                        style: GoogleFonts.jetBrainsMono(
+                          color: fgSubtle,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
+
+                if (state.error != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withAlpha(20),
+                      border: Border.all(color: Colors.red.withAlpha(50)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      state.error!,
+                      style: GoogleFonts.jetBrainsMono(
+                        color: Colors.redAccent,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+
+                if (state.connectionSuccess) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: accent.withAlpha(20),
+                      border: Border.all(color: accent.withAlpha(50)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Connection verified successfully.',
+                      style: GoogleFonts.jetBrainsMono(
+                        color: accent,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+
+                ElevatedButton(
+                  onPressed: state.isLoading ? null : _testAndSave,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onSurface,
+                    foregroundColor: theme.scaffoldBackgroundColor,
+                  ),
+                  child: state.isLoading
+                      ? SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              theme.scaffoldBackgroundColor,
+                            ),
+                          ),
+                        )
+                      : Text(
+                          'Test Connection & Save ↵',
+                          style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold),
+                        ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              initialValue: state.modelId,
-              decoration: const InputDecoration(
-                labelText: 'Model ID',
-                helperText: 'e.g. meta-llama/llama-3-8b-instruct',
-              ),
-              onChanged: (val) {
-                ref.read(aiSettingsControllerProvider.notifier).updateModelId(val);
-              },
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _apiKeyController,
-              decoration: const InputDecoration(
-                labelText: 'API Key',
-              ),
-              obscureText: true,
-            ),
-            const SizedBox(height: 32),
-            if (state.error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Text(state.error!, style: const TextStyle(color: Colors.red)),
-              ),
-            if (state.connectionSuccess)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 16),
-                child: Text('Connection successful!', style: TextStyle(color: Colors.green)),
-              ),
-            ElevatedButton(
-              onPressed: state.isLoading ? null : _testAndSave,
-              child: state.isLoading 
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Test Connection & Save'),
-            ),
-          ],
+          ),
         ),
       ),
     );

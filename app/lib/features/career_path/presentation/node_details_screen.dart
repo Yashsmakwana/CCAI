@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../application/roadmap_notifier.dart';
 import '../domain/entities/node_completion_state.dart';
 import '../domain/entities/learning_resource.dart';
@@ -23,15 +24,22 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
     final node = roadmapState.findNode(widget.nodeId);
     final isExpanding = roadmapState.expandingNodeId == widget.nodeId;
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
+    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
 
     if (node == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Node Details')),
-        body: const Center(child: Text('Node not found.')),
+        body: Center(
+          child: Text(
+            'Node not found.',
+            style: GoogleFonts.jetBrainsMono(),
+          ),
+        ),
       );
     }
 
-    // Trigger AI expansion on first build if not expanded yet.
     if (!_hasTriggeredExpansion && node.deepDetail == null && node.isUnlocked) {
       _hasTriggeredExpansion = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -41,13 +49,13 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(node.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(node.title.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
       ),
-      body: _buildBody(context, node, isExpanding, roadmapState.error, theme),
+      body: _buildBody(context, node, isExpanding, roadmapState.error, theme, fgSubtle),
     );
   }
 
@@ -57,75 +65,124 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
     bool isExpanding,
     String? error,
     ThemeData theme,
+    Color fgSubtle,
   ) {
+    final isDark = theme.brightness == Brightness.dark;
+    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final accent = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+
     if (isExpanding) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Generating detailed learning plan...'),
+            const CircularProgressIndicator(strokeWidth: 2),
+            const SizedBox(height: 20),
+            Text(
+              'Generating detailed learning plan...',
+              style: GoogleFonts.jetBrainsMono(
+                color: fgMuted,
+                fontSize: 13,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
           ],
         ),
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       children: [
-        // Error banner
         if (error != null)
           Container(
-            margin: const EdgeInsets.only(bottom: 12),
+            margin: const EdgeInsets.only(bottom: 20),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.red.withAlpha(30),
+              color: Colors.red.withAlpha(20),
+              border: Border.all(color: Colors.red.withAlpha(50)),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text(error, style: TextStyle(color: Colors.red[300])),
+            child: Text(
+              error,
+              style: GoogleFonts.jetBrainsMono(color: Colors.redAccent, fontSize: 12),
+            ),
           ),
 
-        // Status chip
         _StatusChip(status: node.status),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
 
-        // Brief description
-        Text(node.briefDescription, style: theme.textTheme.bodyLarge),
-        const SizedBox(height: 8),
+        Text(
+          node.briefDescription,
+          style: GoogleFonts.jetBrainsMono(
+            fontSize: 14,
+            height: 1.5,
+          ),
+        ),
+        const SizedBox(height: 20),
 
-        // Why this matters
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Why This Matters', style: theme.textTheme.titleSmall),
-                const SizedBox(height: 4),
-                Text(node.whyThisMatters),
+                Text(
+                  'WHY THIS MATTERS',
+                  style: GoogleFonts.jetBrainsMono(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: fgMuted,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  node.whyThisMatters,
+                  style: GoogleFonts.jetBrainsMono(
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 20),
 
-        // Effort & schedule
-        _EffortRow(node: node),
-        const SizedBox(height: 16),
+        _EffortRow(node: node, fgMuted: fgMuted),
+        const SizedBox(height: 28),
 
-        // Deep detail (expanded)
         if (node.deepDetail != null) ...[
-          Text('Deep Dive', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text(node.deepDetail!),
-          const SizedBox(height: 16),
+          Text(
+            'DEEP DIVE',
+            style: GoogleFonts.jetBrainsMono(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const Divider(height: 16),
+          Text(
+            node.deepDetail!,
+            style: GoogleFonts.jetBrainsMono(
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 28),
         ],
 
-        // Tasks checklist
         if (node.tasks.isNotEmpty) ...[
-          Text('Tasks', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
+          Text(
+            'TASKS AND ACTIVITIES',
+            style: GoogleFonts.jetBrainsMono(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const Divider(height: 16),
           ...node.tasks.map<Widget>((String task) => CheckboxListTile(
                 value: node.taskCompletionStates[task] ?? false,
                 onChanged: node.isCompleted
@@ -133,17 +190,32 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
                     : (_) => ref
                         .read(roadmapNotifierProvider.notifier)
                         .toggleTask(widget.nodeId, task),
-                title: Text(task, style: theme.textTheme.bodyMedium),
+                title: Text(
+                  task,
+                  style: GoogleFonts.jetBrainsMono(
+                    fontSize: 13,
+                    decoration: (node.taskCompletionStates[task] ?? false)
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
+                ),
                 dense: true,
+                contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
               )),
-          const SizedBox(height: 16),
+          const SizedBox(height: 28),
         ],
 
-        // Milestones checklist
         if (node.milestones.isNotEmpty) ...[
-          Text('Milestones', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
+          Text(
+            'MILESTONES',
+            style: GoogleFonts.jetBrainsMono(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const Divider(height: 16),
           ...node.milestones.map<Widget>((String milestone) => CheckboxListTile(
                 value: node.milestoneCompletionStates[milestone] ?? false,
                 onChanged: node.isCompleted
@@ -151,86 +223,115 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
                     : (_) => ref
                         .read(roadmapNotifierProvider.notifier)
                         .toggleMilestone(widget.nodeId, milestone),
-                title: Text(milestone, style: theme.textTheme.bodyMedium),
+                title: Text(
+                  milestone,
+                  style: GoogleFonts.jetBrainsMono(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    decoration: (node.milestoneCompletionStates[milestone] ?? false)
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
+                ),
                 dense: true,
+                contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
                 activeColor: Colors.green,
               )),
-          const SizedBox(height: 16),
+          const SizedBox(height: 28),
         ],
 
-        // Resources
         if (node.resources.isNotEmpty) ...[
-          Text('Resources', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
+          Text(
+            'RESOURCES',
+            style: GoogleFonts.jetBrainsMono(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+          const Divider(height: 16),
           ...node.resources.map<Widget>((LearningResource resource) => Card(
                 child: ListTile(
                   leading: _resourceIcon(resource.type),
-                  title: Text(resource.title),
-                  subtitle: Text(resource.description),
+                  title: Text(
+                    resource.title,
+                    style: GoogleFonts.jetBrainsMono(fontSize: 13, fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(
+                    resource.description,
+                    style: GoogleFonts.jetBrainsMono(fontSize: 11, color: fgMuted),
+                  ),
                   trailing: Tooltip(
                     message: 'Search: ${resource.searchQuery}',
-                    child: const Icon(Icons.search, size: 20),
+                    child: Icon(Icons.search, size: 18, color: accent),
                   ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 ),
               )),
-          const SizedBox(height: 16),
+          const SizedBox(height: 28),
         ],
 
-        // Skill tags
         if (node.skillTags.isNotEmpty) ...[
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: node.skillTags
-                .map<Widget>((String tag) => Chip(label: Text(tag)))
+                .map<Widget>((String tag) => Chip(
+                      label: Text(tag.toUpperCase()),
+                    ))
                 .toList(),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
         ],
 
-        // Mark as Complete button
         if (node.isUnlocked && !node.isCompleted && node.deepDetail != null)
           ElevatedButton.icon(
             onPressed: node.allTasksAndMilestonesChecked
                 ? () => _confirmCompletion(context)
                 : null,
-            icon: const Icon(Icons.check_circle_outline),
+            icon: const Icon(Icons.check_circle_outline, size: 18),
             label: Text(
               node.allTasksAndMilestonesChecked
-                  ? 'Mark as Complete'
-                  : 'Complete all tasks & milestones first',
+                  ? 'MARK AS COMPLETE'
+                  : 'COMPLETE CHECKLISTS FIRST',
             ),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(double.infinity, 50),
               backgroundColor: node.allTasksAndMilestonesChecked
                   ? Colors.green
-                  : null,
+                  : theme.disabledColor,
+              foregroundColor: Colors.white,
             ),
           ),
 
-        // Completed indicator
         if (node.isCompleted)
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.green.withAlpha(30),
+              color: Colors.green.withAlpha(20),
+              border: Border.all(color: Colors.green.withAlpha(50)),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle, color: Colors.green),
+                const Icon(Icons.check_circle, color: Colors.green, size: 20),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Completed${node.completedAt != null ? ' on ${_formatDate(node.completedAt!)}' : ''}',
-                    style: const TextStyle(color: Colors.green),
+                    'MODULE COMPLETED${node.completedAt != null ? ' ON ${_formatDate(node.completedAt!)}' : ''}',
+                    style: GoogleFonts.jetBrainsMono(
+                      color: Colors.green,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
 
-        const SizedBox(height: 32),
+        const SizedBox(height: 48),
       ],
     );
   }
@@ -239,15 +340,14 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Complete This Node?'),
+        title: const Text('COMPLETE MODULE?'),
         content: const Text(
-          'Are you sure you want to mark this node as complete? '
-          'This will unlock dependent nodes.',
+          'Confirm completion of this module. This will recursively cascade unlock downstream modules.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: const Text('CANCEL'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -256,8 +356,8 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
                   .read(roadmapNotifierProvider.notifier)
                   .markNodeCompleted(widget.nodeId);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-            child: const Text('Confirm'),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+            child: const Text('CONFIRM'),
           ),
         ],
       ),
@@ -266,13 +366,13 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
 
   Widget _resourceIcon(String type) {
     final icon = switch (type) {
-      'documentation' => Icons.description,
-      'article' => Icons.article,
-      'video' => Icons.play_circle,
-      'course' => Icons.school,
-      'exercise' => Icons.fitness_center,
-      'book' => Icons.menu_book,
-      _ => Icons.link,
+      'documentation' => Icons.description_outlined,
+      'article' => Icons.article_outlined,
+      'video' => Icons.play_circle_outline,
+      'course' => Icons.school_outlined,
+      'exercise' => Icons.fitness_center_outlined,
+      'book' => Icons.menu_book_outlined,
+      _ => Icons.link_outlined,
     };
     return Icon(icon);
   }
@@ -290,16 +390,16 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color) = switch (status) {
-      NodeCompletionState.locked => ('Locked', Colors.grey),
-      NodeCompletionState.unlocked => ('In Progress', Colors.blue),
-      NodeCompletionState.completed => ('Completed', Colors.green),
+      NodeCompletionState.locked => ('LOCKED', Colors.grey),
+      NodeCompletionState.unlocked => ('IN PROGRESS', Colors.blue),
+      NodeCompletionState.completed => ('COMPLETED', Colors.green),
     };
     return Align(
       alignment: Alignment.centerLeft,
       child: Chip(
-        label: Text(label, style: TextStyle(color: color)),
-        backgroundColor: color.withAlpha(30),
-        side: BorderSide(color: color.withAlpha(80)),
+        label: Text(label),
+        backgroundColor: color.withAlpha(20),
+        side: BorderSide(color: color.withAlpha(50)),
       ),
     );
   }
@@ -307,27 +407,34 @@ class _StatusChip extends StatelessWidget {
 
 class _EffortRow extends StatelessWidget {
   final dynamic node;
+  final Color fgMuted;
 
-  const _EffortRow({required this.node});
+  const _EffortRow({required this.node, required this.fgMuted});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.timer_outlined, size: 16),
-        const SizedBox(width: 4),
-        Text('${node.effectiveEffort}h effort'),
-        const SizedBox(width: 16),
-        const Icon(Icons.calendar_today, size: 16),
-        const SizedBox(width: 4),
-        Text(node.estimatedDuration),
+        const Icon(Icons.timer_outlined, size: 16, color: Colors.grey),
+        const SizedBox(width: 6),
+        Text(
+          '${node.effectiveEffort} HRS',
+          style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.w500, color: fgMuted),
+        ),
+        const SizedBox(width: 20),
+        const Icon(Icons.calendar_today_outlined, size: 16, color: Colors.grey),
+        const SizedBox(width: 6),
+        Text(
+          node.estimatedDuration.toString().toUpperCase(),
+          style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.w500, color: fgMuted),
+        ),
         if (node.scheduledStartDate != null) ...[
-          const SizedBox(width: 16),
-          const Icon(Icons.date_range, size: 16),
-          const SizedBox(width: 4),
+          const SizedBox(width: 20),
+          const Icon(Icons.date_range_outlined, size: 16, color: Colors.grey),
+          const SizedBox(width: 6),
           Text(
             '${_fmt(node.scheduledStartDate!)} → ${node.scheduledEndDate != null ? _fmt(node.scheduledEndDate!) : '?'}',
-            style: Theme.of(context).textTheme.bodySmall,
+            style: GoogleFonts.jetBrainsMono(fontSize: 11, color: Colors.grey),
           ),
         ],
       ],

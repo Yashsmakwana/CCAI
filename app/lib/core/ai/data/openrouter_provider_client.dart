@@ -92,6 +92,10 @@ class OpenRouterProviderClient implements AIProviderClient {
       );
       return result.trim().toUpperCase().contains('OK');
     } catch (e) {
+      print('AI Connection Test failed: $e');
+      if (e is AIFailure) {
+        print('AIFailure message: ${e.message}');
+      }
       return false;
     }
   }

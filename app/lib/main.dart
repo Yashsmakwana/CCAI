@@ -26,8 +26,10 @@ class CareerCraftApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     
     return MaterialApp.router(
-      title: 'CareerCraft AI',
-      theme: AppTheme.darkTheme,
+      title: 'CCAI',
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
       routerConfig: router,
     );
   }

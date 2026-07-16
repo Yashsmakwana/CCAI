@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'interview_controller.dart';
+import 'leet_shifter_text.dart';
+
 
 class InterviewScreen extends ConsumerStatefulWidget {
   const InterviewScreen({super.key});
@@ -15,6 +18,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
   final _roleController = TextEditingController();
   final _proficiencyController = TextEditingController();
   final _skillsController = TextEditingController();
+  final _scrollController = ScrollController();
 
   @override
   void dispose() {
@@ -22,6 +26,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
     _roleController.dispose();
     _proficiencyController.dispose();
     _skillsController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -30,6 +35,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
     if (message.isEmpty) return;
     ref.read(interviewControllerProvider.notifier).sendMessage(message);
     _messageController.clear();
+    _scrollToBottom();
   }
 
   Future<void> _generateRoadmap() async {
@@ -39,113 +45,330 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
     }
   }
 
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(interviewControllerProvider);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
+    final fgFaint = isDark ? const Color(0xFF374151) : const Color(0xFFD1D5DB);
+    final accent = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+    final bubbleUserBg = isDark ? const Color(0xFFF0F0F0) : const Color(0xFF111111);
+    final bubbleUserFg = isDark ? const Color(0xFF0D0D0D) : const Color(0xFFFFFFFF);
+
+    // Auto-scroll to bottom on new messages
+    ref.listen<InterviewState>(interviewControllerProvider, (prev, next) {
+      if (prev?.chatHistory.length != next.chatHistory.length || next.isLoading) {
+        _scrollToBottom();
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Career DNA Interview'),
+        title: Row(
+          children: [
+            const Text('CCAI'),
+            const SizedBox(width: 8),
+            Text('•', style: TextStyle(color: fgSubtle)),
+            const SizedBox(width: 8),
+            Text('INTERVIEW', style: GoogleFonts.jetBrainsMono(color: fgSubtle, fontSize: 11)),
+          ],
+        ),
         actions: [
+          Row(
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'live',
+                style: GoogleFonts.jetBrainsMono(
+                  color: accent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 12),
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () => context.push('/settings'),
           ),
+          const SizedBox(width: 8),
         ],
       ),
-      body: Column(
-        children: [
-          if (state.error != null)
-            Container(
-              color: Colors.red.withAlpha(51),
-              padding: const EdgeInsets.all(8),
-              child: Text(state.error!, style: const TextStyle(color: Colors.red)),
-            ),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: state.chatHistory.length,
-              itemBuilder: (context, index) {
-                final message = state.chatHistory[index];
-                final isUser = message['role'] == 'user';
-                return Align(
-                  alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: isUser ? Colors.blue : Colors.grey[800],
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(message['content'] ?? ''),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Error Banner
+            if (state.error != null)
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.red.withAlpha(20),
+                  border: Border(
+                    bottom: BorderSide(color: Colors.red.withAlpha(50)),
                   ),
-                );
-              },
-            ),
-          ),
-          if (state.isLoading) const Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()),
-          if (state.status == InterviewStatus.requiresCriticalDetails)
-            _CriticalDetailsForm(
-              roleController: _roleController,
-              proficiencyController: _proficiencyController,
-              skillsController: _skillsController,
-              onSubmit: () => ref.read(interviewControllerProvider.notifier).provideCriticalDetails(
-                    targetRole: _roleController.text,
-                    currentProficiency: _proficiencyController.text,
-                    skills: _skillsController.text,
-                  ),
-            )
-          else if (state.status == InterviewStatus.generationAvailable)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  const Text(
-                    'I have enough information to build your first personalized career path.',
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: state.isLoading ? null : _generateRoadmap,
-                    style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
-                    child: const Text('Generate My Path'),
-                  ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: state.isLoading
-                        ? null
-                        : () => ref.read(interviewControllerProvider.notifier).personalizeFurther(),
-                    child: const Text('Personalize Further'),
-                  ),
-                ],
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Text(
+                  state.error!,
+                  style: GoogleFonts.jetBrainsMono(color: Colors.redAccent, fontSize: 12),
+                ),
               ),
-            )
-          else if (state.status == InterviewStatus.generating)
-            const Padding(
-              padding: EdgeInsets.all(32),
-              child: Text('Generating Roadmap...', style: TextStyle(fontStyle: FontStyle.italic)),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _messageController,
-                      decoration: const InputDecoration(hintText: 'Type your answer...'),
-                      onSubmitted: state.isLoading ? null : (_) => _send(),
+
+            // Chat Messages List
+            Expanded(
+              child: state.chatHistory.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "Hi, I'm CCAI.",
+                            style: GoogleFonts.jetBrainsMono(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            "Tell me about yourself — what excites you?",
+                            style: GoogleFonts.jetBrainsMono(
+                              color: fgMuted,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.all(20),
+                      itemCount: state.chatHistory.length,
+                      itemBuilder: (context, index) {
+                        final message = state.chatHistory[index];
+                        final isUser = message['role'] == 'user';
+                        final content = message['content'] ?? '';
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 24.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+                            children: [
+                              if (!isUser) ...[
+                                Text(
+                                  'AI',
+                                  style: GoogleFonts.jetBrainsMono(
+                                    color: accent,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                              ],
+                              Flexible(
+                                child: Container(
+                                  padding: isUser
+                                      ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10)
+                                      : EdgeInsets.zero,
+                                  decoration: isUser
+                                      ? BoxDecoration(
+                                          color: bubbleUserBg,
+                                          borderRadius: const BorderRadius.only(
+                                            topLeft: Radius.circular(18),
+                                            topRight: Radius.circular(18),
+                                            bottomLeft: Radius.circular(18),
+                                            bottomRight: Radius.circular(4),
+                                          ),
+                                        )
+                                      : null,
+                                  child: Text(
+                                    content,
+                                    style: GoogleFonts.jetBrainsMono(
+                                      color: isUser ? bubbleUserFg : theme.colorScheme.onSurface,
+                                      fontSize: 13,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: const Icon(Icons.send),
-                    onPressed: state.isLoading ? null : _send,
-                  ),
-                ],
-              ),
             ),
-        ],
+
+            // Loading / Typing Indicator
+            if (state.isLoading)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                child: Row(
+                  children: [
+                    Text(
+                      'AI',
+                      style: GoogleFonts.jetBrainsMono(
+                        color: accent,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    LeetShifterText(
+                      text: 'thinking...',
+                      style: GoogleFonts.jetBrainsMono(
+                        color: fgSubtle,
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+            // Contextual Form / Input States
+            if (state.status == InterviewStatus.requiresCriticalDetails)
+              _CriticalDetailsForm(
+                roleController: _roleController,
+                proficiencyController: _proficiencyController,
+                skillsController: _skillsController,
+                fgMuted: fgMuted,
+                onSubmit: () => ref.read(interviewControllerProvider.notifier).provideCriticalDetails(
+                      targetRole: _roleController.text,
+                      currentProficiency: _proficiencyController.text,
+                      skills: _skillsController.text,
+                    ),
+              )
+            else if (state.status == InterviewStatus.generationAvailable)
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Text(
+                      'All essentials collected.',
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: state.isLoading ? null : _generateRoadmap,
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 50),
+                      ),
+                      child: Text(
+                        'Generate My Path ↵',
+                        style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: state.isLoading
+                          ? null
+                          : () => ref.read(interviewControllerProvider.notifier).personalizeFurther(),
+                      child: const Text('Personalize Further'),
+                    ),
+                  ],
+                ),
+              )
+            else if (state.status == InterviewStatus.generating)
+              Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  children: [
+                    const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Synthesizing personalized path...',
+                      style: GoogleFonts.jetBrainsMono(
+                        color: fgMuted,
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              // Custom Textbox Input Area matching ChatScreen.tsx
+              Container(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: fgFaint, width: 1),
+                  ),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _messageController,
+                        maxLines: 4,
+                        minLines: 1,
+                        style: GoogleFonts.jetBrainsMono(fontSize: 13),
+                        decoration: InputDecoration(
+                          hintText: 'Type your response...',
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                          hintStyle: GoogleFonts.jetBrainsMono(color: fgSubtle),
+                        ),
+                        onSubmitted: state.isLoading ? null : (_) => _send(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    TextButton(
+                      onPressed: state.isLoading ? null : _send,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        foregroundColor: accent,
+                      ),
+                      child: Text(
+                        'send ↵',
+                        style: GoogleFonts.jetBrainsMono(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -155,26 +378,66 @@ class _CriticalDetailsForm extends StatelessWidget {
   final TextEditingController roleController;
   final TextEditingController proficiencyController;
   final TextEditingController skillsController;
+  final Color fgMuted;
   final VoidCallback onSubmit;
 
   const _CriticalDetailsForm({
     required this.roleController,
     required this.proficiencyController,
     required this.skillsController,
+    required this.fgMuted,
     required this.onSubmit,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardTheme.color,
+        border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outline)),
+      ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(controller: roleController, decoration: const InputDecoration(labelText: 'Target role')),
-          TextField(controller: proficiencyController, decoration: const InputDecoration(labelText: 'Current proficiency')),
-          TextField(controller: skillsController, decoration: const InputDecoration(labelText: 'Skills, separated by commas')),
+          Text(
+            'CRITICAL SPECIFICATIONS REQUIRED',
+            style: GoogleFonts.jetBrainsMono(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: fgMuted,
+              letterSpacing: 1,
+            ),
+          ),
           const SizedBox(height: 12),
-          ElevatedButton(onPressed: onSubmit, child: const Text('Continue to My Path')),
+          TextField(
+            controller: roleController,
+            style: GoogleFonts.jetBrainsMono(fontSize: 13),
+            decoration: const InputDecoration(labelText: 'Target role'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: proficiencyController,
+            style: GoogleFonts.jetBrainsMono(fontSize: 13),
+            decoration: const InputDecoration(labelText: 'Current proficiency'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: skillsController,
+            style: GoogleFonts.jetBrainsMono(fontSize: 13),
+            decoration: const InputDecoration(
+              labelText: 'Skills, separated by commas',
+            ),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: onSubmit,
+            child: Text(
+              'Continue to My Path ↵',
+              style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold),
+            ),
+          ),
         ],
       ),
     );

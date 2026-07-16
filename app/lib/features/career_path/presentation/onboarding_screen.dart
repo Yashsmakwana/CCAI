@@ -1,0 +1,601 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../core/ai/domain/ai_provider.dart';
+import '../../settings/presentation/ai_settings_controller.dart';
+
+enum OnboardingView {
+  introSplash,
+  formSteps,
+  outroSplash,
+}
+
+class OnboardingScreen extends ConsumerStatefulWidget {
+  const OnboardingScreen({super.key});
+
+  @override
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  OnboardingView _view = OnboardingView.introSplash;
+  String _displayText = "";
+  int _currentStep = 1;
+
+  final _modelController = TextEditingController();
+  final _apiKeyController = TextEditingController();
+  bool _obscureApiKey = true;
+
+  final _step2FormKey = GlobalKey<FormState>();
+  final _step3FormKey = GlobalKey<FormState>();
+
+  Timer? _animationTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _modelController.text = ref.read(aiSettingsControllerProvider).modelId;
+      }
+    });
+    _runIntroSequence();
+  }
+
+  @override
+  void dispose() {
+    _animationTimer?.cancel();
+    _modelController.dispose();
+    _apiKeyController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _wait(Duration duration) {
+    final completer = Completer<void>();
+    _animationTimer?.cancel();
+    _animationTimer = Timer(duration, () {
+      if (!completer.isCompleted) completer.complete();
+    });
+    return completer.future;
+  }
+
+  Future<void> _typeText(String text, {Duration speed = const Duration(milliseconds: 50)}) {
+    final completer = Completer<void>();
+    int charIndex = 1;
+    _animationTimer?.cancel();
+    _animationTimer = Timer.periodic(speed, (timer) {
+      if (!mounted) {
+        timer.cancel();
+        if (!completer.isCompleted) completer.complete();
+        return;
+      }
+      
+      setState(() {
+        _displayText = text.substring(0, charIndex);
+      });
+      
+      if (charIndex >= text.length) {
+        timer.cancel();
+        if (!completer.isCompleted) completer.complete();
+      } else {
+        charIndex++;
+      }
+    });
+    
+    return completer.future;
+  }
+
+  Future<void> _eraseText({Duration speed = const Duration(milliseconds: 30)}) {
+    final completer = Completer<void>();
+    final startText = _displayText;
+    int charIndex = startText.length - 1;
+    
+    _animationTimer?.cancel();
+    
+    if (charIndex < 0) {
+      completer.complete();
+      return completer.future;
+    }
+
+    _animationTimer = Timer.periodic(speed, (timer) {
+      if (!mounted) {
+        timer.cancel();
+        if (!completer.isCompleted) completer.complete();
+        return;
+      }
+      
+      setState(() {
+        _displayText = startText.substring(0, charIndex);
+      });
+      
+      if (charIndex <= 0) {
+        timer.cancel();
+        if (!completer.isCompleted) completer.complete();
+      } else {
+        charIndex--;
+      }
+    });
+    
+    return completer.future;
+  }
+
+  Future<void> _runIntroSequence() async {
+    if (!mounted) return;
+    
+    // 1. Type "Welcome to CCAI"
+    await _typeText("Welcome to CCAI", speed: const Duration(milliseconds: 50));
+    await _wait(const Duration(milliseconds: 900));
+    if (!mounted) return;
+
+    // 2. Erase it
+    await _eraseText(speed: const Duration(milliseconds: 30));
+    await _wait(const Duration(milliseconds: 300));
+    if (!mounted) return;
+
+    // 3. Type "Let's get you started"
+    await _typeText("Let's get you started", speed: const Duration(milliseconds: 50));
+    await _wait(const Duration(milliseconds: 1200));
+    if (!mounted) return;
+
+    // 4. Transition to forms
+    setState(() {
+      _view = OnboardingView.formSteps;
+      _currentStep = 1;
+      _displayText = "";
+    });
+  }
+
+  Future<void> _runOutroSequence() async {
+    if (!mounted) return;
+    
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _view = OnboardingView.outroSplash;
+      _displayText = "";
+    });
+
+    // 1. Type "That's all, Here you go."
+    await _typeText("That's all, Here you go.", speed: const Duration(milliseconds: 50));
+    await _wait(const Duration(milliseconds: 1200));
+    if (!mounted) return;
+
+    // 2. Redirect to "/"
+    try {
+      context.go('/');
+    } catch (e) {
+      debugPrint("GoRouter navigation skipped: $e");
+    }
+  }
+
+  void _finishAndSave() async {
+    if (!(_step3FormKey.currentState?.validate() ?? false)) return;
+    
+    final apiKey = _apiKeyController.text.trim();
+    final success = await ref.read(aiSettingsControllerProvider.notifier).testAndSave(apiKey);
+    
+    if (success && mounted) {
+      ref.invalidate(aiConfigStateProvider);
+      _runOutroSequence();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Listen for modelId updates in case settings are loaded asynchronously
+    ref.listen<AISettingsState>(aiSettingsControllerProvider, (prev, next) {
+      if (prev?.modelId != next.modelId && _modelController.text != next.modelId) {
+        _modelController.text = next.modelId;
+      }
+    });
+
+    final state = ref.watch(aiSettingsControllerProvider);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
+    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
+    final accent = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+
+    final showSplash = _view == OnboardingView.introSplash || _view == OnboardingView.outroSplash;
+
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: AnimatedCrossFade(
+              duration: const Duration(milliseconds: 400),
+              crossFadeState: showSplash ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+              firstChild: _buildSplashView(),
+              secondChild: _buildFormView(state, theme, fgMuted, fgSubtle, accent),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSplashView() {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final containerWidth = screenWidth > 500 ? 400.0 : screenWidth * 0.9;
+    return Center(
+      child: SizedBox(
+        width: containerWidth,
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: _displayText,
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: EdgeInsets.only(left: 4.0),
+                  child: BlinkingCursor(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormView(
+    AISettingsState state,
+    ThemeData theme,
+    Color fgMuted,
+    Color fgSubtle,
+    Color accent,
+  ) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 500),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Progress bars
+              Row(
+                children: List.generate(3, (index) {
+                  final stepNum = index + 1;
+                  final isActive = stepNum == _currentStep;
+                  final isCompleted = stepNum < _currentStep;
+                  return Expanded(
+                    child: Container(
+                      height: 4,
+                      margin: EdgeInsets.only(right: index < 2 ? 8.0 : 0.0),
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? accent
+                            : (isCompleted ? accent.withAlpha(128) : fgSubtle.withAlpha(51)),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+              const SizedBox(height: 24),
+              
+              Text(
+                'STEP $_currentStep OF 3',
+                style: GoogleFonts.jetBrainsMono(
+                  textStyle: TextStyle(
+                    color: fgSubtle,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                child: KeyedSubtree(
+                  key: ValueKey(_currentStep),
+                  child: _buildStepContent(state, theme, fgMuted, fgSubtle, accent),
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              // Button row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (_currentStep > 1)
+                    TextButton(
+                      onPressed: state.isLoading
+                          ? null
+                          : () {
+                              setState(() {
+                                _currentStep--;
+                              });
+                            },
+                      child: Text(
+                        'Back',
+                        style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold),
+                      ),
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  ElevatedButton(
+                    onPressed: state.isLoading
+                        ? null
+                        : () {
+                            if (_currentStep == 1) {
+                              setState(() {
+                                _currentStep = 2;
+                              });
+                            } else if (_currentStep == 2) {
+                              if (_step2FormKey.currentState?.validate() ?? false) {
+                                ref.read(aiSettingsControllerProvider.notifier).updateModelId(_modelController.text.trim());
+                                setState(() {
+                                  _currentStep = 3;
+                                });
+                              }
+                            } else if (_currentStep == 3) {
+                              _finishAndSave();
+                            }
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.colorScheme.onSurface,
+                      foregroundColor: theme.scaffoldBackgroundColor,
+                    ),
+                    child: _currentStep == 3 && state.isLoading
+                        ? SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                theme.scaffoldBackgroundColor,
+                              ),
+                            ),
+                          )
+                        : Text(
+                            _currentStep == 3 ? 'Finish & Save ↵' : 'Next ↵',
+                            style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold),
+                          ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStepContent(
+    AISettingsState state,
+    ThemeData theme,
+    Color fgMuted,
+    Color fgSubtle,
+    Color accent,
+  ) {
+    switch (_currentStep) {
+      case 1:
+        return Column(
+          key: const ValueKey(1),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Select Provider',
+              style: GoogleFonts.jetBrainsMono(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'This determines the backend engine used for generating career roadmaps.',
+              style: GoogleFonts.jetBrainsMono(
+                color: fgMuted,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 24),
+            DropdownButtonFormField<AIProvider>(
+              initialValue: state.provider,
+              dropdownColor: theme.scaffoldBackgroundColor,
+              icon: Icon(Icons.arrow_drop_down, color: fgMuted),
+              style: GoogleFonts.jetBrainsMono(
+                color: theme.colorScheme.onSurface,
+                fontSize: 14,
+              ),
+              decoration: const InputDecoration(
+                contentPadding: EdgeInsets.symmetric(vertical: 8),
+              ),
+              items: AIProvider.values.map((p) {
+                return DropdownMenuItem(
+                  value: p,
+                  child: Text(p.displayName),
+                );
+              }).toList(),
+              onChanged: (val) {
+                if (val != null) {
+                  ref.read(aiSettingsControllerProvider.notifier).updateProvider(val);
+                }
+              },
+            ),
+          ],
+        );
+      case 2:
+        return Form(
+          key: _step2FormKey,
+          child: Column(
+            key: const ValueKey(2),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Enter Model Name',
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Choose the specific LLM model ID configured on your provider.',
+                style: GoogleFonts.jetBrainsMono(
+                  color: fgMuted,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _modelController,
+                style: GoogleFonts.jetBrainsMono(fontSize: 14),
+                decoration: const InputDecoration(
+                  hintText: 'e.g. google/gemini-2.5-pro',
+                  helperText: 'Enter the exact model identifier from the provider.',
+                ),
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return 'Model ID is required';
+                  }
+                  return null;
+                },
+              ),
+            ],
+          ),
+        );
+      case 3:
+        return Form(
+          key: _step3FormKey,
+          child: Column(
+            key: const ValueKey(3),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Enter your API Key',
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Saved locally in your secure app storage. Never transmitted to CCAI servers.',
+                style: GoogleFonts.jetBrainsMono(
+                  color: fgMuted,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _apiKeyController,
+                obscureText: _obscureApiKey,
+                style: GoogleFonts.jetBrainsMono(fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: 'sk-or-...',
+                  suffixIconConstraints: const BoxConstraints(),
+                  suffixIcon: TextButton(
+                    onPressed: () {
+                      setState(() {
+                        _obscureApiKey = !_obscureApiKey;
+                      });
+                    },
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      _obscureApiKey ? 'show' : 'hide',
+                      style: GoogleFonts.jetBrainsMono(
+                        color: fgSubtle,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return 'API Key is required';
+                  }
+                  return null;
+                },
+              ),
+              if (state.error != null) ...[
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withAlpha(20),
+                    border: Border.all(color: Colors.red.withAlpha(50)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    state.error!,
+                    style: GoogleFonts.jetBrainsMono(
+                      color: Colors.redAccent,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+}
+
+class BlinkingCursor extends StatefulWidget {
+  const BlinkingCursor({super.key});
+
+  @override
+  State<BlinkingCursor> createState() => _BlinkingCursorState();
+}
+
+class _BlinkingCursorState extends State<BlinkingCursor> {
+  Timer? _timer;
+  bool _visible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+      if (mounted) {
+        setState(() {
+          _visible = !_visible;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final cursorColor = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+    return Opacity(
+      opacity: _visible ? 1.0 : 0.0,
+      child: Container(
+        width: 8,
+        height: 24,
+        color: cursorColor,
+      ),
+    );
+  }
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../domain/entities/pacing_preferences.dart';
 
 class ChangePaceDialog extends StatefulWidget {
@@ -11,7 +12,6 @@ class ChangePaceDialog extends StatefulWidget {
     required this.onSave,
   });
 
-  /// Show the dialog and return the new preferences (or null if cancelled).
   static Future<PacingPreferences?> show(
     BuildContext context, {
     PacingPreferences? currentPreferences,
@@ -88,28 +88,62 @@ class _ChangePaceDialogState extends State<ChangePaceDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final fgMuted = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final fgSubtle = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
+
     return AlertDialog(
-      title: const Text('Set Your Pace'),
+      title: Text(
+        'SET YOUR PACE',
+        style: GoogleFonts.jetBrainsMono(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 1,
+        ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('How many hours per week can you dedicate to learning?'),
-            const SizedBox(height: 12),
+            Text(
+              'How many hours per week can you dedicate to learning?',
+              style: GoogleFonts.jetBrainsMono(
+                fontSize: 12,
+                color: fgMuted,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 16),
             TextField(
               controller: _hoursController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
+              style: GoogleFonts.jetBrainsMono(fontSize: 14),
+              decoration: InputDecoration(
                 labelText: 'Hours per week',
                 hintText: 'e.g. 10',
-                border: OutlineInputBorder(),
-                suffixText: 'hrs/week',
+                suffixIconConstraints: const BoxConstraints(),
+                suffixIcon: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    'hrs/week',
+                    style: GoogleFonts.jetBrainsMono(color: fgSubtle, fontSize: 12),
+                  ),
+                ),
               ),
               onChanged: (_) => setState(() => _error = null),
             ),
-            const SizedBox(height: 16),
-            const Text('Target deadline (optional):'),
+            const SizedBox(height: 24),
+            Text(
+              'TARGET DEADLINE (OPTIONAL)',
+              style: GoogleFonts.jetBrainsMono(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: fgSubtle,
+                letterSpacing: 0.5,
+              ),
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -118,23 +152,29 @@ class _ChangePaceDialogState extends State<ChangePaceDialog> {
                     _deadline != null
                         ? '${_deadline!.day}/${_deadline!.month}/${_deadline!.year}'
                         : 'No deadline set',
-                    style: Theme.of(context).textTheme.bodyLarge,
+                    style: GoogleFonts.jetBrainsMono(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.calendar_month),
+                  icon: const Icon(Icons.calendar_month_outlined, size: 20),
                   onPressed: _pickDeadline,
                 ),
                 if (_deadline != null)
                   IconButton(
-                    icon: const Icon(Icons.clear),
+                    icon: const Icon(Icons.clear, size: 20),
                     onPressed: () => setState(() => _deadline = null),
                   ),
               ],
             ),
             if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!, style: TextStyle(color: Colors.red[300], fontSize: 13)),
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                style: GoogleFonts.jetBrainsMono(color: Colors.redAccent, fontSize: 11),
+              ),
             ],
           ],
         ),
@@ -142,11 +182,11 @@ class _ChangePaceDialogState extends State<ChangePaceDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text('CANCEL'),
         ),
         ElevatedButton(
           onPressed: _submit,
-          child: const Text('Apply'),
+          child: const Text('APPLY'),
         ),
       ],
     );

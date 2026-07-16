@@ -448,3 +448,16 @@ without major refactoring.
 Never optimize for writing code faster.
 
 Optimize for building software that can still be maintained five years from now.
+
+---
+
+# 26. Android & Mobile Build Rules
+
+1. Main Android Manifests must always explicitly declare the internet permission:
+   `<uses-permission android:name="android.permission.INTERNET"/>`
+   inside `android/app/src/main/AndroidManifest.xml` to allow release builds to access network APIs.
+
+2. When Gradle dependencies require higher compileSdk versions than the default Flutter SDK configuration, 
+   override `compileSdk` and subprojects' `compileSdkVersion` to the minimum required version 
+   (e.g., API 36) in both `android/app/build.gradle.kts` and via reflection-based subproject iteration 
+   inside the root `android/build.gradle.kts`.

@@ -5,26 +5,38 @@ import '../../features/settings/presentation/ai_settings_screen.dart';
 import '../../features/career_path/presentation/interview_screen.dart';
 import '../../features/career_path/presentation/career_path_screen.dart';
 import '../../features/career_path/presentation/node_details_screen.dart';
+import '../../features/career_path/presentation/onboarding_screen.dart';
 import '../../features/career_path/domain/repositories/storage_repository.dart';
 import '../di/injection.dart';
+
+final hasRoadmapProvider = FutureProvider<bool>((ref) async {
+  final roadmap = await getIt<StorageRepository>().getRoadmap();
+  return roadmap != null;
+});
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
     redirect: (context, state) async {
       final isSettings = state.matchedLocation == '/settings';
+      final isOnboarding = state.matchedLocation == '/onboarding';
       
       try {
         final hasConfig = await ref.read(aiConfigStateProvider.future);
-        if (!hasConfig && !isSettings) {
-          return '/settings';
+        if (!hasConfig && !isSettings && !isOnboarding) {
+          return '/onboarding';
         }
-        if (hasConfig && state.matchedLocation == '/') {
-          final roadmap = await getIt<StorageRepository>().getRoadmap();
-          if (roadmap != null) return '/path';
+        if (hasConfig && isOnboarding) {
+          return '/';
+        }
+        if (hasConfig) {
+          final hasRoadmap = await ref.read(hasRoadmapProvider.future);
+          if (hasRoadmap && state.matchedLocation == '/') {
+            return '/path';
+          }
         }
       } catch (_) {
-        if (!isSettings) return '/settings';
+        if (!isSettings && !isOnboarding) return '/onboarding';
       }
       return null;
     },
@@ -36,6 +48,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings',
         builder: (context, state) => const AiSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: '/path',
