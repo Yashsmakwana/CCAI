@@ -7,6 +7,7 @@ class Roadmap {
   final String summary;
   final String estimatedDuration;
   final List<RoadmapStage> stages;
+  final String? researchPolicy;
 
   const Roadmap({
     required this.id,
@@ -15,6 +16,7 @@ class Roadmap {
     required this.summary,
     required this.estimatedDuration,
     this.stages = const [],
+    this.researchPolicy,
   });
 
   Roadmap copyWith({
@@ -24,6 +26,7 @@ class Roadmap {
     String? summary,
     String? estimatedDuration,
     List<RoadmapStage>? stages,
+    String? researchPolicy,
   }) {
     return Roadmap(
       id: id ?? this.id,
@@ -32,6 +35,7 @@ class Roadmap {
       summary: summary ?? this.summary,
       estimatedDuration: estimatedDuration ?? this.estimatedDuration,
       stages: stages ?? this.stages,
+      researchPolicy: researchPolicy ?? this.researchPolicy,
     );
   }
 }

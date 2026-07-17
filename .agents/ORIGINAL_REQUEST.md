@@ -120,3 +120,117 @@ Integrity mode: development
 - [ ] `flutter test` completes with 100% passing tests.
 - [ ] `flutter build apk --debug` builds successfully.
 
+
+## Follow-up — 2026-07-14T15:29:30Z
+
+Perform the actual source code implementation of the approved UI Overhaul design spec for the CareerCraft AI MVP.
+
+Working directory: D:\Projects\CCAI
+Integrity mode: development
+
+## Requirements
+
+### R1. Leet Speak Character Shifter Widget
+1. Create a stateful widget `LeetShifterText` inside `app/lib/features/career_path/presentation/leet_shifter_text.dart`.
+2. Implements a character decryption look by shifting target characters to Leet-speak analogs (`A`->`4`, `E`->`3`, `I`->`1`/`|`, `O`->`0`, `S`->`5`/`$`, `T`->`7`/`+`) with 30% probability on an 80ms timer interval.
+3. Appends an emerald green blinking block cursor `_` at the end of the text (blinking every 500ms).
+4. Integrate `LeetShifterText` in place of the standard "thinking..." loading text in `InterviewScreen` when `state.isLoading` is true.
+
+### R2. Welcome Onboarding Screen & Typewriter Animation
+1. Create a stateful widget `OnboardingScreen` inside `app/lib/features/career_path/presentation/onboarding_screen.dart`.
+2. Implement typewriter splash animations:
+   - Intro: Type `"Welcome to CCAI"` -> pause 900ms -> erase -> pause 300ms -> type `"Let's get you started"` -> pause 1200ms -> cross-fade transition to Step 1.
+   - Outro: Type `"That's all, Here you go."` -> pause 1200ms -> transition to Chat/Roadmap screen.
+3. Implement step-by-step setup forms:
+   - Step 1: Provider selection dropdown.
+   - Step 2: Model name text input.
+   - Step 3: API Key obscured text input with inline `"show"`/`"hide"` mask toggle button.
+4. On step 3 finish, call `aiSettingsControllerProvider.notifier.testAndSave(apiKey)` to save settings. On success, route to outro splash, then redirect to `/`.
+
+### R3. Router & Widget Test Configurations
+1. Update `app/lib/core/router/app_router.dart` initial redirect: if `aiConfigStateProvider` is empty, redirect unconfigured states to `/onboarding`. Add `/onboarding` route mapping.
+2. Update `app/test/widget_test.dart` to expect redirection to `OnboardingScreen` instead of `AiSettingsScreen` when config is null.
+3. Write widget tests for `LeetShifterText` and `OnboardingScreen` to verify basic rendering.
+
+## Acceptance Criteria
+
+### Execution & Verification
+- [ ] LeetShifterText widget compiles and animates successfully.
+- [ ] OnboardingScreen splash typewriter animation runs, steps save configuration, and transitions smoothly.
+- [ ] App router redirects unconfigured states to `/onboarding`.
+- [ ] `dart analyze` has zero errors and warnings (excluding deprecated API warnings).
+- [ ] `flutter test` completes successfully, passing all 44 tests.
+- [ ] `flutter build apk --debug` builds successfully.
+
+## Follow-up — 2026-07-17T20:58:30Z
+
+Conduct a comprehensive, cross-functional engineering design review of the CareerCraft AI codebase.
+
+Working directory: D:\Projects\CCAI
+Integrity mode: development
+
+## Rationale & Preferences
+- Prioritize: The entire codebase (Architecture, Deep Research, State, UI/UX, and Testing)
+- Tone & Severity: Aggressively critical (challenge boundaries, abstractions, and decisions)
+
+## Requirements
+
+### R1. Cross-Functional Critique
+Perform a comprehensive audit of the CareerCraft AI codebase and output a critical critique structured into the following 14 sections:
+
+1. Executive Summary
+- Overall health of the implementation.
+- Overall architecture score (1-10).
+- Major strengths and major weaknesses.
+
+2. Architecture Audit
+- Audit boundaries, layering, dependency direction, coupling, cohesion, abstractions, extensibility, future scalability.
+- Challenge unnecessary abstractions and identify missing abstractions.
+
+3. Data Model Review
+- Review entities, DTOs, persistence, serialization, validation, normalization, future compatibility.
+- Identify duplicated models and suggest simplifications.
+
+4. Modularity Review
+- Evaluate whether modules have single responsibility, low coupling, high cohesion, clear ownership. Identify modules to split/merge.
+
+5. API Review
+- Review public APIs for naming, consistency, ergonomics, future extensibility. Recommend cleaner interfaces.
+
+6. UI / UX Review
+- Audit hierarchy, spacing, typography, consistency, affordance, accessibility, empty states, loading states, error handling, responsiveness.
+- Suggest opportunities for micro-animations, transitions, perceived performance, and interaction polish.
+
+7. Performance Review
+- Identify unnecessary rebuilds, inefficient state updates, redundant allocations, blocking operations, expensive rendering, and caching opportunities.
+
+8. Testing Review
+- Review testing strategy and recommend unit tests, widget tests, integration tests, CI improvements, and developer feedback improvements.
+
+9. Maintainability Review
+- Identify technical debt, duplicated logic, brittle code, hidden complexity, unclear ownership, and future maintenance risks.
+
+10. Security & Reliability Review
+- Review input validation, null safety, error handling, retry strategies, edge cases, and resilience.
+
+11. Developer Experience Review
+- Review folder organization, discoverability, documentation, onboarding, debugging, tooling, and workflows.
+
+12. Challenge Assumptions
+- Assume the implementation is wrong. Identify hidden assumptions, architectural risks, scaling problems, design smells, over-engineering, and under-engineering.
+
+13. Refactoring Opportunities
+- Rank opportunities by impact and effort, using priorities: Critical, High, Medium, Low.
+
+14. Action Plan
+- Produce a prioritized implementation roadmap. For each item include: reason, expected benefit, estimated effort, and risk.
+
+## Acceptance Criteria
+
+### Coverage & Verification
+- [ ] The generated audit report covers all 14 requested sections in full.
+- [ ] The critique cites specific files in the workspace directory (e.g. repositories, models, presentation screens) with concrete code evidence rather than generic advice.
+- [ ] All recommendations are ranked by priority (Critical, High, Medium, Low) and mapped to execution complexity and architectural risk.
+
+
+

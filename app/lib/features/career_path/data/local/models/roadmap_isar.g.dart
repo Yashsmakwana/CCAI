@@ -27,24 +27,29 @@ const RoadmapIsarSchema = CollectionSchema(
       name: r'generatedForRole',
       type: IsarType.string,
     ),
-    r'roadmapId': PropertySchema(
+    r'researchPolicy': PropertySchema(
       id: 2,
+      name: r'researchPolicy',
+      type: IsarType.string,
+    ),
+    r'roadmapId': PropertySchema(
+      id: 3,
       name: r'roadmapId',
       type: IsarType.string,
     ),
     r'stages': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'stages',
       type: IsarType.objectList,
       target: r'RoadmapStageIsar',
     ),
     r'summary': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'summary',
       type: IsarType.string,
     ),
     r'title': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'title',
       type: IsarType.string,
     )
@@ -81,6 +86,12 @@ int _roadmapIsarEstimateSize(
   }
   {
     final value = object.generatedForRole;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.researchPolicy;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
@@ -128,15 +139,16 @@ void _roadmapIsarSerialize(
 ) {
   writer.writeString(offsets[0], object.estimatedDuration);
   writer.writeString(offsets[1], object.generatedForRole);
-  writer.writeString(offsets[2], object.roadmapId);
+  writer.writeString(offsets[2], object.researchPolicy);
+  writer.writeString(offsets[3], object.roadmapId);
   writer.writeObjectList<RoadmapStageIsar>(
-    offsets[3],
+    offsets[4],
     allOffsets,
     RoadmapStageIsarSchema.serialize,
     object.stages,
   );
-  writer.writeString(offsets[4], object.summary);
-  writer.writeString(offsets[5], object.title);
+  writer.writeString(offsets[5], object.summary);
+  writer.writeString(offsets[6], object.title);
 }
 
 RoadmapIsar _roadmapIsarDeserialize(
@@ -149,15 +161,16 @@ RoadmapIsar _roadmapIsarDeserialize(
   object.estimatedDuration = reader.readStringOrNull(offsets[0]);
   object.generatedForRole = reader.readStringOrNull(offsets[1]);
   object.id = id;
-  object.roadmapId = reader.readStringOrNull(offsets[2]);
+  object.researchPolicy = reader.readStringOrNull(offsets[2]);
+  object.roadmapId = reader.readStringOrNull(offsets[3]);
   object.stages = reader.readObjectList<RoadmapStageIsar>(
-    offsets[3],
+    offsets[4],
     RoadmapStageIsarSchema.deserialize,
     allOffsets,
     RoadmapStageIsar(),
   );
-  object.summary = reader.readStringOrNull(offsets[4]);
-  object.title = reader.readStringOrNull(offsets[5]);
+  object.summary = reader.readStringOrNull(offsets[5]);
+  object.title = reader.readStringOrNull(offsets[6]);
   return object;
 }
 
@@ -175,15 +188,17 @@ P _roadmapIsarDeserializeProp<P>(
     case 2:
       return (reader.readStringOrNull(offset)) as P;
     case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
       return (reader.readObjectList<RoadmapStageIsar>(
         offset,
         RoadmapStageIsarSchema.deserialize,
         allOffsets,
         RoadmapStageIsar(),
       )) as P;
-    case 4:
-      return (reader.readStringOrNull(offset)) as P;
     case 5:
+      return (reader.readStringOrNull(offset)) as P;
+    case 6:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -640,6 +655,160 @@ extension RoadmapIsarQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'researchPolicy',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'researchPolicy',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'researchPolicy',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'researchPolicy',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'researchPolicy',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'researchPolicy',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'researchPolicy',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'researchPolicy',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'researchPolicy',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'researchPolicy',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'researchPolicy',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      researchPolicyIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'researchPolicy',
+        value: '',
       ));
     });
   }
@@ -1249,6 +1418,19 @@ extension RoadmapIsarQuerySortBy
     });
   }
 
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy> sortByResearchPolicy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'researchPolicy', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy>
+      sortByResearchPolicyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'researchPolicy', Sort.desc);
+    });
+  }
+
   QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy> sortByRoadmapId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'roadmapId', Sort.asc);
@@ -1328,6 +1510,19 @@ extension RoadmapIsarQuerySortThenBy
     });
   }
 
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy> thenByResearchPolicy() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'researchPolicy', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy>
+      thenByResearchPolicyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'researchPolicy', Sort.desc);
+    });
+  }
+
   QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy> thenByRoadmapId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'roadmapId', Sort.asc);
@@ -1383,6 +1578,14 @@ extension RoadmapIsarQueryWhereDistinct
     });
   }
 
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QDistinct> distinctByResearchPolicy(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'researchPolicy',
+          caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<RoadmapIsar, RoadmapIsar, QDistinct> distinctByRoadmapId(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1424,6 +1627,13 @@ extension RoadmapIsarQueryProperty
       generatedForRoleProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'generatedForRole');
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, String?, QQueryOperations>
+      researchPolicyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'researchPolicy');
     });
   }
 

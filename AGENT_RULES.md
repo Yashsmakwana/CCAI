@@ -461,3 +461,17 @@ Optimize for building software that can still be maintained five years from now.
    override `compileSdk` and subprojects' `compileSdkVersion` to the minimum required version 
    (e.g., API 36) in both `android/app/build.gradle.kts` and via reflection-based subproject iteration 
    inside the root `android/build.gradle.kts`.
+
+---
+
+# 27. Windows Sandbox and Shell Operations
+
+1. When executing commands under Windows, check for OS environment patterns. Avoid Unix-specific file-permission commands (like `chmod`) and run scripts directly using the `python` or shell executable.
+
+2. If Standard Sandbox Mode (`BypassSandbox: false`) fails with system ACL or path access validation errors, immediately propose execution in Bypass Sandbox Mode (`BypassSandbox: true`) to avoid blocking tasks.
+
+---
+
+# 28. Parallel Future Execution Rules
+
+1. When executing multiple network requests or asynchronous tasks concurrently using `Future.wait`, always attach error catchers (`.catchError(...)`) to the individual Futures rather than relying solely on global try-catch blocks. This ensures a single resource timeout or failure does not drop the other successfully completed results.

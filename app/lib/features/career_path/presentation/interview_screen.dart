@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'interview_controller.dart';
 import 'leet_shifter_text.dart';
+import '../domain/entities/research_policy.dart';
 
 
 class InterviewScreen extends ConsumerStatefulWidget {
@@ -273,6 +274,76 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                       textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    // Research Policy Selector
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.all(4),
+                      child: Column(
+                        children: ResearchPolicy.list.map((policy) {
+                          final isSelected = state.researchPolicy.type == policy.type;
+                          return InkWell(
+                            onTap: state.isLoading
+                                ? null
+                                : () => ref.read(interviewControllerProvider.notifier).selectResearchPolicy(policy),
+                            borderRadius: BorderRadius.circular(8),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.15)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                children: [
+                                  Radio<ResearchPolicyType>(
+                                    value: policy.type,
+                                    groupValue: state.researchPolicy.type,
+                                    onChanged: state.isLoading
+                                        ? null
+                                        : (_) => ref.read(interviewControllerProvider.notifier).selectResearchPolicy(policy),
+                                    activeColor: Theme.of(context).colorScheme.primary,
+                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          policy.name,
+                                          style: GoogleFonts.jetBrainsMono(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 13,
+                                            color: isSelected
+                                                ? Theme.of(context).colorScheme.primary
+                                                : Theme.of(context).colorScheme.onSurface,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          policy.description,
+                                          style: GoogleFonts.jetBrainsMono(
+                                            fontSize: 10,
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton(

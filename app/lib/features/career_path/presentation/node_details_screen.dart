@@ -3,6 +3,7 @@ import '../../../core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import '../application/roadmap_notifier.dart';
 import '../domain/entities/node_completion_state.dart';
 import '../domain/entities/learning_resource.dart';
@@ -162,11 +163,15 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
             ),
           ),
           const Divider(height: 16),
-          Text(
-            node.deepDetail!,
-            style: GoogleFonts.jetBrainsMono(
-              fontSize: 13,
-              height: 1.5,
+          MarkdownBody(
+            data: node.deepDetail!,
+            shrinkWrap: true,
+            styleSheet: MarkdownStyleSheet(
+              p: GoogleFonts.jetBrainsMono(fontSize: 13, height: 1.5, color: theme.colorScheme.onSurface),
+              h1: GoogleFonts.jetBrainsMono(fontSize: 16, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+              h2: GoogleFonts.jetBrainsMono(fontSize: 14, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+              h3: GoogleFonts.jetBrainsMono(fontSize: 13, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+              listBullet: GoogleFonts.jetBrainsMono(fontSize: 13, color: theme.colorScheme.onSurface),
             ),
           ),
           const SizedBox(height: 28),

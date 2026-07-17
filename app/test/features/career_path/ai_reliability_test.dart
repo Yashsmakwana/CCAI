@@ -1,3 +1,4 @@
+@Tags(['logic'])
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
@@ -9,7 +10,14 @@ import 'package:careercraft/features/career_path/data/repositories/default_ai_co
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/presentation/interview_controller.dart';
 import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
+import 'package:careercraft/features/career_path/domain/repositories/search_provider.dart';
+import 'package:careercraft/features/career_path/domain/services/evidence_curator.dart';
 import '../../helpers/fake_storage_repository.dart';
+
+class FakeSearchProvider implements SearchProvider {
+  @override
+  Future<List<Map<String, String>>> search(String query, {int limit = 5}) async => const [];
+}
 
 class MockAIProviderClient implements AIProviderClient {
   int callCount = 0;
@@ -92,7 +100,7 @@ void main() {
   group('JSON Extraction and Robustness', () {
     test('valid raw JSON', () async {
       final client = MockAIProviderClient([validJsonBody]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       
       final draft = await repo.generateRoadmapSkeleton(dna);
       expect(draft.title, 'Flutter Path');
@@ -100,7 +108,7 @@ void main() {
 
     test('```json fenced JSON', () async {
       final client = MockAIProviderClient(['```json\n$validJsonBody\n```']);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       
       final draft = await repo.generateRoadmapSkeleton(dna);
       expect(draft.title, 'Flutter Path');
@@ -108,7 +116,7 @@ void main() {
 
     test('generic fenced JSON', () async {
       final client = MockAIProviderClient(['```\n$validJsonBody\n```']);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       
       final draft = await repo.generateRoadmapSkeleton(dna);
       expect(draft.title, 'Flutter Path');
@@ -116,7 +124,7 @@ void main() {
 
     test('leading/trailing whitespace', () async {
       final client = MockAIProviderClient(['   \n\n  $validJsonBody  \n\n ']);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       
       final draft = await repo.generateRoadmapSkeleton(dna);
       expect(draft.title, 'Flutter Path');
@@ -126,7 +134,7 @@ void main() {
       final client = MockAIProviderClient([
         'Here is the requested roadmap data: \n$validJsonBody\nHope this helps!'
       ]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       
       final draft = await repo.generateRoadmapSkeleton(dna);
       expect(draft.title, 'Flutter Path');
@@ -135,7 +143,7 @@ void main() {
     test('wrong title type', () async {
       final invalidBody = validJsonBody.replaceAll('"title": "Flutter Path"', '"title": 12345');
       final client = MockAIProviderClient([invalidBody, invalidBody, invalidBody]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       repo.testDelayProvider = (attempt, retryAfter) => Duration.zero;
       
       await expectLater(
@@ -147,7 +155,7 @@ void main() {
     test('missing required field', () async {
       final invalidBody = validJsonBody.replaceAll('"title": "Flutter Path",', '');
       final client = MockAIProviderClient([invalidBody, invalidBody, invalidBody]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       repo.testDelayProvider = (attempt, retryAfter) => Duration.zero;
       
       await expectLater(
@@ -163,7 +171,7 @@ void main() {
         AIFailure('Server error', AIFailureType.transient),
         validJsonBody,
       ]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       repo.testDelayProvider = (attempt, retryAfter) => Duration.zero;
 
       final draft = await repo.generateRoadmapSkeleton(dna);
@@ -176,7 +184,7 @@ void main() {
         AIFailure('Rate limit', AIFailureType.transient, const Duration(milliseconds: 10)),
         validJsonBody,
       ]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       int delayAttempts = 0;
       repo.testDelayProvider = (attempt, retryAfter) {
         delayAttempts++;
@@ -196,7 +204,7 @@ void main() {
         AIFailure('Server down 2', AIFailureType.transient),
         validJsonBody,
       ]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       repo.testDelayProvider = (attempt, retryAfter) => Duration.zero;
 
       final draft = await repo.generateRoadmapSkeleton(dna);
@@ -209,7 +217,7 @@ void main() {
         AIFailure('Unauthorized', AIFailureType.nonRetryable),
         validJsonBody,
       ]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       repo.testDelayProvider = (attempt, retryAfter) => Duration.zero;
 
       await expectLater(
@@ -226,7 +234,7 @@ void main() {
         'bad-json-response',
         validJsonBody,
       ]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       repo.testDelayProvider = (attempt, retryAfter) => Duration.zero;
 
       final draft = await repo.generateRoadmapSkeleton(dna);
@@ -241,7 +249,7 @@ void main() {
         'bad-json-3',
         validJsonBody,
       ]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       repo.testDelayProvider = (attempt, retryAfter) => Duration.zero;
 
       await expectLater(
@@ -255,7 +263,7 @@ void main() {
   group('UX Constraints', () {
     test('duplicate Generate button taps do not duplicate generation', () async {
       final client = MockAIProviderClient([validJsonBody]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
       final storage = FakeStorageRepository();
       
       final controller = InterviewController(repo, storage, GenerateRoadmapUseCase(repo, storage));

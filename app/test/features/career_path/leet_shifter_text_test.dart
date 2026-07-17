@@ -1,3 +1,4 @@
+@Tags(['ui'])
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:careercraft/features/career_path/presentation/leet_shifter_text.dart';

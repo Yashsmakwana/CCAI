@@ -7,6 +7,7 @@ import '../domain/entities/pacing_preferences.dart';
 import '../domain/repositories/ai_coach_repository.dart';
 import '../domain/repositories/storage_repository.dart';
 import 'calculate_roadmap_pacing_use_case.dart';
+import '../domain/entities/research_policy.dart';
 
 class RoadmapState {
   final Roadmap? roadmap;
@@ -108,7 +109,8 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
         return;
       }
 
-      final expandedNode = await _aiCoachRepo.expandNodeDetail(node, dna);
+      final policy = ResearchPolicy.fromTypeName(state.roadmap?.researchPolicy);
+      final expandedNode = await _aiCoachRepo.expandNodeDetail(node, dna, policy);
       if (!mounted) return;
 
       // Start tracking the node
@@ -244,8 +246,8 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
 final roadmapNotifierProvider =
     StateNotifierProvider.autoDispose<RoadmapNotifier, RoadmapState>((ref) {
   return RoadmapNotifier(
-    getIt<StorageRepository>(),
-    getIt<AICoachRepository>(),
-    CalculateRoadmapPacingUseCase(getIt<StorageRepository>()),
+    ref.watch(storageRepositoryProvider),
+    ref.watch(aiCoachRepositoryProvider),
+    ref.watch(calculateRoadmapPacingUseCaseProvider),
   );
 });

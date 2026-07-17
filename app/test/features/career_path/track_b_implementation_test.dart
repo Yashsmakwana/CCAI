@@ -1,3 +1,4 @@
+@Tags(['logic'])
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
@@ -6,6 +7,8 @@ import 'package:careercraft/core/ai/domain/ai_model_config.dart';
 import 'package:careercraft/core/ai/domain/ai_provider.dart';
 import 'package:careercraft/features/settings/domain/repositories/ai_config_repository.dart';
 import 'package:careercraft/features/career_path/data/repositories/default_ai_coach_repository.dart';
+import 'package:careercraft/features/career_path/domain/repositories/search_provider.dart';
+import 'package:careercraft/features/career_path/domain/services/evidence_curator.dart';
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_stage.dart';
@@ -15,6 +18,11 @@ import 'package:careercraft/features/career_path/domain/entities/pacing_preferen
 import 'package:careercraft/features/career_path/application/calculate_roadmap_pacing_use_case.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/node_expansion_prompt.dart';
 import '../../helpers/fake_storage_repository.dart';
+
+class FakeSearchProvider implements SearchProvider {
+  @override
+  Future<List<Map<String, String>>> search(String query, {int limit = 5}) async => const [];
+}
 
 class MockAIProviderClient implements AIProviderClient {
   int callCount = 0;
@@ -118,7 +126,7 @@ void main() {
 
     test('happy path: validates and returns expanded node successfully', () async {
       final client = MockAIProviderClient([validResponse]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
 
       final result = await repo.expandNodeDetail(node, dna);
       expect(result.deepDetail, 'A deep dive into Riverpod provider architecture.');
@@ -147,7 +155,7 @@ void main() {
       });
 
       final client = MockAIProviderClient([invalidTitleResponse, validResponse]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
 
       final result = await repo.expandNodeDetail(node, dna);
       expect(result.refinedEffortHours, 12);
@@ -172,23 +180,19 @@ void main() {
       });
 
       final client = MockAIProviderClient([urlResponse, validResponse]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
 
       final result = await repo.expandNodeDetail(node, dna);
       expect(result.resources.first.searchQuery, 'official Riverpod documentation package website');
       expect(client.callCount, 2);
     });
 
-    test('fallback path: returns fallback node if all attempts fail', () async {
+    test('fallback path: throws FormatException if all attempts fail', () async {
       final badResponse = '{malformed json}';
-      final client = MockAIProviderClient([badResponse, badResponse, badResponse]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore());
+      final client = MockAIProviderClient([badResponse, badResponse, badResponse, badResponse]);
+      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
 
-      final result = await repo.expandNodeDetail(node, dna);
-      expect(result.deepDetail, contains('This guide covers foundational and advanced concepts'));
-      expect(result.refinedEffortHours, 10);
-      expect(result.tasks.first, contains('Research core concepts'));
-      expect(result.resources.first.title, contains('Official State Management with Riverpod Documentation'));
+      expect(() => repo.expandNodeDetail(node, dna), throwsA(isA<FormatException>()));
     });
   });
 

@@ -115,5 +115,40 @@ class RoadmapNode {
       refinedEffortHours: refinedEffortHours ?? this.refinedEffortHours,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RoadmapNode &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          briefDescription == other.briefDescription &&
+          whyThisMatters == other.whyThisMatters &&
+          estimatedDuration == other.estimatedDuration &&
+          status == other.status &&
+          deepDetail == other.deepDetail &&
+          estimatedEffortHours == other.estimatedEffortHours &&
+          refinedEffortHours == other.refinedEffortHours &&
+          scheduledStartDate == other.scheduledStartDate &&
+          scheduledEndDate == other.scheduledEndDate &&
+          startedAt == other.startedAt &&
+          completedAt == other.completedAt;
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      briefDescription.hashCode ^
+      whyThisMatters.hashCode ^
+      estimatedDuration.hashCode ^
+      status.hashCode ^
+      deepDetail.hashCode ^
+      estimatedEffortHours.hashCode ^
+      refinedEffortHours.hashCode ^
+      scheduledStartDate.hashCode ^
+      scheduledEndDate.hashCode ^
+      startedAt.hashCode ^
+      completedAt.hashCode;
 }
 

@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/ai/domain/ai_provider.dart';
-import '../../settings/presentation/ai_settings_controller.dart';
+import '../../../core/ai/application/credential_saver.dart';
+import '../../../core/ai/domain/ai_model_config.dart';
+import '../../../core/di/injection.dart';
 
 /// The visual phases of the onboarding wizard.
 ///
@@ -31,7 +33,6 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   OnboardingView _view = OnboardingView.introSplash;
-  String _displayText = "";
   int _currentStep = 1;
 
   final _modelController = TextEditingController();
@@ -41,138 +42,41 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _step2FormKey = GlobalKey<FormState>();
   final _step3FormKey = GlobalKey<FormState>();
 
-  Timer? _animationTimer;
+  AIProvider _selectedProvider = AIProvider.openRouter;
+  bool _isLoading = false;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
-        _modelController.text = ref.read(aiSettingsControllerProvider).modelId;
+        final config = await ref.read(aiConfigRepositoryProvider).getConfig();
+        if (config != null && mounted) {
+          _modelController.text = config.modelId;
+          setState(() {
+            _selectedProvider = config.provider;
+          });
+        }
       }
     });
-    _runIntroSequence();
   }
 
   @override
   void dispose() {
-    _animationTimer?.cancel();
     _modelController.dispose();
     _apiKeyController.dispose();
     super.dispose();
   }
 
-  Future<void> _wait(Duration duration) {
-    final completer = Completer<void>();
-    _animationTimer?.cancel();
-    _animationTimer = Timer(duration, () {
-      if (!completer.isCompleted) completer.complete();
-    });
-    return completer.future;
-  }
-
-  Future<void> _typeText(String text, {Duration speed = const Duration(milliseconds: 50)}) {
-    final completer = Completer<void>();
-    int charIndex = 1;
-    _animationTimer?.cancel();
-    _animationTimer = Timer.periodic(speed, (timer) {
-      if (!mounted) {
-        timer.cancel();
-        if (!completer.isCompleted) completer.complete();
-        return;
-      }
-      
-      setState(() {
-        _displayText = text.substring(0, charIndex);
-      });
-      
-      if (charIndex >= text.length) {
-        timer.cancel();
-        if (!completer.isCompleted) completer.complete();
-      } else {
-        charIndex++;
-      }
-    });
-    
-    return completer.future;
-  }
-
-  Future<void> _eraseText({Duration speed = const Duration(milliseconds: 30)}) {
-    final completer = Completer<void>();
-    final startText = _displayText;
-    int charIndex = startText.length - 1;
-    
-    _animationTimer?.cancel();
-    
-    if (charIndex < 0) {
-      completer.complete();
-      return completer.future;
-    }
-
-    _animationTimer = Timer.periodic(speed, (timer) {
-      if (!mounted) {
-        timer.cancel();
-        if (!completer.isCompleted) completer.complete();
-        return;
-      }
-      
-      setState(() {
-        _displayText = startText.substring(0, charIndex);
-      });
-      
-      if (charIndex <= 0) {
-        timer.cancel();
-        if (!completer.isCompleted) completer.complete();
-      } else {
-        charIndex--;
-      }
-    });
-    
-    return completer.future;
-  }
-
-  Future<void> _runIntroSequence() async {
-    if (!mounted) return;
-    
-    // 1. Type "Welcome to CCAI"
-    await _typeText("Welcome to CCAI", speed: const Duration(milliseconds: 50));
-    await _wait(const Duration(milliseconds: 900));
-    if (!mounted) return;
-
-    // 2. Erase it
-    await _eraseText(speed: const Duration(milliseconds: 30));
-    await _wait(const Duration(milliseconds: 300));
-    if (!mounted) return;
-
-    // 3. Type "Let's get you started"
-    await _typeText("Let's get you started", speed: const Duration(milliseconds: 50));
-    await _wait(const Duration(milliseconds: 1200));
-    if (!mounted) return;
-
-    // 4. Transition to forms
-    setState(() {
-      _view = OnboardingView.formSteps;
-      _currentStep = 1;
-      _displayText = "";
-    });
-  }
-
-  Future<void> _runOutroSequence() async {
-    if (!mounted) return;
-    
+  void _runOutroSequence() {
     FocusScope.of(context).unfocus();
-
     setState(() {
       _view = OnboardingView.outroSplash;
-      _displayText = "";
     });
+  }
 
-    // 1. Type "That's all, Here you go."
-    await _typeText("That's all, Here you go.", speed: const Duration(milliseconds: 50));
-    await _wait(const Duration(milliseconds: 1200));
-    if (!mounted) return;
-
-    // 2. Redirect to "/"
+  void _navigateToHome() {
     try {
       context.go('/');
     } catch (e) {
@@ -183,25 +87,52 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _finishAndSave() async {
     if (!(_step3FormKey.currentState?.validate() ?? false)) return;
     
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
     final apiKey = _apiKeyController.text.trim();
-    final success = await ref.read(aiSettingsControllerProvider.notifier).testAndSave(apiKey);
-    
-    if (success && mounted) {
-      ref.invalidate(aiConfigStateProvider);
-      _runOutroSequence();
+    final modelId = _modelController.text.trim();
+    final config = AIModelConfig(
+      provider: _selectedProvider,
+      modelId: modelId.isEmpty ? 'meta-llama/llama-3-8b-instruct' : modelId,
+    );
+
+    try {
+      final success = await ref.read(credentialSaverProvider).testAndSave(
+        config: config,
+        apiKey: apiKey,
+      );
+      
+      if (success) {
+        ref.invalidate(aiConfigStateProvider);
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+          _runOutroSequence();
+        }
+      } else {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _error = 'Connection failed. Check API key and model ID.';
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = e.toString();
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Listen for modelId updates in case settings are loaded asynchronously
-    ref.listen<AISettingsState>(aiSettingsControllerProvider, (prev, next) {
-      if (prev?.modelId != next.modelId && _modelController.text != next.modelId) {
-        _modelController.text = next.modelId;
-      }
-    });
-
-    final state = ref.watch(aiSettingsControllerProvider);
     final theme = Theme.of(context);
     final fgMuted = theme.fgMuted;
     final fgSubtle = theme.fgSubtle;
@@ -217,8 +148,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             child: AnimatedCrossFade(
               duration: const Duration(milliseconds: 400),
               crossFadeState: showSplash ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-              firstChild: _buildSplashView(),
-              secondChild: _buildFormView(state, theme, fgMuted, fgSubtle, accent),
+              firstChild: _view == OnboardingView.introSplash
+                  ? TypewriterIntroView(
+                      onFinished: () {
+                        setState(() {
+                          _view = OnboardingView.formSteps;
+                        });
+                      },
+                    )
+                  : TypewriterOutroView(
+                      onFinished: _navigateToHome,
+                    ),
+              secondChild: _buildFormView(theme, fgMuted, fgSubtle, accent),
             ),
           ),
         ),
@@ -226,38 +167,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _buildSplashView() {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final containerWidth = screenWidth > 500 ? 400.0 : screenWidth * 0.9;
-    return Center(
-      child: SizedBox(
-        width: containerWidth,
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: _displayText,
-                style: GoogleFonts.jetBrainsMono(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Padding(
-                  padding: EdgeInsets.only(left: 4.0),
-                  child: BlinkingCursor(),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildFormView(
-    AISettingsState state,
     ThemeData theme,
     Color fgMuted,
     Color fgSubtle,
@@ -311,7 +223,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 duration: const Duration(milliseconds: 300),
                 child: KeyedSubtree(
                   key: ValueKey(_currentStep),
-                  child: _buildStepContent(state, theme, fgMuted, fgSubtle, accent),
+                  child: _buildStepContent(theme, fgMuted, fgSubtle, accent),
                 ),
               ),
               const SizedBox(height: 32),
@@ -322,7 +234,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 children: [
                   if (_currentStep > 1)
                     TextButton(
-                      onPressed: state.isLoading
+                      onPressed: _isLoading
                           ? null
                           : () {
                               setState(() {
@@ -337,7 +249,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   else
                     const SizedBox.shrink(),
                   ElevatedButton(
-                    onPressed: state.isLoading
+                    onPressed: _isLoading
                         ? null
                         : () {
                             if (_currentStep == 1) {
@@ -346,7 +258,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               });
                             } else if (_currentStep == 2) {
                               if (_step2FormKey.currentState?.validate() ?? false) {
-                                ref.read(aiSettingsControllerProvider.notifier).updateModelId(_modelController.text.trim());
                                 setState(() {
                                   _currentStep = 3;
                                 });
@@ -359,7 +270,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       backgroundColor: theme.colorScheme.onSurface,
                       foregroundColor: theme.scaffoldBackgroundColor,
                     ),
-                    child: _currentStep == 3 && state.isLoading
+                    child: _currentStep == 3 && _isLoading
                         ? SizedBox(
                             height: 20,
                             width: 20,
@@ -385,7 +296,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _buildStepContent(
-    AISettingsState state,
     ThemeData theme,
     Color fgMuted,
     Color fgSubtle,
@@ -414,7 +324,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             const SizedBox(height: 24),
             DropdownButtonFormField<AIProvider>(
-              initialValue: state.provider,
+              value: _selectedProvider,
               dropdownColor: theme.scaffoldBackgroundColor,
               icon: Icon(Icons.arrow_drop_down, color: fgMuted),
               style: GoogleFonts.jetBrainsMono(
@@ -432,7 +342,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               }).toList(),
               onChanged: (val) {
                 if (val != null) {
-                  ref.read(aiSettingsControllerProvider.notifier).updateProvider(val);
+                  setState(() {
+                    _selectedProvider = val;
+                  });
                 }
               },
             ),
@@ -536,7 +448,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   return null;
                 },
               ),
-              if (state.error != null) ...[
+              if (_error != null) ...[
                 const SizedBox(height: 24),
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -546,7 +458,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    state.error!,
+                    _error!,
                     style: GoogleFonts.jetBrainsMono(
                       color: Colors.redAccent,
                       fontSize: 12,
@@ -610,6 +522,213 @@ class _BlinkingCursorState extends State<BlinkingCursor> {
         width: 8,
         height: 24,
         color: cursorColor,
+      ),
+    );
+  }
+}
+
+class TypewriterIntroView extends StatefulWidget {
+  final VoidCallback onFinished;
+
+  const TypewriterIntroView({super.key, required this.onFinished});
+
+  @override
+  State<TypewriterIntroView> createState() => _TypewriterIntroViewState();
+}
+
+class _TypewriterIntroViewState extends State<TypewriterIntroView> {
+  String _displayText = "";
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _runSequence();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _wait(Duration duration) {
+    final completer = Completer<void>();
+    _timer = Timer(duration, () {
+      if (!completer.isCompleted) completer.complete();
+    });
+    return completer.future;
+  }
+
+  Future<void> _typeText(String text, Duration speed) {
+    final completer = Completer<void>();
+    int charIndex = 1;
+    _timer?.cancel();
+    _timer = Timer.periodic(speed, (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _displayText = text.substring(0, charIndex);
+      });
+      if (charIndex >= text.length) {
+        timer.cancel();
+        completer.complete();
+      } else {
+        charIndex++;
+      }
+    });
+    return completer.future;
+  }
+
+  Future<void> _eraseText(Duration speed) {
+    final completer = Completer<void>();
+    final startText = _displayText;
+    int charIndex = startText.length - 1;
+    _timer?.cancel();
+    if (charIndex < 0) {
+      completer.complete();
+      return completer.future;
+    }
+    _timer = Timer.periodic(speed, (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _displayText = startText.substring(0, charIndex);
+      });
+      if (charIndex <= 0) {
+        timer.cancel();
+        completer.complete();
+      } else {
+        charIndex--;
+      }
+    });
+    return completer.future;
+  }
+
+  Future<void> _runSequence() async {
+    await _typeText("Welcome to CCAI", const Duration(milliseconds: 50));
+    await _wait(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    await _eraseText(const Duration(milliseconds: 30));
+    await _wait(const Duration(milliseconds: 300));
+    if (!mounted) return;
+    await _typeText("Let's get you started", const Duration(milliseconds: 50));
+    await _wait(const Duration(milliseconds: 1200));
+    if (mounted) {
+      widget.onFinished();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final containerWidth = screenWidth > 500 ? 400.0 : screenWidth * 0.9;
+    return Center(
+      child: SizedBox(
+        width: containerWidth,
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: _displayText,
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: EdgeInsets.only(left: 4.0),
+                  child: BlinkingCursor(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class TypewriterOutroView extends StatefulWidget {
+  final VoidCallback onFinished;
+
+  const TypewriterOutroView({super.key, required this.onFinished});
+
+  @override
+  State<TypewriterOutroView> createState() => _TypewriterOutroViewState();
+}
+
+class _TypewriterOutroViewState extends State<TypewriterOutroView> {
+  String _displayText = "";
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _runSequence();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _runSequence() async {
+    final text = "That's all, Here you go.";
+    int charIndex = 1;
+    _timer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _displayText = text.substring(0, charIndex);
+      });
+      if (charIndex >= text.length) {
+        timer.cancel();
+        Timer(const Duration(milliseconds: 1200), () {
+          if (mounted) widget.onFinished();
+        });
+      } else {
+        charIndex++;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final containerWidth = screenWidth > 500 ? 400.0 : screenWidth * 0.9;
+    return Center(
+      child: SizedBox(
+        width: containerWidth,
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: _displayText,
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: EdgeInsets.only(left: 4.0),
+                  child: BlinkingCursor(),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

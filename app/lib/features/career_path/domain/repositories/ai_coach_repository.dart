@@ -2,6 +2,7 @@ import '../entities/career_dna.dart';
 import '../entities/roadmap_draft.dart';
 import '../entities/roadmap_node.dart';
 import '../entities/interview_evaluation_result.dart';
+import '../entities/research_policy.dart';
 
 abstract class AICoachRepository {
   /// Evaluates current DNA and conversation to ask the next question,
@@ -15,5 +16,5 @@ abstract class AICoachRepository {
   Future<RoadmapDraft> generateRoadmapSkeleton(CareerDNA dna);
 
   /// Expands a locked roadmap node into deep detail
-  Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna);
+  Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna, [ResearchPolicy? policy]);
 }

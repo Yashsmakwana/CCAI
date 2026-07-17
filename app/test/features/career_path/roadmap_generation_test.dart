@@ -1,9 +1,11 @@
+@Tags(['logic'])
 import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/domain/entities/interview_evaluation_result.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_draft.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_node.dart';
 import 'package:careercraft/features/career_path/domain/repositories/ai_coach_repository.dart';
+import 'package:careercraft/features/career_path/domain/entities/research_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fake_storage_repository.dart';
 
@@ -22,7 +24,7 @@ class _DraftRepository implements AICoachRepository {
   Future<RoadmapDraft> generateRoadmapSkeleton(CareerDNA dna) async => draft;
 
   @override
-  Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna) => throw UnimplementedError();
+  Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna, [ResearchPolicy? policy]) => throw UnimplementedError();
 }
 
 RoadmapNodeDraft _node(String title, {List<String> prerequisites = const []}) {

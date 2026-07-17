@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:isar/isar.dart';
 import '../../domain/entities/career_dna.dart';
 import '../../domain/entities/roadmap.dart';
@@ -46,7 +47,7 @@ class IsarStorageRepository implements StorageRepository {
 
   @override
   Future<void> saveChatState(List<Map<String, String>> history, String status) async {
-    final flatList = history.map((e) => "${e['role']}|${e['content']}").toList();
+    final flatList = ChatSerialization.serialize(history);
     final isarHistory = ChatHistoryIsar()..id = 1..messages = flatList..status = status;
     
     await isar.writeTxn(() async {
@@ -59,13 +60,7 @@ class IsarStorageRepository implements StorageRepository {
     final isarHistory = await isar.chatHistoryIsars.get(1);
     if (isarHistory == null || isarHistory.messages == null) return {'history': <Map<String, String>>[], 'status': 'interviewing'};
     
-    final history = isarHistory.messages!.map((msg) {
-      final parts = msg.split('|');
-      return {
-        'role': parts.first,
-        'content': parts.sublist(1).join('|'),
-      };
-    }).toList();
+    final history = ChatSerialization.deserialize(isarHistory.messages!);
     return {'history': history, 'status': isarHistory.status};
   }
 
@@ -89,5 +84,35 @@ class IsarStorageRepository implements StorageRepository {
     await isar.writeTxn(() async {
       await isar.clear();
     });
+  }
+}
+
+class ChatSerialization {
+  static List<String> serialize(List<Map<String, String>> history) {
+    return history.map((e) => jsonEncode(e)).toList();
+  }
+
+  static List<Map<String, String>> deserialize(List<String> messages) {
+    return messages.map((msg) {
+      try {
+        final decoded = jsonDecode(msg);
+        if (decoded is Map) {
+          return {
+            'role': decoded['role']?.toString() ?? '',
+            'content': decoded['content']?.toString() ?? '',
+          };
+        }
+      } catch (_) {
+        // Fallback for backward compatibility with old pipe-separated format
+        final parts = msg.split('|');
+        if (parts.isNotEmpty) {
+          return {
+            'role': parts.first,
+            'content': parts.length > 1 ? parts.sublist(1).join('|') : '',
+          };
+        }
+      }
+      return {'role': 'user', 'content': ''};
+    }).toList();
   }
 }

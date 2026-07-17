@@ -1,0 +1,5 @@
+tags:
+  logic:
+    description: "Pure business logic, use cases, and repository tests that do not require Flutter UI compilation."
+  ui:
+    description: "Flutter UI widget and integration tests that require full layout and widget tree rendering."

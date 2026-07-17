@@ -14,7 +14,7 @@ class GenerateRoadmapUseCase {
 
   GenerateRoadmapUseCase(this._aiCoachRepository, this._storageRepository);
 
-  Future<Roadmap> execute(CareerDNA dna) async {
+  Future<Roadmap> execute(CareerDNA dna, [String? researchPolicy]) async {
     if (dna.targetRole.trim().isEmpty ||
         dna.currentProficiency.trim().isEmpty ||
         dna.backgroundSkills.isEmpty) {
@@ -22,12 +22,12 @@ class GenerateRoadmapUseCase {
     }
 
     final draft = await _aiCoachRepository.generateRoadmapSkeleton(dna);
-    final roadmap = _buildRoadmap(dna, draft);
+    final roadmap = _buildRoadmap(dna, draft, researchPolicy);
     await _storageRepository.saveRoadmap(roadmap);
     return roadmap;
   }
 
-  Roadmap _buildRoadmap(CareerDNA dna, RoadmapDraft draft) {
+  Roadmap _buildRoadmap(CareerDNA dna, RoadmapDraft draft, [String? researchPolicy]) {
     _requireText(draft.title, 'Roadmap title', 80);
     _requireText(draft.summary, 'Roadmap summary', 320);
     _requireText(draft.estimatedDuration, 'Roadmap duration', 48);
@@ -113,6 +113,7 @@ class GenerateRoadmapUseCase {
       summary: draft.summary.trim(),
       estimatedDuration: draft.estimatedDuration.trim(),
       stages: stages,
+      researchPolicy: researchPolicy,
     );
   }
 

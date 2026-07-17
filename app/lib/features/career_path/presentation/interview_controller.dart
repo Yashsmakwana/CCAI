@@ -6,6 +6,7 @@ import '../domain/repositories/ai_coach_repository.dart';
 import '../domain/repositories/storage_repository.dart';
 import '../domain/services/interview_completion_policy.dart';
 import '../../../../core/ai/domain/ai_provider_client.dart';
+import '../domain/entities/research_policy.dart';
 
 enum InterviewStatus {
   interviewing,
@@ -21,6 +22,7 @@ class InterviewState {
   final bool isLoading;
   final String? error;
   final InterviewStatus status;
+  final ResearchPolicy researchPolicy;
 
   InterviewState({
     required this.dna,
@@ -28,6 +30,7 @@ class InterviewState {
     this.isLoading = false,
     this.error,
     this.status = InterviewStatus.interviewing,
+    this.researchPolicy = ResearchPolicy.direct,
   });
 
   InterviewState copyWith({
@@ -37,6 +40,7 @@ class InterviewState {
     String? error,
     bool clearError = false,
     InterviewStatus? status,
+    ResearchPolicy? researchPolicy,
   }) {
     return InterviewState(
       dna: dna ?? this.dna,
@@ -44,6 +48,7 @@ class InterviewState {
       isLoading: isLoading ?? this.isLoading,
       error: clearError ? null : (error ?? this.error),
       status: status ?? this.status,
+      researchPolicy: researchPolicy ?? this.researchPolicy,
     );
   }
 }
@@ -214,6 +219,10 @@ class InterviewController extends StateNotifier<InterviewState> {
     }
   }
 
+  void selectResearchPolicy(ResearchPolicy policy) {
+    state = state.copyWith(researchPolicy: policy);
+  }
+
   Future<void> generateRoadmap() async {
     if (state.status != InterviewStatus.generationAvailable || state.isLoading) return;
     state = state.copyWith(
@@ -222,7 +231,7 @@ class InterviewController extends StateNotifier<InterviewState> {
       clearError: true,
     );
     try {
-      await _generateRoadmap.execute(state.dna);
+      await _generateRoadmap.execute(state.dna, state.researchPolicy.type.name);
       state = state.copyWith(
         status: InterviewStatus.roadmapReady,
         isLoading: false,
@@ -249,8 +258,8 @@ class InterviewController extends StateNotifier<InterviewState> {
 
 final interviewControllerProvider = StateNotifierProvider.autoDispose<InterviewController, InterviewState>((ref) {
   return InterviewController(
-    getIt<AICoachRepository>(),
-    getIt<StorageRepository>(),
-    getIt<GenerateRoadmapUseCase>(),
+    ref.watch(aiCoachRepositoryProvider),
+    ref.watch(storageRepositoryProvider),
+    ref.watch(generateRoadmapUseCaseProvider),
   );
 });

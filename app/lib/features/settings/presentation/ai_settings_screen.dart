@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/ai/domain/ai_provider.dart';
 import 'ai_settings_controller.dart';
+import '../../../../core/di/injection.dart';
 
 class AiSettingsScreen extends ConsumerStatefulWidget {
   const AiSettingsScreen({super.key});
@@ -14,18 +15,38 @@ class AiSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
-  final _apiKeyController = TextEditingController();
+  late final TextEditingController _apiKeyController;
+  late final TextEditingController _tavilyKeyController;
   bool _obscureApiKey = true;
+  bool _obscureTavilyKey = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _apiKeyController = TextEditingController();
+    _tavilyKeyController = TextEditingController();
+
+    // Listen to changes to initialize controller text
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final state = ref.read(aiSettingsControllerProvider);
+      _apiKeyController.text = state.apiKey;
+      _tavilyKeyController.text = state.tavilyApiKey;
+    });
+  }
 
   @override
   void dispose() {
     _apiKeyController.dispose();
+    _tavilyKeyController.dispose();
     super.dispose();
   }
 
   void _testAndSave() async {
     final success = await ref.read(aiSettingsControllerProvider.notifier)
-        .testAndSave(_apiKeyController.text.trim());
+        .testAndSave(
+          _apiKeyController.text.trim(),
+          tavilyApiKey: _tavilyKeyController.text.trim(),
+        );
     
     if (success && mounted) {
       ref.invalidate(aiConfigStateProvider);
@@ -194,6 +215,48 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
                       ),
                       child: Text(
                         _obscureApiKey ? 'show' : 'hide',
+                        style: GoogleFonts.jetBrainsMono(
+                          color: fgSubtle,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Tavily API Key
+                Text(
+                  'Tavily API Key (Optional for Search/Deep Research)',
+                  style: GoogleFonts.jetBrainsMono(
+                    textStyle: TextStyle(
+                      color: fgMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                TextField(
+                  controller: _tavilyKeyController,
+                  obscureText: _obscureTavilyKey,
+                  style: GoogleFonts.jetBrainsMono(fontSize: 14),
+                  decoration: InputDecoration(
+                    hintText: 'tvly-...',
+                    suffixIconConstraints: const BoxConstraints(),
+                    suffixIcon: TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _obscureTavilyKey = !_obscureTavilyKey;
+                        });
+                      },
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        _obscureTavilyKey ? 'show' : 'hide',
                         style: GoogleFonts.jetBrainsMono(
                           color: fgSubtle,
                           fontSize: 12,

@@ -13,10 +13,8 @@ class CareerPathScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final roadmapState = ref.watch(roadmapNotifierProvider);
-    final roadmap = roadmapState.roadmap;
+    final hasRoadmap = ref.watch(roadmapNotifierProvider.select((s) => s.roadmap != null));
     final theme = Theme.of(context);
-    final fgMuted = theme.fgMuted;
     final fgSubtle = theme.fgSubtle;
 
     return Scaffold(
@@ -34,7 +32,7 @@ class CareerPathScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.speed),
             tooltip: 'Change Pace',
-            onPressed: roadmap == null
+            onPressed: !hasRoadmap
                 ? null
                 : () => _showChangePace(context, ref),
           ),
@@ -45,21 +43,40 @@ class CareerPathScreen extends ConsumerWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: _buildBody(context, roadmapState, fgMuted),
+      body: const _CareerPathBody(),
     );
   }
 
-  Widget _buildBody(BuildContext context, RoadmapState roadmapState, Color fgMuted) {
-    if (roadmapState.isLoading) {
+  Future<void> _showChangePace(BuildContext context, WidgetRef ref) async {
+    final prefs = await ChangePaceDialog.show(context);
+    if (prefs != null) {
+      ref.read(roadmapNotifierProvider.notifier).applyPacing(prefs);
+    }
+  }
+}
+
+class _CareerPathBody extends ConsumerWidget {
+  const _CareerPathBody();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoading = ref.watch(roadmapNotifierProvider.select((s) => s.isLoading));
+    final error = ref.watch(roadmapNotifierProvider.select((s) => s.error));
+    final hasRoadmap = ref.watch(roadmapNotifierProvider.select((s) => s.roadmap != null));
+
+    if (isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (roadmapState.error != null && roadmapState.roadmap == null) {
+    final theme = Theme.of(context);
+    final fgMuted = theme.fgMuted;
+
+    if (error != null && !hasRoadmap) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'Unable to load your path: ${roadmapState.error}',
+            'Unable to load your path: $error',
             style: GoogleFonts.jetBrainsMono(color: Colors.redAccent),
             textAlign: TextAlign.center,
           ),
@@ -67,8 +84,7 @@ class CareerPathScreen extends ConsumerWidget {
       );
     }
 
-    final roadmap = roadmapState.roadmap;
-    if (roadmap == null) {
+    if (!hasRoadmap) {
       return Center(
         child: Text(
           'Your personalized path will appear here.',
@@ -76,6 +92,16 @@ class CareerPathScreen extends ConsumerWidget {
         ),
       );
     }
+
+    // Watch structure key to only rebuild when list layout changes (stages or nodes added/removed)
+    ref.watch(roadmapNotifierProvider.select((s) => s.roadmap == null
+        ? ''
+        : s.roadmap!.stages
+            .map((st) => '${st.title}:${st.objective}:${st.nodes.map((n) => n.id).join(',')}')
+            .join('|')));
+
+    final roadmapState = ref.read(roadmapNotifierProvider);
+    final roadmap = roadmapState.roadmap!;
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -144,7 +170,7 @@ class CareerPathScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           for (final node in stage.nodes) ...[
-            _RoadmapNodeCard(node: node),
+            _RoadmapNodeCard(nodeId: node.id),
             const SizedBox(height: 12),
           ],
           const SizedBox(height: 24),
@@ -152,22 +178,27 @@ class CareerPathScreen extends ConsumerWidget {
       ],
     );
   }
-
-  Future<void> _showChangePace(BuildContext context, WidgetRef ref) async {
-    final prefs = await ChangePaceDialog.show(context);
-    if (prefs != null) {
-      ref.read(roadmapNotifierProvider.notifier).applyPacing(prefs);
-    }
-  }
 }
 
 class _RoadmapNodeCard extends ConsumerWidget {
-  final RoadmapNode node;
+  final String nodeId;
 
-  const _RoadmapNodeCard({required this.node});
+  const _RoadmapNodeCard({required this.nodeId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final node = ref.watch(roadmapNotifierProvider.select((s) {
+      if (s.roadmap == null) return null;
+      for (final stage in s.roadmap!.stages) {
+        for (final n in stage.nodes) {
+          if (n.id == nodeId) return n;
+        }
+      }
+      return null;
+    }));
+
+    if (node == null) return const SizedBox.shrink();
+
     final theme = Theme.of(context);
     final isLocked = node.status == NodeCompletionState.locked;
     final isCompleted = node.status == NodeCompletionState.completed;
@@ -179,7 +210,7 @@ class _RoadmapNodeCard extends ConsumerWidget {
       opacity: isLocked ? 0.4 : 1.0,
       child: Card(
         child: InkWell(
-          onTap: () => _handleTap(context, ref),
+          onTap: () => _handleTap(context, ref, node),
           borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -273,15 +304,15 @@ class _RoadmapNodeCard extends ConsumerWidget {
 
   String _fmt(DateTime d) => '${d.day}/${d.month}';
 
-  void _handleTap(BuildContext context, WidgetRef ref) {
+  void _handleTap(BuildContext context, WidgetRef ref, RoadmapNode node) {
     if (node.status == NodeCompletionState.locked) {
-      _showLockedBottomSheet(context, ref);
+      _showLockedBottomSheet(context, ref, node);
     } else {
       context.push('/path/node/${node.id}');
     }
   }
 
-  void _showLockedBottomSheet(BuildContext context, WidgetRef ref) {
+  void _showLockedBottomSheet(BuildContext context, WidgetRef ref, RoadmapNode node) {
     final roadmapState = ref.read(roadmapNotifierProvider);
     final prereqTitles = node.prerequisiteIds.map((id) {
       final prereqNode = roadmapState.findNode(id);
