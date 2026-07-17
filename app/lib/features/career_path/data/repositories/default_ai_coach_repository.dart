@@ -35,7 +35,8 @@ class DefaultAICoachRepository implements AICoachRepository {
 
   Future<String> _getApiKey(String providerName) async {
     final key = await _credStore.getApiKey(providerName);
-    if (key == null || key.isEmpty) throw Exception('API Key not found for $providerName');
+    if (key == null || key.isEmpty)
+      throw Exception('API Key not found for $providerName');
     return key;
   }
 
@@ -68,12 +69,16 @@ class DefaultAICoachRepository implements AICoachRepository {
 
         Duration delay;
         if (testDelayProvider != null) {
-          delay = testDelayProvider!(attempt, error is AIFailure ? error.retryAfter : null);
+          delay = testDelayProvider!(
+            attempt,
+            error is AIFailure ? error.retryAfter : null,
+          );
         } else if (error is AIFailure && error.retryAfter != null) {
           delay = error.retryAfter!;
         } else {
           final baseMs = (1 << (attempt - 1)) * 1000;
-          final jitterPercent = (DateTime.now().microsecondsSinceEpoch % 20 - 10) / 100.0;
+          final jitterPercent =
+              (DateTime.now().microsecondsSinceEpoch % 20 - 10) / 100.0;
           final delayMs = (baseMs * (1 + jitterPercent)).round();
           delay = Duration(milliseconds: delayMs);
         }
@@ -96,22 +101,23 @@ class DefaultAICoachRepository implements AICoachRepository {
       config: config,
       apiKey: apiKey,
       systemPrompt: interviewSystemPrompt,
-      userPrompt: 'Evaluate state and ask next question. Current DNA: ${jsonEncode({
-        "targetRole": currentDna.targetRole,
-        "currentProficiency": currentDna.currentProficiency,
-        "backgroundSkills": currentDna.backgroundSkills
-      })}',
+      userPrompt:
+          'Evaluate state and ask next question. Current DNA: ${jsonEncode({"targetRole": currentDna.targetRole, "currentProficiency": currentDna.currentProficiency, "backgroundSkills": currentDna.backgroundSkills})}',
       history: chatHistory,
     );
-    
+
     try {
       final data = _decodeObject(response);
       final dnaData = _requiredObject(data, 'updatedCareerDNA');
 
       final updatedDna = currentDna.copyWith(
         targetRole: dnaData['targetRole'] ?? currentDna.targetRole,
-        currentProficiency: dnaData['currentProficiency'] ?? currentDna.currentProficiency,
-        backgroundSkills: _asStrings(dnaData['backgroundSkills'] ?? [], 'backgroundSkills'),
+        currentProficiency:
+            dnaData['currentProficiency'] ?? currentDna.currentProficiency,
+        backgroundSkills: _asStrings(
+          dnaData['backgroundSkills'] ?? [],
+          'backgroundSkills',
+        ),
       );
 
       final sufficient = (data['sufficientForRoadmap'] == true);
@@ -119,7 +125,10 @@ class DefaultAICoachRepository implements AICoachRepository {
       return InterviewEvaluationResult(
         assistantResponse: _requiredString(data, 'assistantResponse'),
         updatedCareerDNA: updatedDna,
-        identifiedInformationGaps: _asStrings(data['identifiedInformationGaps'] ?? [], 'identifiedInformationGaps'),
+        identifiedInformationGaps: _asStrings(
+          data['identifiedInformationGaps'] ?? [],
+          'identifiedInformationGaps',
+        ),
         nextQuestion: data['nextQuestion']?.toString() ?? '',
         sufficientForRoadmap: sufficient,
         completionReason: data['completionReason']?.toString() ?? '',
@@ -144,11 +153,8 @@ class DefaultAICoachRepository implements AICoachRepository {
     if (config == null) throw Exception('AI Configuration not found');
     final apiKey = await _getApiKey(config.provider.name);
 
-    final initialUserPrompt = 'Generate a roadmap for Career DNA: ${jsonEncode({
-      'targetRole': dna.targetRole,
-      'currentProficiency': dna.currentProficiency,
-      'backgroundSkills': dna.backgroundSkills,
-    })}';
+    final initialUserPrompt =
+        'Generate a roadmap for Career DNA: ${jsonEncode({'targetRole': dna.targetRole, 'currentProficiency': dna.currentProficiency, 'backgroundSkills': dna.backgroundSkills})}';
 
     final history = <Map<String, String>>[];
     String currentUserPrompt = initialUserPrompt;
@@ -179,16 +185,21 @@ class DefaultAICoachRepository implements AICoachRepository {
           rethrow;
         }
 
-        if ((error is FormatException || (error is AIFailure && error.type == AIFailureType.validation)) &&
+        if ((error is FormatException ||
+                (error is AIFailure &&
+                    error.type == AIFailureType.validation)) &&
             repairAttempts < maxRepairAttempts) {
-          
-          final sanitizedDescription = error.toString().replaceAll(RegExp(r'Exception: |FormatException: '), '');
-          
+          final sanitizedDescription = error.toString().replaceAll(
+            RegExp(r'Exception: |FormatException: '),
+            '',
+          );
+
           // Build repair history
           history.add({'role': 'user', 'content': currentUserPrompt});
           history.add({'role': 'assistant', 'content': response});
 
-          currentUserPrompt = '''
+          currentUserPrompt =
+              '''
 Your previous response violated the required output contract:
 - $sanitizedDescription
 
@@ -211,7 +222,11 @@ Do not add commentary.''';
   }
 
   @override
-  Future<RoadmapNode> expandNodeDetail(RoadmapNode node, CareerDNA dna, [ResearchPolicy? policy]) async {
+  Future<RoadmapNode> expandNodeDetail(
+    RoadmapNode node,
+    CareerDNA dna, [
+    ResearchPolicy? policy,
+  ]) async {
     final config = await _configRepo.getConfig();
     if (config == null) throw Exception('AI Configuration not found');
     final apiKey = await _getApiKey(config.provider.name);
@@ -229,16 +244,20 @@ Do not add commentary.''';
         if (targetPolicy.targetSources.contains('GitHub Repositories')) {
           queries.add('${node.title} ${dna.targetRole} github code example');
         }
-        if (targetPolicy.targetSources.contains('StackOverflow') || 
+        if (targetPolicy.targetSources.contains('StackOverflow') ||
             targetPolicy.targetSources.contains('Community Forums')) {
-          queries.add('${node.title} ${dna.targetRole} common issues deprecation');
+          queries.add(
+            '${node.title} ${dna.targetRole} common issues deprecation',
+          );
         }
 
         final activeQueries = queries.take(targetPolicy.maxQueries).toList();
 
         if (activeQueries.isNotEmpty) {
           final searchFutures = activeQueries.map(
-            (q) => _searchProvider.search(q, limit: 3).catchError((_) => <Map<String, String>>[]),
+            (q) => _searchProvider
+                .search(q, limit: 3)
+                .catchError((_) => <Map<String, String>>[]),
           );
           final resultsList = await Future.wait(searchFutures);
           final List<Map<String, String>> rawResults = [];
@@ -255,7 +274,8 @@ Do not add commentary.''';
     }
 
     final history = <Map<String, String>>[];
-    final initialUserPrompt = '${contextBlock}Expand Node: ${node.title} for Role: ${dna.targetRole}';
+    final initialUserPrompt =
+        '${contextBlock}Expand Node: ${node.title} for Role: ${dna.targetRole}';
     String currentUserPrompt = initialUserPrompt;
     int repairAttempts = 0;
     const int maxRepairAttempts = 3;
@@ -282,71 +302,108 @@ Do not add commentary.''';
         final resources = json['resources'];
         final milestones = json['milestones'];
 
-        if (title == null || description == null || refinedEffortHours == null || tasks == null || resources == null || milestones == null) {
-          throw const FormatException('Missing required fields in response (title, description/deepDetail, refinedEffortHours, tasks, resources, milestones).');
+        if (title == null ||
+            description == null ||
+            refinedEffortHours == null ||
+            tasks == null ||
+            resources == null ||
+            milestones == null) {
+          throw const FormatException(
+            'Missing required fields in response (title, description/deepDetail, refinedEffortHours, tasks, resources, milestones).',
+          );
         }
 
-        if (title is! String || description is! String || refinedEffortHours is! int) {
-          throw const FormatException('Invalid type for title, description, or refinedEffortHours.');
+        if (title is! String ||
+            description is! String ||
+            refinedEffortHours is! int) {
+          throw const FormatException(
+            'Invalid type for title, description, or refinedEffortHours.',
+          );
         }
 
         // Case-insensitive trimmed check for title
         if (title.trim().toLowerCase() != node.title.trim().toLowerCase()) {
-          throw FormatException('Title "$title" does not match expected title "${node.title}".');
+          throw FormatException(
+            'Title "$title" does not match expected title "${node.title}".',
+          );
         }
 
         // Check tasks
         if (tasks is! List || tasks.length < 3) {
-          throw const FormatException('tasks must be a list with at least 3 items.');
+          throw const FormatException(
+            'tasks must be a list with at least 3 items.',
+          );
         }
         final parsedTasks = <String>[];
         for (var t in tasks) {
-          if (t is! String) throw const FormatException('All tasks must be strings.');
+          if (t is! String)
+            throw const FormatException('All tasks must be strings.');
           parsedTasks.add(t);
         }
 
         // Check milestones
         if (milestones is! List || milestones.isEmpty) {
-          throw const FormatException('milestones must be a list with at least 1 item.');
+          throw const FormatException(
+            'milestones must be a list with at least 1 item.',
+          );
         }
         final parsedMilestones = <String>[];
         for (var m in milestones) {
-          if (m is! String) throw const FormatException('All milestones must be strings.');
+          if (m is! String)
+            throw const FormatException('All milestones must be strings.');
           parsedMilestones.add(m);
         }
 
         // Check resources
         if (resources is! List || resources.isEmpty) {
-          throw const FormatException('resources must be a list with at least 1 item.');
+          throw const FormatException(
+            'resources must be a list with at least 1 item.',
+          );
         }
         final parsedResources = <LearningResource>[];
         for (var r in resources) {
-          if (r is! Map) throw const FormatException('Resource must be a JSON object.');
+          if (r is! Map)
+            throw const FormatException('Resource must be a JSON object.');
           final rMap = Map<String, dynamic>.from(r);
           final resTitle = rMap['title'];
           final resType = rMap['type'];
           final resQuery = rMap['searchQuery'];
           final resDesc = rMap['description'];
 
-          if (resTitle == null || resType == null || resQuery == null || resDesc == null) {
-            throw const FormatException('Resource object missing required fields (title, type, searchQuery, description).');
+          if (resTitle == null ||
+              resType == null ||
+              resQuery == null ||
+              resDesc == null) {
+            throw const FormatException(
+              'Resource object missing required fields (title, type, searchQuery, description).',
+            );
           }
-          if (resTitle is! String || resType is! String || resQuery is! String || resDesc is! String) {
+          if (resTitle is! String ||
+              resType is! String ||
+              resQuery is! String ||
+              resDesc is! String) {
             throw const FormatException('Resource fields must be strings.');
           }
 
           // Check no URL pattern
-          if (_hasUrlPattern(resTitle) || _hasUrlPattern(resType) || _hasUrlPattern(resQuery) || _hasUrlPattern(resDesc)) {
-            throw const FormatException('Resource contains a URL pattern. URLs are strictly forbidden; use search queries instead.');
+          if (_hasUrlPattern(resTitle) ||
+              _hasUrlPattern(resType) ||
+              _hasUrlPattern(resQuery) ||
+              _hasUrlPattern(resDesc)) {
+            throw const FormatException(
+              'Resource contains a URL pattern. URLs are strictly forbidden; use search queries instead.',
+            );
           }
 
-          parsedResources.add(LearningResource(
-            id: '${DateTime.now().microsecondsSinceEpoch}_${parsedResources.length}',
-            title: resTitle,
-            type: resType,
-            searchQuery: resQuery,
-            description: resDesc,
-          ));
+          parsedResources.add(
+            LearningResource(
+              id: '${DateTime.now().microsecondsSinceEpoch}_${parsedResources.length}',
+              title: resTitle,
+              type: resType,
+              searchQuery: resQuery,
+              description: resDesc,
+            ),
+          );
         }
 
         // Success!
@@ -357,7 +414,6 @@ Do not add commentary.''';
           resources: parsedResources,
           milestones: parsedMilestones,
         );
-
       } catch (error) {
         if (error is AIFailure && error.type == AIFailureType.nonRetryable) {
           rethrow;
@@ -369,7 +425,10 @@ Do not add commentary.''';
           break;
         }
 
-        final sanitizedDescription = error.toString().replaceAll(RegExp(r'Exception: |FormatException: '), '');
+        final sanitizedDescription = error.toString().replaceAll(
+          RegExp(r'Exception: |FormatException: '),
+          '',
+        );
 
         history.add({'role': 'user', 'content': currentUserPrompt});
         history.add({'role': 'assistant', 'content': response});
@@ -384,45 +443,24 @@ Error details: $sanitizedDescription''';
       if (lastError is FormatException) {
         throw lastError;
       }
-      throw FormatException('Failed to expand node details after $maxRepairAttempts repair attempts. Last error: $lastError');
+      throw FormatException(
+        'Failed to expand node details after $maxRepairAttempts repair attempts. Last error: $lastError',
+      );
     }
-    throw const FormatException('Failed to expand node details: unknown error.');
+    throw const FormatException(
+      'Failed to expand node details: unknown error.',
+    );
   }
 
   bool _hasUrlPattern(String text) {
     final lower = text.toLowerCase();
     if (lower.contains('http://') || lower.contains('https://')) return true;
-    
-    // Check for common domain endings with a slash or boundary, e.g. .com/, .org/, .net/, or .dev/
-    final urlRegex = RegExp(r'\b[a-z0-9\-]+\.(com|org|net|edu|gov|io|dev|co)\b');
-    return urlRegex.hasMatch(lower);
-  }
 
-  RoadmapNode _generateFallbackNode(RoadmapNode node) {
-    final skill = node.skillTags.isNotEmpty ? node.skillTags.first : node.title;
-    final effort = node.estimatedEffortHours ?? 10;
-    
-    return node.copyWith(
-      deepDetail: 'This guide covers foundational and advanced concepts of $skill, including best practices, common architectures, and implementation patterns.',
-      refinedEffortHours: effort,
-      tasks: [
-        'Research core concepts and official documentation for $skill',
-        'Set up a local development environment and write a hello-world application for $skill',
-        'Build a comprehensive practice project applying best practices and advanced features of $skill',
-      ],
-      resources: [
-        LearningResource(
-          id: 'fallback_res_1_${node.id}',
-          title: 'Official $skill Documentation',
-          type: 'documentation',
-          searchQuery: 'official $skill documentation and getting started guide',
-          description: 'The official documentation portal containing guides, API references, and tutorials.',
-        ),
-      ],
-      milestones: [
-        'Successfully build and run a demo project demonstrating proficiency in $skill',
-      ],
+    // Check for common domain endings with a slash or boundary, e.g. .com/, .org/, .net/, or .dev/
+    final urlRegex = RegExp(
+      r'\b[a-z0-9\-]+\.(com|org|net|edu|gov|io|dev|co)\b',
     );
+    return urlRegex.hasMatch(lower);
   }
 
   RoadmapStageDraft _readStageDraft(dynamic value) {
@@ -460,7 +498,7 @@ Error details: $sanitizedDescription''';
 
   String _extractJsonAndStripFence(String response) {
     var cleaned = response.trim();
-    
+
     // Remove markdown code fences if present
     if (cleaned.startsWith('```')) {
       final lines = cleaned.split('\n');
@@ -472,14 +510,14 @@ Error details: $sanitizedDescription''';
       }
       cleaned = lines.join('\n').trim();
     }
-    
+
     // Extract first '{' to last '}' to handle prose prefix/suffix
     final firstBrace = cleaned.indexOf('{');
     final lastBrace = cleaned.lastIndexOf('}');
     if (firstBrace != -1 && lastBrace != -1 && lastBrace > firstBrace) {
       cleaned = cleaned.substring(firstBrace, lastBrace + 1);
     }
-    
+
     return cleaned.trim();
   }
 
@@ -494,13 +532,6 @@ Error details: $sanitizedDescription''';
 
   String _requiredString(Map<String, dynamic> data, String key) {
     final value = data[key];
-    if (value is! String) throw FormatException('$key must be a string.');
-    return value;
-  }
-
-  String? _optionalString(Map<String, dynamic> data, String key) {
-    final value = data[key];
-    if (value == null) return null;
     if (value is! String) throw FormatException('$key must be a string.');
     return value;
   }
