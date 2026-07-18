@@ -517,8 +517,10 @@ class ResearchReport {
           sections.add(ResearchSection(currentTitle, currentContent.toString().trim()));
           currentContent.clear();
         }
-        // Extract title name, ignoring numbering prefixes like "### 1. Goal" or "### Goal"
-        currentTitle = trimmed.substring(4).replaceAll(RegExp(r'^\d+\.\s*'), '');
+        // Extract title name, ignoring numbering prefixes and markdown formatting signs
+        currentTitle = trimmed.substring(4)
+            .replaceAll(RegExp(r'^\d+\.\s*'), '')
+            .replaceAll(RegExp(r'[\*_`]'), '');
       } else {
         if (currentTitle.isNotEmpty) {
           currentContent.writeln(line);
