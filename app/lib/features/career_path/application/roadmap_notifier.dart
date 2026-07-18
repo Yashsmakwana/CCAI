@@ -14,12 +14,14 @@ class RoadmapState {
   final bool isLoading;
   final String? expandingNodeId;
   final String? error;
+  final Map<String, RoadmapNode> nodeLookup;
 
   const RoadmapState({
     this.roadmap,
     this.isLoading = false,
     this.expandingNodeId,
     this.error,
+    this.nodeLookup = const {},
   });
 
   RoadmapState copyWith({
@@ -30,29 +32,39 @@ class RoadmapState {
     String? error,
     bool clearError = false,
   }) {
+    final nextRoadmap = roadmap ?? this.roadmap;
+    final nextLookup = (roadmap != null || nextRoadmap != this.roadmap)
+        ? _buildLookup(nextRoadmap)
+        : this.nodeLookup;
+
     return RoadmapState(
-      roadmap: roadmap ?? this.roadmap,
+      roadmap: nextRoadmap,
       isLoading: isLoading ?? this.isLoading,
       expandingNodeId: clearExpandingNodeId ? null : (expandingNodeId ?? this.expandingNodeId),
       error: clearError ? null : (error ?? this.error),
+      nodeLookup: nextLookup,
     );
+  }
+
+  static Map<String, RoadmapNode> _buildLookup(Roadmap? roadmap) {
+    if (roadmap == null) return const {};
+    final lookup = <String, RoadmapNode>{};
+    for (final stage in roadmap.stages) {
+      for (final node in stage.nodes) {
+        lookup[node.id] = node;
+      }
+    }
+    return lookup;
   }
 
   /// Find a node by ID across all stages.
   RoadmapNode? findNode(String nodeId) {
-    if (roadmap == null) return null;
-    for (final stage in roadmap!.stages) {
-      for (final node in stage.nodes) {
-        if (node.id == nodeId) return node;
-      }
-    }
-    return null;
+    return nodeLookup[nodeId];
   }
 
   /// Get all nodes as a flat list.
   List<RoadmapNode> get allNodes {
-    if (roadmap == null) return [];
-    return roadmap!.stages.expand((s) => s.nodes).toList();
+    return nodeLookup.values.toList();
   }
 }
 

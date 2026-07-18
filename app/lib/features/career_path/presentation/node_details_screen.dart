@@ -163,17 +163,7 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
             ),
           ),
           const Divider(height: 16),
-          MarkdownBody(
-            data: node.deepDetail!,
-            shrinkWrap: true,
-            styleSheet: MarkdownStyleSheet(
-              p: GoogleFonts.jetBrainsMono(fontSize: 13, height: 1.5, color: theme.colorScheme.onSurface),
-              h1: GoogleFonts.jetBrainsMono(fontSize: 16, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
-              h2: GoogleFonts.jetBrainsMono(fontSize: 14, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
-              h3: GoogleFonts.jetBrainsMono(fontSize: 13, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
-              listBullet: GoogleFonts.jetBrainsMono(fontSize: 13, color: theme.colorScheme.onSurface),
-            ),
-          ),
+          ..._buildDeepDiveSections(context, node.deepDetail!, theme),
           const SizedBox(height: 28),
         ],
 
@@ -384,6 +374,59 @@ class _NodeDetailsScreenState extends ConsumerState<NodeDetailsScreen> {
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
   }
+
+  List<Widget> _buildDeepDiveSections(BuildContext context, String markdown, ThemeData theme) {
+    final report = ResearchReport.parse(markdown);
+    if (report.sections.isEmpty) {
+      return [
+        MarkdownBody(
+          data: markdown,
+          shrinkWrap: true,
+          styleSheet: MarkdownStyleSheet(
+            p: GoogleFonts.jetBrainsMono(fontSize: 13, height: 1.5, color: theme.colorScheme.onSurface),
+            h1: GoogleFonts.jetBrainsMono(fontSize: 16, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+            h2: GoogleFonts.jetBrainsMono(fontSize: 14, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+            h3: GoogleFonts.jetBrainsMono(fontSize: 13, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+            listBullet: GoogleFonts.jetBrainsMono(fontSize: 13, color: theme.colorScheme.onSurface),
+          ),
+        )
+      ];
+    }
+
+    return report.sections.map((section) {
+      return Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          title: Text(
+            section.title.toUpperCase(),
+            style: GoogleFonts.jetBrainsMono(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          iconColor: theme.accent,
+          collapsedIconColor: theme.fgMuted,
+          childrenPadding: const EdgeInsets.all(16),
+          expandedAlignment: Alignment.topLeft,
+          children: [
+            MarkdownBody(
+              data: section.content,
+              shrinkWrap: true,
+              styleSheet: MarkdownStyleSheet(
+                p: GoogleFonts.jetBrainsMono(fontSize: 13, height: 1.5, color: theme.colorScheme.onSurface),
+                h1: GoogleFonts.jetBrainsMono(fontSize: 15, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+                h2: GoogleFonts.jetBrainsMono(fontSize: 13, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+                h3: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+                listBullet: GoogleFonts.jetBrainsMono(fontSize: 13, color: theme.colorScheme.onSurface),
+              ),
+            ),
+          ],
+        ),
+      );
+    }).toList();
+  }
 }
 
 class _StatusChip extends StatelessWidget {
@@ -446,4 +489,47 @@ class _EffortRow extends StatelessWidget {
   }
 
   String _fmt(DateTime d) => '${d.day}/${d.month}';
+}
+
+class ResearchSection {
+  final String title;
+  final String content;
+
+  const ResearchSection(this.title, this.content);
+}
+
+class ResearchReport {
+  final List<ResearchSection> sections;
+
+  const ResearchReport(this.sections);
+
+  /// Client-side parser that decomposes structured Markdown headings into native Expansion sections.
+  static ResearchReport parse(String markdown) {
+    final sections = <ResearchSection>[];
+    final lines = markdown.split('\n');
+    String currentTitle = '';
+    final currentContent = StringBuffer();
+
+    for (final line in lines) {
+      final trimmed = line.trim();
+      if (trimmed.startsWith('### ')) {
+        if (currentTitle.isNotEmpty) {
+          sections.add(ResearchSection(currentTitle, currentContent.toString().trim()));
+          currentContent.clear();
+        }
+        // Extract title name, ignoring numbering prefixes like "### 1. Goal" or "### Goal"
+        currentTitle = trimmed.substring(4).replaceAll(RegExp(r'^\d+\.\s*'), '');
+      } else {
+        if (currentTitle.isNotEmpty) {
+          currentContent.writeln(line);
+        }
+      }
+    }
+
+    if (currentTitle.isNotEmpty) {
+      sections.add(ResearchSection(currentTitle, currentContent.toString().trim()));
+    }
+
+    return ResearchReport(sections);
+  }
 }

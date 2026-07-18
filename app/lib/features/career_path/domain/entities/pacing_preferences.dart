@@ -16,4 +16,16 @@ class PacingPreferences {
       targetDeadline: targetDeadline ?? this.targetDeadline,
     );
   }
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PacingPreferences &&
+          runtimeType == other.runtimeType &&
+          availableHoursPerWeek == other.availableHoursPerWeek &&
+          targetDeadline == other.targetDeadline;
+
+  @override
+  int get hashCode =>
+      availableHoursPerWeek.hashCode ^
+      targetDeadline.hashCode;
 }

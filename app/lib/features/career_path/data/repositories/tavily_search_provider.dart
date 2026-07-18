@@ -22,15 +22,20 @@ class TavilySearchProvider implements SearchProvider {
         return const [];
       }
 
-      // 2. Make post request to Tavily API
+      // 2. Make post request to Tavily API with Authorization header
       final response = await _dio.post(
         'https://api.tavily.com/search',
         data: {
-          'api_key': apiKey.trim(),
           'query': query,
           'max_results': limit,
           'include_raw_content': false,
         },
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer ${apiKey.trim()}',
+            'Content-Type': 'application/json',
+          },
+        ),
       );
 
       if (response.statusCode == 200 && response.data != null) {
@@ -49,8 +54,9 @@ class TavilySearchProvider implements SearchProvider {
         }
         return parsed;
       }
-    } catch (_) {
-      // Fail gracefully and return empty list rather than crashing
+    } catch (e) {
+      // Fail gracefully and return empty list rather than crashing, but log the error
+      print('Tavily search failed: $e');
     }
     return const [];
   }

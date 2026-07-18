@@ -93,12 +93,8 @@ class _CareerPathBody extends ConsumerWidget {
       );
     }
 
-    // Watch structure key to only rebuild when list layout changes (stages or nodes added/removed)
-    ref.watch(roadmapNotifierProvider.select((s) => s.roadmap == null
-        ? ''
-        : s.roadmap!.stages
-            .map((st) => '${st.title}:${st.objective}:${st.nodes.map((n) => n.id).join(',')}')
-            .join('|')));
+    // Watch structure version to only rebuild when list layout changes (stages or nodes added/removed)
+    ref.watch(roadmapNotifierProvider.select((s) => s.roadmap?.structuralVersion ?? 0));
 
     final roadmapState = ref.read(roadmapNotifierProvider);
     final roadmap = roadmapState.roadmap!;
@@ -187,15 +183,7 @@ class _RoadmapNodeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final node = ref.watch(roadmapNotifierProvider.select((s) {
-      if (s.roadmap == null) return null;
-      for (final stage in s.roadmap!.stages) {
-        for (final n in stage.nodes) {
-          if (n.id == nodeId) return n;
-        }
-      }
-      return null;
-    }));
+    final node = ref.watch(roadmapNotifierProvider.select((s) => s.nodeLookup[nodeId]));
 
     if (node == null) return const SizedBox.shrink();
 

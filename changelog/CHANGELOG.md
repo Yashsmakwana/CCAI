@@ -126,3 +126,14 @@ This document provides a detailed, developer-grade breakdown of the architectura
         }));
         ```
     *   **Result:** Rebuilding is isolated to the specific mutated card. Unaffected cards are not rebuilt because value-equality (`operator ==`) on unmodified nodes returns `true`.
+
+---
+
+## 6. Phase 4: Tavily Search Integration & Dynamic Query Generation
+*Goal: Fix API request payload mismatch and implement LLM-driven advanced search queries.*
+
+### Changed
+*   **Tavily Request Authentication:** Fixed the authentication protocol mismatch in `TavilySearchProvider`. Replaced sending `api_key` in the request body with sending standard `Authorization: Bearer <key>` headers, allowing searches to complete successfully.
+*   **Dynamic Advanced Query Generation:** Refactored `DefaultAICoachRepository.expandNodeDetail` to generate up to 3 highly tailored, advanced search query strings using the LLM with `search_query_prompt.dart` system directives before calling the Tavily Search API. 
+*   **Resilient Fallback Routing:** Established a safe fallback loop: if dynamic query generation fails (due to connection or parse issues), the system automatically defaults to static query templates, preserving robustness.
+

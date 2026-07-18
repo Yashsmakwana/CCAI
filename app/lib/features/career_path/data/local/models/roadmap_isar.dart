@@ -17,6 +17,7 @@ class RoadmapIsar {
   String? estimatedDuration;
   List<RoadmapStageIsar>? stages;
   String? researchPolicy;
+  int? structuralVersion;
 
   static RoadmapIsar fromEntity(Roadmap roadmap) {
     return RoadmapIsar()
@@ -26,7 +27,8 @@ class RoadmapIsar {
       ..summary = roadmap.summary
       ..estimatedDuration = roadmap.estimatedDuration
       ..stages = roadmap.stages.map(RoadmapStageIsar.fromEntity).toList()
-      ..researchPolicy = roadmap.researchPolicy;
+      ..researchPolicy = roadmap.researchPolicy
+      ..structuralVersion = roadmap.structuralVersion;
   }
 
   Roadmap toEntity() {
@@ -38,6 +40,7 @@ class RoadmapIsar {
       estimatedDuration: estimatedDuration ?? '',
       stages: stages?.map((stage) => stage.toEntity()).toList() ?? [],
       researchPolicy: researchPolicy,
+      structuralVersion: structuralVersion ?? 1,
     );
   }
 }

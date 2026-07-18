@@ -8,6 +8,7 @@ class Roadmap {
   final String estimatedDuration;
   final List<RoadmapStage> stages;
   final String? researchPolicy;
+  final int structuralVersion;
 
   const Roadmap({
     required this.id,
@@ -17,6 +18,7 @@ class Roadmap {
     required this.estimatedDuration,
     this.stages = const [],
     this.researchPolicy,
+    this.structuralVersion = 1,
   });
 
   Roadmap copyWith({
@@ -27,6 +29,7 @@ class Roadmap {
     String? estimatedDuration,
     List<RoadmapStage>? stages,
     String? researchPolicy,
+    int? structuralVersion,
   }) {
     return Roadmap(
       id: id ?? this.id,
@@ -36,6 +39,7 @@ class Roadmap {
       estimatedDuration: estimatedDuration ?? this.estimatedDuration,
       stages: stages ?? this.stages,
       researchPolicy: researchPolicy ?? this.researchPolicy,
+      structuralVersion: structuralVersion ?? this.structuralVersion,
     );
   }
 }

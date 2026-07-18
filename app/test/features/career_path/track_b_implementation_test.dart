@@ -17,11 +17,28 @@ import 'package:careercraft/features/career_path/domain/entities/node_completion
 import 'package:careercraft/features/career_path/domain/entities/pacing_preferences.dart';
 import 'package:careercraft/features/career_path/application/calculate_roadmap_pacing_use_case.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/node_expansion_prompt.dart';
+import 'package:careercraft/features/career_path/domain/entities/research_policy.dart';
 import '../../helpers/fake_storage_repository.dart';
 
 class FakeSearchProvider implements SearchProvider {
   @override
   Future<List<Map<String, String>>> search(String query, {int limit = 5}) async => const [];
+}
+
+class MockSearchProvider implements SearchProvider {
+  final List<String> calledQueries = [];
+
+  @override
+  Future<List<Map<String, String>>> search(String query, {int limit = 5}) async {
+    calledQueries.add(query);
+    return [
+      {
+        'title': 'Search Result for $query',
+        'url': 'https://example.com/result',
+        'content': 'Some curated evidence for $query.',
+      }
+    ];
+  }
 }
 
 class MockAIProviderClient implements AIProviderClient {
@@ -185,6 +202,31 @@ void main() {
       final result = await repo.expandNodeDetail(node, dna);
       expect(result.resources.first.searchQuery, 'official Riverpod documentation package website');
       expect(client.callCount, 2);
+    });
+
+    test('search integration path: generates dynamic queries, searches, and passes results to node expansion', () async {
+      final generatedQueriesResponse = jsonEncode([
+        'advanced query 1',
+        'advanced query 2'
+      ]);
+      final client = MockAIProviderClient([generatedQueriesResponse, validResponse]);
+      
+      final searchProvider = MockSearchProvider();
+      final repo = DefaultAICoachRepository(
+        client,
+        FakeAIConfigRepository(),
+        FakeAICredentialStore(),
+        searchProvider,
+        EvidenceCurator(),
+      );
+
+      final result = await repo.expandNodeDetail(node, dna, ResearchPolicy.fast);
+      
+      expect(result.deepDetail, 'A deep dive into Riverpod provider architecture.');
+      expect(client.callCount, 2); // 1 for query generation, 1 for expansion
+      expect(searchProvider.calledQueries.length, 2);
+      expect(searchProvider.calledQueries[0], 'advanced query 1');
+      expect(searchProvider.calledQueries[1], 'advanced query 2');
     });
 
     test('fallback path: throws FormatException if all attempts fail', () async {

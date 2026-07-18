@@ -30,10 +30,20 @@ class IsarStorageRepository implements StorageRepository {
     return isarDna?.toEntity();
   }
 
+  int _fastHash(String value) {
+    var hash = 0xcbf29ce484222325;
+    var prime = 0x00000100000001B3;
+    for (var i = 0; i < value.length; i++) {
+      hash ^= value.codeUnitAt(i);
+      hash *= prime;
+    }
+    return hash.toUnsigned(64).toSigned(64);
+  }
+
   @override
   Future<void> saveRoadmap(Roadmap roadmap) async {
     final isarRoadmap = RoadmapIsar.fromEntity(roadmap);
-    isarRoadmap.id = 1;
+    isarRoadmap.id = _fastHash(roadmap.id);
     await isar.writeTxn(() async {
       await isar.roadmapIsars.put(isarRoadmap);
     });
@@ -41,8 +51,9 @@ class IsarStorageRepository implements StorageRepository {
 
   @override
   Future<Roadmap?> getRoadmap() async {
-    final isarRoadmap = await isar.roadmapIsars.get(1);
-    return isarRoadmap?.toEntity();
+    final isarRoadmaps = await isar.roadmapIsars.where().findAll();
+    if (isarRoadmaps.isEmpty) return null;
+    return isarRoadmaps.last.toEntity();
   }
 
   @override

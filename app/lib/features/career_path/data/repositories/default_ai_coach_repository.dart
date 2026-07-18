@@ -12,9 +12,12 @@ import '../../domain/entities/interview_evaluation_result.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/interview_prompt.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/roadmap_prompt.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/node_expansion_prompt.dart';
+import 'package:careercraft/features/career_path/data/ai/prompts/search_query_prompt.dart';
 import '../../domain/entities/research_policy.dart';
 import '../../domain/repositories/search_provider.dart';
 import '../../domain/services/evidence_curator.dart';
+import '../utils/roadmap_schema_migrator.dart';
+import '../utils/llm_response_parser.dart';
 
 class DefaultAICoachRepository implements AICoachRepository {
   final AIProviderClient _client;
@@ -237,18 +240,39 @@ Do not add commentary.''';
     String contextBlock = '';
     if (targetPolicy.maxQueries > 0) {
       try {
-        final List<String> queries = [];
-        if (targetPolicy.targetSources.contains('Official Docs')) {
-          queries.add('${node.title} ${dna.targetRole} official documentation');
-        }
-        if (targetPolicy.targetSources.contains('GitHub Repositories')) {
-          queries.add('${node.title} ${dna.targetRole} github code example');
-        }
-        if (targetPolicy.targetSources.contains('StackOverflow') ||
-            targetPolicy.targetSources.contains('Community Forums')) {
-          queries.add(
-            '${node.title} ${dna.targetRole} common issues deprecation',
+        List<String> queries = [];
+        try {
+          final userPrompt = 'Node: ${node.title}\nRole: ${dna.targetRole}\nProficiency: ${dna.currentProficiency}\nSkills: ${dna.backgroundSkills.join(', ')}\nGenerate exactly ${targetPolicy.maxQueries} advanced search queries.';
+          final queryResponse = await _generateTextWithRetry(
+            config: config,
+            apiKey: apiKey,
+            systemPrompt: searchQueryGenerationPrompt,
+            userPrompt: userPrompt,
+            history: const [],
           );
+          
+          final sanitized = LlmResponseParser.extractJsonArray(queryResponse);
+          final parsed = jsonDecode(sanitized);
+          if (parsed is List) {
+            queries = parsed.map((item) => item.toString()).toList();
+          }
+        } catch (_) {
+          // Fail gracefully and use static queries fallback
+        }
+
+        if (queries.isEmpty) {
+          if (targetPolicy.targetSources.contains('Official Docs')) {
+            queries.add('${node.title} ${dna.targetRole} official documentation');
+          }
+          if (targetPolicy.targetSources.contains('GitHub Repositories')) {
+            queries.add('${node.title} ${dna.targetRole} github code example');
+          }
+          if (targetPolicy.targetSources.contains('StackOverflow') ||
+              targetPolicy.targetSources.contains('Community Forums')) {
+            queries.add(
+              '${node.title} ${dna.targetRole} common issues deprecation',
+            );
+          }
         }
 
         final activeQueries = queries.take(targetPolicy.maxQueries).toList();
@@ -486,39 +510,15 @@ Error details: $sanitizedDescription''';
 
   Map<String, dynamic> _decodeObject(String response) {
     try {
-      final extracted = _extractJsonAndStripFence(response);
-      return _asObject(jsonDecode(extracted), 'response');
+      final extracted = LlmResponseParser.extractJson(response);
+      final rawObject = _asObject(jsonDecode(extracted), 'response');
+      return RoadmapSchemaMigrator.migrate(rawObject);
     } on FormatException catch (error) {
       throw AIFailure(
         'AI returned invalid structured data: ${error.message}',
         AIFailureType.validation,
       );
     }
-  }
-
-  String _extractJsonAndStripFence(String response) {
-    var cleaned = response.trim();
-
-    // Remove markdown code fences if present
-    if (cleaned.startsWith('```')) {
-      final lines = cleaned.split('\n');
-      if (lines.first.startsWith('```')) {
-        lines.removeAt(0);
-      }
-      if (lines.isNotEmpty && lines.last.startsWith('```')) {
-        lines.removeLast();
-      }
-      cleaned = lines.join('\n').trim();
-    }
-
-    // Extract first '{' to last '}' to handle prose prefix/suffix
-    final firstBrace = cleaned.indexOf('{');
-    final lastBrace = cleaned.lastIndexOf('}');
-    if (firstBrace != -1 && lastBrace != -1 && lastBrace > firstBrace) {
-      cleaned = cleaned.substring(firstBrace, lastBrace + 1);
-    }
-
-    return cleaned.trim();
   }
 
   Map<String, dynamic> _requiredObject(Map<String, dynamic> data, String key) {

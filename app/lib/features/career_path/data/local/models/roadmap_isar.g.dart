@@ -43,13 +43,18 @@ const RoadmapIsarSchema = CollectionSchema(
       type: IsarType.objectList,
       target: r'RoadmapStageIsar',
     ),
-    r'summary': PropertySchema(
+    r'structuralVersion': PropertySchema(
       id: 5,
+      name: r'structuralVersion',
+      type: IsarType.long,
+    ),
+    r'summary': PropertySchema(
+      id: 6,
       name: r'summary',
       type: IsarType.string,
     ),
     r'title': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'title',
       type: IsarType.string,
     )
@@ -147,8 +152,9 @@ void _roadmapIsarSerialize(
     RoadmapStageIsarSchema.serialize,
     object.stages,
   );
-  writer.writeString(offsets[5], object.summary);
-  writer.writeString(offsets[6], object.title);
+  writer.writeLong(offsets[5], object.structuralVersion);
+  writer.writeString(offsets[6], object.summary);
+  writer.writeString(offsets[7], object.title);
 }
 
 RoadmapIsar _roadmapIsarDeserialize(
@@ -169,8 +175,9 @@ RoadmapIsar _roadmapIsarDeserialize(
     allOffsets,
     RoadmapStageIsar(),
   );
-  object.summary = reader.readStringOrNull(offsets[5]);
-  object.title = reader.readStringOrNull(offsets[6]);
+  object.structuralVersion = reader.readLongOrNull(offsets[5]);
+  object.summary = reader.readStringOrNull(offsets[6]);
+  object.title = reader.readStringOrNull(offsets[7]);
   return object;
 }
 
@@ -197,8 +204,10 @@ P _roadmapIsarDeserializeProp<P>(
         RoadmapStageIsar(),
       )) as P;
     case 5:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 6:
+      return (reader.readStringOrNull(offset)) as P;
+    case 7:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1074,6 +1083,80 @@ extension RoadmapIsarQueryFilter
   }
 
   QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      structuralVersionIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'structuralVersion',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      structuralVersionIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'structuralVersion',
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      structuralVersionEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'structuralVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      structuralVersionGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'structuralVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      structuralVersionLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'structuralVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
+      structuralVersionBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'structuralVersion',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterFilterCondition>
       summaryIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -1443,6 +1526,20 @@ extension RoadmapIsarQuerySortBy
     });
   }
 
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy>
+      sortByStructuralVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'structuralVersion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy>
+      sortByStructuralVersionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'structuralVersion', Sort.desc);
+    });
+  }
+
   QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy> sortBySummary() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'summary', Sort.asc);
@@ -1535,6 +1632,20 @@ extension RoadmapIsarQuerySortThenBy
     });
   }
 
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy>
+      thenByStructuralVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'structuralVersion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy>
+      thenByStructuralVersionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'structuralVersion', Sort.desc);
+    });
+  }
+
   QueryBuilder<RoadmapIsar, RoadmapIsar, QAfterSortBy> thenBySummary() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'summary', Sort.asc);
@@ -1593,6 +1704,13 @@ extension RoadmapIsarQueryWhereDistinct
     });
   }
 
+  QueryBuilder<RoadmapIsar, RoadmapIsar, QDistinct>
+      distinctByStructuralVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'structuralVersion');
+    });
+  }
+
   QueryBuilder<RoadmapIsar, RoadmapIsar, QDistinct> distinctBySummary(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1647,6 +1765,13 @@ extension RoadmapIsarQueryProperty
       stagesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'stages');
+    });
+  }
+
+  QueryBuilder<RoadmapIsar, int?, QQueryOperations>
+      structuralVersionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'structuralVersion');
     });
   }
 
