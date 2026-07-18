@@ -507,14 +507,17 @@ class ResearchReport {
   static ResearchReport parse(String markdown) {
     final sections = <ResearchSection>[];
     final lines = markdown.split('\n');
-    String currentTitle = '';
+    String currentTitle = 'Overview';
     final currentContent = StringBuffer();
+    bool hasMatchedHeading = false;
 
     for (final line in lines) {
       final trimmed = line.trim();
       if (trimmed.startsWith('### ')) {
-        if (currentTitle.isNotEmpty) {
-          sections.add(ResearchSection(currentTitle, currentContent.toString().trim()));
+        hasMatchedHeading = true;
+        final contentStr = currentContent.toString().trim();
+        if (contentStr.isNotEmpty) {
+          sections.add(ResearchSection(currentTitle, contentStr));
           currentContent.clear();
         }
         // Extract title name, ignoring numbering prefixes and markdown formatting signs
@@ -522,14 +525,17 @@ class ResearchReport {
             .replaceAll(RegExp(r'^\d+\.\s*'), '')
             .replaceAll(RegExp(r'[\*_`]'), '');
       } else {
-        if (currentTitle.isNotEmpty) {
-          currentContent.writeln(line);
-        }
+        currentContent.writeln(line);
       }
     }
 
-    if (currentTitle.isNotEmpty) {
-      sections.add(ResearchSection(currentTitle, currentContent.toString().trim()));
+    final contentStr = currentContent.toString().trim();
+    if (contentStr.isNotEmpty) {
+      sections.add(ResearchSection(currentTitle, contentStr));
+    }
+
+    if (!hasMatchedHeading) {
+      return const ResearchReport([]);
     }
 
     return ResearchReport(sections);

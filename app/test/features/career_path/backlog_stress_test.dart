@@ -36,6 +36,24 @@ void main() {
       const raw = 'No brackets here';
       expect(LlmResponseParser.extractJsonArray(raw), 'No brackets here');
     });
+
+    test('Prose containing invalid JSON block followed by valid JSON block', () {
+      const raw = '''
+Some description here.
+```json
+{
+  "invalid": 
+}
+```
+Here is the correct payload:
+```json
+{
+  "key": "correct"
+}
+```
+''';
+      expect(LlmResponseParser.extractJson(raw), '{\n  "key": "correct"\n}');
+    });
   });
 
   group('RoadmapSchemaMigrator Intense Stress Tests', () {
@@ -136,16 +154,18 @@ Line 2.
       expect(report.sections[0].content, 'Line 1.\n\nLine 2.\n  - Bullet point');
     });
 
-    test('Content before the first header is ignored', () {
+    test('Content before the first header is captured as Overview', () {
       const raw = '''
-Some introductory text to ignore.
+Some introductory text to capture.
 ### Header One
 Content here.
 ''';
       final report = ResearchReport.parse(raw);
-      expect(report.sections.length, 1);
-      expect(report.sections[0].title, 'Header One');
-      expect(report.sections[0].content, 'Content here.');
+      expect(report.sections.length, 2);
+      expect(report.sections[0].title, 'Overview');
+      expect(report.sections[0].content, 'Some introductory text to capture.');
+      expect(report.sections[1].title, 'Header One');
+      expect(report.sections[1].content, 'Content here.');
     });
 
     test('Headers with markdown formatting signs are cleaned', () {
