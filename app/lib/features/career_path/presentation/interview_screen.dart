@@ -205,13 +205,12 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                                           ),
                                         )
                                       : null,
-                                  child: Text(
+                                  child: _buildMessageContent(
+                                    context,
+                                    isUser,
                                     content,
-                                    style: GoogleFonts.jetBrainsMono(
-                                      color: isUser ? bubbleUserFg : theme.colorScheme.onSurface,
-                                      fontSize: 13,
-                                      height: 1.5,
-                                    ),
+                                    theme,
+                                    bubbleUserFg,
                                   ),
                                 ),
                               ),
@@ -442,6 +441,47 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
       ),
     );
   }
+
+  Widget _buildMessageContent(
+    BuildContext context,
+    bool isUser,
+    String content,
+    ThemeData theme,
+    Color bubbleUserFg,
+  ) {
+    if (isUser) {
+      return Text(
+        content,
+        style: GoogleFonts.jetBrainsMono(
+          color: bubbleUserFg,
+          fontSize: 13,
+          height: 1.5,
+        ),
+      );
+    }
+
+    final parsed = ChatMessageParser.parse(content);
+    final thought = parsed.$1;
+    final bodyText = parsed.$2;
+
+    final bodyWidget = Text(
+      bodyText,
+      style: GoogleFonts.jetBrainsMono(
+        color: theme.colorScheme.onSurface,
+        fontSize: 13,
+        height: 1.5,
+      ),
+    );
+
+    if (thought != null && thought.isNotEmpty) {
+      return _CollapsibleThoughtWidget(
+        thought: thought,
+        child: bodyWidget,
+      );
+    }
+
+    return bodyWidget;
+  }
 }
 
 class _CriticalDetailsForm extends StatelessWidget {
@@ -510,6 +550,115 @@ class _CriticalDetailsForm extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class ChatMessageParser {
+  /// Extracts the content of <thought>...</thought> tags, returning both the thought and remaining message body.
+  static (String? thought, String content) parse(String content) {
+    if (!content.contains('<thought>')) {
+      return (null, content);
+    }
+
+    final startIndex = content.indexOf('<thought>');
+    final endIndex = content.indexOf('</thought>');
+    if (endIndex > startIndex) {
+      final thought = content.substring(startIndex + 9, endIndex).trim();
+      final remaining = (content.substring(0, startIndex) + content.substring(endIndex + 10)).trim();
+      return (thought, remaining);
+    }
+
+    return (null, content);
+  }
+}
+
+class _CollapsibleThoughtWidget extends StatefulWidget {
+  final String thought;
+  final Widget child;
+
+  const _CollapsibleThoughtWidget({
+    required this.thought,
+    required this.child,
+  });
+
+  @override
+  State<_CollapsibleThoughtWidget> createState() => _CollapsibleThoughtWidgetState();
+}
+
+class _CollapsibleThoughtWidgetState extends State<_CollapsibleThoughtWidget> {
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = theme.accent;
+    final fgMuted = theme.fgMuted;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkWell(
+          onTap: () {
+            setState(() {
+              _isExpanded = !_isExpanded;
+            });
+          },
+          borderRadius: BorderRadius.circular(4),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.1),
+              border: Border.all(color: accent.withValues(alpha: 0.15)),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _isExpanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_right,
+                  size: 14,
+                  color: accent,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  _isExpanded ? 'thinking v' : 'thinking >',
+                  style: GoogleFonts.jetBrainsMono(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_isExpanded) ...[
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.15),
+              border: Border(
+                left: BorderSide(color: accent.withValues(alpha: 0.25), width: 3),
+              ),
+            ),
+            child: Text(
+              widget.thought,
+              style: GoogleFonts.jetBrainsMono(
+                color: fgMuted,
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        widget.child,
+      ],
     );
   }
 }

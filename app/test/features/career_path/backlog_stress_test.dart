@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:careercraft/features/career_path/data/utils/llm_response_parser.dart';
 import 'package:careercraft/features/career_path/data/utils/roadmap_schema_migrator.dart';
 import 'package:careercraft/features/career_path/presentation/node_details_screen.dart';
+import 'package:careercraft/features/career_path/presentation/interview_screen.dart';
 
 void main() {
   group('LlmResponseParser Intense Stress Tests', () {
@@ -182,6 +183,29 @@ Final content.
       expect(report.sections[0].title, 'Header Bold');
       expect(report.sections[1].title, 'Header Italic');
       expect(report.sections[2].title, 'Header Code');
+    });
+  });
+
+  group('ChatMessageParser Tests', () {
+    test('No thought block present in message', () {
+      const content = 'Hello, how can I help you today?';
+      final parsed = ChatMessageParser.parse(content);
+      expect(parsed.$1, isNull);
+      expect(parsed.$2, 'Hello, how can I help you today?');
+    });
+
+    test('Valid thought block present in message', () {
+      const content = '<thought>\nI need to check user background.\n</thought>\nWelcome! Tell me more.';
+      final parsed = ChatMessageParser.parse(content);
+      expect(parsed.$1, 'I need to check user background.');
+      expect(parsed.$2, 'Welcome! Tell me more.');
+    });
+
+    test('Incomplete thought tags (no closing tag)', () {
+      const content = '<thought>\nI need to check user background.\nWelcome! Tell me more.';
+      final parsed = ChatMessageParser.parse(content);
+      expect(parsed.$1, isNull);
+      expect(parsed.$2, content);
     });
   });
 }
