@@ -17,6 +17,11 @@ class AIFailure implements Exception {
   String toString() => message;
 }
 
+/// @repograph
+/// version: 1
+/// node: AIProviderClient
+/// type: interface
+/// @end
 abstract class AIProviderClient {
   /// Generates text from the provider
   Future<String> generateText({

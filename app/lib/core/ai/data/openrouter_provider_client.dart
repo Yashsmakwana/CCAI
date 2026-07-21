@@ -2,6 +2,15 @@ import 'package:dio/dio.dart';
 import '../domain/ai_model_config.dart';
 import '../domain/ai_provider_client.dart';
 
+/// @repograph
+/// version: 1
+/// node: OpenRouterProviderClient
+/// type: repository
+/// implements:
+///   - AIProviderClient
+/// depends_on:
+///   - Dio
+/// @end
 class OpenRouterProviderClient implements AIProviderClient {
   final Dio dio;
 
@@ -37,12 +46,35 @@ class OpenRouterProviderClient implements AIProviderClient {
           if (config.generationConfig.temperature != null) 'temperature': config.generationConfig.temperature,
           if (config.generationConfig.maxTokens != null) 'max_tokens': config.generationConfig.maxTokens,
           if (config.generationConfig.topP != null) 'top_p': config.generationConfig.topP,
+          'reasoning': {
+            'effort': 'high',
+          },
         },
       );
 
       final data = response.data;
       if (data['choices'] != null && data['choices'].isNotEmpty) {
-        return data['choices'][0]['message']['content'] ?? '';
+        final choiceMessage = data['choices'][0]['message'];
+        final String content = choiceMessage['content'] ?? '';
+        
+        dynamic reasoningObj = choiceMessage['reasoning_content'] ?? choiceMessage['reasoning'];
+        if (reasoningObj == null && choiceMessage['reasoning_details'] != null) {
+          reasoningObj = choiceMessage['reasoning_details'];
+        }
+
+        String? reasoning;
+        if (reasoningObj is String) {
+          reasoning = reasoningObj;
+        } else if (reasoningObj is List) {
+          reasoning = reasoningObj.map((e) => e.toString()).join('\n');
+        } else if (reasoningObj != null) {
+          reasoning = reasoningObj.toString();
+        }
+
+        if (reasoning != null && reasoning.trim().isNotEmpty) {
+          return '<thought>\n${reasoning.trim()}\n</thought>\n$content';
+        }
+        return content;
       }
       throw AIFailure('Received a malformed response from the AI provider.');
     } on DioException catch (e) {

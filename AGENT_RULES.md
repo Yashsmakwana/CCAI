@@ -159,6 +159,10 @@ Prompt engineering belongs inside the AI layer.
 
 Flutter should never construct prompts.
 
+When calling models that support reasoning or thinking mode (e.g., via OpenRouter), configure the API payload to request reasoning details (e.g., 'reasoning': {'effort': 'high'}).
+
+The AI client must parse and extract the model's reasoning/thought tokens (e.g., from reasoning_content, reasoning, or reasoning_details) and wrap them in <thought>\n...\n</thought> tags before returning the combined content, enabling standard parsing in the UI.
+
 ---
 
 # 9. Repository Rules
