@@ -31,27 +31,15 @@ void main(List<String> arguments) {
   final validateCommand = ArgParser();
   addCommonFlags(validateCommand);
 
-  // 2. query command
-  final queryCommand = ArgParser()
-    ..addOption(
-      'node',
-      abbr: 'n',
-      help: 'Name of the node to query.',
-      mandatory: true,
-    );
-  addCommonFlags(queryCommand);
+  // 2. analyze command
+  final analyzeCommand = ArgParser();
+  addCommonFlags(analyzeCommand);
 
-  // 3. neighbors command
-  final neighborsCommand = ArgParser()
-    ..addOption(
-      'node',
-      abbr: 'n',
-      help: 'Name of the node to get neighbors for.',
-      mandatory: true,
-    );
-  addCommonFlags(neighborsCommand);
+  // 3. health command
+  final healthCommand = ArgParser();
+  addCommonFlags(healthCommand);
 
-  // 4. impact command (Phase 3)
+  // 4. impact command
   final impactCommand = ArgParser()
     ..addOption(
       'node',
@@ -61,7 +49,37 @@ void main(List<String> arguments) {
     );
   addCommonFlags(impactCommand);
 
-  // 5. export command
+  // 5. dependencies command
+  final dependenciesCommand = ArgParser()
+    ..addOption(
+      'node',
+      abbr: 'n',
+      help: 'Optional name of a specific node to inspect dependencies for.',
+      mandatory: false,
+    );
+  addCommonFlags(dependenciesCommand);
+
+  // 6. query command
+  final queryCommand = ArgParser()
+    ..addOption(
+      'node',
+      abbr: 'n',
+      help: 'Name of the node to query.',
+      mandatory: true,
+    );
+  addCommonFlags(queryCommand);
+
+  // 7. neighbors command
+  final neighborsCommand = ArgParser()
+    ..addOption(
+      'node',
+      abbr: 'n',
+      help: 'Name of the node to get neighbors for.',
+      mandatory: true,
+    );
+  addCommonFlags(neighborsCommand);
+
+  // 8. export command
   final exportCommand = ArgParser()
     ..addOption(
       'format',
@@ -73,9 +91,12 @@ void main(List<String> arguments) {
   addCommonFlags(exportCommand);
 
   parser.addCommand('validate', validateCommand);
+  parser.addCommand('analyze', analyzeCommand);
+  parser.addCommand('health', healthCommand);
+  parser.addCommand('impact', impactCommand);
+  parser.addCommand('dependencies', dependenciesCommand);
   parser.addCommand('query', queryCommand);
   parser.addCommand('neighbors', neighborsCommand);
-  parser.addCommand('impact', impactCommand);
   parser.addCommand('export', exportCommand);
 
   ArgResults results;
@@ -183,10 +204,61 @@ void main(List<String> arguments) {
   final queryEngine = QueryEngine(graph);
   final impactAnalyzer = ImpactAnalyzer(graph);
 
+  final encoder = JsonEncoder.withIndent('  ');
+
   switch (commandName) {
     case 'validate':
-      final encoder = JsonEncoder.withIndent('  ');
       print(encoder.convert(graph.toJson()));
+      break;
+
+    case 'analyze':
+      final depAnalysis = DependencyAnalyzer(graph).analyze().toJson();
+      final ownAnalysis = OwnershipAnalyzer(graph).analyze().toJson();
+      final layerAnalysis = LayerAnalyzer(graph).analyze().toJson();
+      final invAnalysis = InvariantAnalyzer(graph).analyze().toJson();
+      final hotspotAnalysis = HotspotAnalyzer(graph).analyze().toJson();
+
+      final fullSuite = {
+        'dependency_analysis': depAnalysis,
+        'ownership_analysis': ownAnalysis,
+        'layer_analysis': layerAnalysis,
+        'invariant_analysis': invAnalysis,
+        'hotspot_analysis': hotspotAnalysis,
+      };
+
+      print(encoder.convert(fullSuite));
+      break;
+
+    case 'health':
+      final healthReport = RepositoryHealthReport.generate(graph, warnings);
+      print(encoder.convert(healthReport.toJson()));
+      break;
+
+    case 'impact':
+      final nodeName = commandArgs['node'] as String;
+      final impactResult = impactAnalyzer.analyzeImpact(nodeName);
+      if (impactResult == null) {
+        stderr.writeln('Node "$nodeName" not found in repository graph.');
+        exit(1);
+      }
+      print(encoder.convert(impactResult.toJson()));
+      break;
+
+    case 'dependencies':
+      final nodeName = commandArgs['node'] as String?;
+      final depAnalyzer = DependencyAnalyzer(graph);
+      final depResult = depAnalyzer.analyze();
+
+      if (nodeName != null && nodeName.isNotEmpty) {
+        final nodeStat = depResult.nodeStats[nodeName];
+        if (nodeStat == null) {
+          stderr.writeln('Node "$nodeName" not found in repository graph.');
+          exit(1);
+        }
+        print(encoder.convert(nodeStat.toJson()));
+      } else {
+        print(encoder.convert(depResult.toJson()));
+      }
       break;
 
     case 'query':
@@ -196,7 +268,6 @@ void main(List<String> arguments) {
         stderr.writeln('Node "$nodeName" not found in repository graph.');
         exit(1);
       }
-      final encoder = JsonEncoder.withIndent('  ');
       print(encoder.convert(queryResult.toJson()));
       break;
 
@@ -207,19 +278,7 @@ void main(List<String> arguments) {
         stderr.writeln('Node "$nodeName" not found in repository graph.');
         exit(1);
       }
-      final encoder = JsonEncoder.withIndent('  ');
       print(encoder.convert(neighbors));
-      break;
-
-    case 'impact':
-      final nodeName = commandArgs['node'] as String;
-      final impactResult = impactAnalyzer.analyzeImpact(nodeName);
-      if (impactResult == null) {
-        stderr.writeln('Node "$nodeName" not found in repository graph.');
-        exit(1);
-      }
-      final encoder = JsonEncoder.withIndent('  ');
-      print(encoder.convert(impactResult.toJson()));
       break;
 
     case 'export':
@@ -227,7 +286,6 @@ void main(List<String> arguments) {
       if (format == 'mermaid') {
         print(MermaidExporter.export(graph));
       } else {
-        final encoder = JsonEncoder.withIndent('  ');
         print(encoder.convert(graph.toJson()));
       }
       break;
@@ -241,6 +299,6 @@ void main(List<String> arguments) {
 
 void _printUsage(ArgParser parser) {
   print('Usage: dart repograph.dart <command> [options]');
-  print('Commands: validate, query, neighbors, impact, export');
+  print('Commands: validate, analyze, health, impact, dependencies, query, neighbors, export');
   print(parser.usage);
 }

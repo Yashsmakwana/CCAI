@@ -1,3 +1,11 @@
+/// @repograph
+/// version: 1
+/// node: AICredentialStore
+/// type: interface
+/// tags:
+///   - core
+///   - security
+/// @end
 abstract class AICredentialStore {
   /// Securely saves the API key for a specific provider
   Future<void> saveApiKey(String providerName, String apiKey);

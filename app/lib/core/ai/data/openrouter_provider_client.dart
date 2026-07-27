@@ -9,7 +9,10 @@ import '../domain/ai_provider_client.dart';
 /// implements:
 ///   - AIProviderClient
 /// depends_on:
-///   - Dio
+///   - DioClient
+/// owns:
+///   - AIProviderClient
+///   - DioClient
 /// @end
 class OpenRouterProviderClient implements AIProviderClient {
   final Dio dio;

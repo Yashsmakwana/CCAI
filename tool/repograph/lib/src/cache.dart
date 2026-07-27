@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:path/path.dart' as p;
-import 'models.dart';
 import 'extractor.dart';
 
 class CacheEntry {

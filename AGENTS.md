@@ -15,3 +15,8 @@ This project is connected to the **costwise** MCP server. Its tools keep the ses
 **Start with `session_brief`** to catch up on prior context before re-deriving it from scratch. Use `sessions=5` to recall the last 5 sessions' work.
 
 <!-- costwise-session:end -->
+
+## RepoGraph Architectural Annotations & Health Policy
+- **Component Ownership**: When creating or modifying Dart components, specify both `depends_on:` and `owns:` metadata in the `@repograph` comment header to reflect parent-child architectural boundaries (e.g. widgets owning child widgets/controllers, controllers owning repositories, entities owning models).
+- **Health Verification**: Run `dart run tool/repograph/bin/repograph.dart validate --dir app` and `dart run tool/repograph/bin/repograph.dart health --dir app` after feature implementation to verify 0 layer violations and maintain a 100/100 repository health score.
+

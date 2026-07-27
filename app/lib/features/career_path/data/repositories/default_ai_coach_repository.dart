@@ -19,6 +19,19 @@ import '../../domain/services/evidence_curator.dart';
 import '../utils/roadmap_schema_migrator.dart';
 import '../utils/llm_response_parser.dart';
 
+/// @repograph
+/// version: 1
+/// node: DefaultAICoachRepository
+/// type: repository
+/// depends_on:
+///   - AIProviderClient
+///   - AIConfigRepository
+///   - AICredentialStore
+/// implements:
+///   - AICoachRepository
+/// owns:
+///   - AICoachRepository
+/// @end
 class DefaultAICoachRepository implements AICoachRepository {
   final AIProviderClient _client;
   final AIConfigRepository _configRepo;

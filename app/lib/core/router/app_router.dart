@@ -6,6 +6,7 @@ import '../../features/career_path/presentation/career_path_screen.dart';
 import '../../features/career_path/presentation/node_details_screen.dart';
 import '../../features/career_path/presentation/onboarding_screen.dart';
 import '../../features/career_path/domain/repositories/storage_repository.dart';
+import '../../features/job_hunter/presentation/screens/job_hunter_hub_screen.dart';
 import '../di/injection.dart';
 
 final hasRoadmapProvider = FutureProvider<bool>((ref) async {
@@ -19,10 +20,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) async {
       final isSettings = state.matchedLocation == '/settings';
       final isOnboarding = state.matchedLocation == '/onboarding';
+      final isJobHunter = state.matchedLocation == '/job-hunter';
 
       try {
         final hasConfig = await ref.read(aiConfigStateProvider.future);
-        if (!hasConfig && !isSettings && !isOnboarding) {
+        if (!hasConfig && !isSettings && !isOnboarding && !isJobHunter) {
           return '/onboarding';
         }
         if (hasConfig && isOnboarding) {
@@ -35,7 +37,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           }
         }
       } catch (_) {
-        if (!isSettings && !isOnboarding) return '/onboarding';
+        if (!isSettings && !isOnboarding && !isJobHunter) return '/onboarding';
       }
       return null;
     },
@@ -48,6 +50,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/job-hunter',
+        builder: (context, state) => const JobHunterHubScreen(),
       ),
       GoRoute(
         path: '/path',

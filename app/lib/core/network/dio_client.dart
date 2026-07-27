@@ -1,12 +1,21 @@
 import 'package:dio/dio.dart';
 
-// ponytail: Minimal Dio foundation
-Dio createDioClient() {
-  final dio = Dio(
-    BaseOptions(
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 10),
-    ),
-  );
-  return dio;
+/// @repograph
+/// version: 1
+/// node: DioClient
+/// type: client
+/// tags:
+///   - network
+/// @end
+class DioClient {
+  static Dio create() {
+    return Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
+      ),
+    );
+  }
 }
+
+Dio createDioClient() => DioClient.create();

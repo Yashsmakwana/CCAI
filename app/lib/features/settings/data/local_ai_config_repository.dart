@@ -4,6 +4,18 @@ import '../../../core/ai/domain/ai_provider.dart';
 import '../../../core/ai/domain/generation_config.dart';
 import '../domain/repositories/ai_config_repository.dart';
 
+/// @repograph
+/// version: 1
+/// node: LocalAIConfigRepository
+/// type: repository
+/// implements:
+///   - AIConfigRepository
+/// owns:
+///   - AIConfigRepository
+/// tags:
+///   - settings
+///   - repository
+/// @end
 class LocalAIConfigRepository implements AIConfigRepository {
   static const _keyProvider = 'ai_config_provider';
   static const _keyModelId = 'ai_config_model_id';

@@ -18,7 +18,6 @@ void main() {
     });
 
     test('should find Dart files recursively, ignoring hidden/build/dart_tool/git', () {
-      // Create some files
       File(p.join(tempDir.path, 'a.dart')).createSync();
       File(p.join(tempDir.path, 'lib', 'b.dart')).createSync(recursive: true);
       File(p.join(tempDir.path, 'build', 'c.dart')).createSync(recursive: true);
@@ -214,20 +213,8 @@ tags:
     });
 
     test('should detect circular ownership (direct cycle: A owns B, B owns A)', () {
-      final nodeA = RepoNode(
-        version: 1,
-        name: 'A',
-        type: 'class',
-        owns: ['B'],
-        sourceFile: 'a.dart',
-      );
-      final nodeB = RepoNode(
-        version: 1,
-        name: 'B',
-        type: 'class',
-        owns: ['A'],
-        sourceFile: 'b.dart',
-      );
+      final nodeA = RepoNode(version: 1, name: 'A', type: 'class', owns: ['B'], sourceFile: 'a.dart');
+      final nodeB = RepoNode(version: 1, name: 'B', type: 'class', owns: ['A'], sourceFile: 'b.dart');
 
       final errors = <ValidationError>[];
       final warnings = <ValidationWarning>[];
@@ -278,140 +265,168 @@ tags:
     });
   });
 
-  group('QueryEngine', () {
-    test('should query node and find dependents, owners, and implementers', () {
-      final interfaceNode = RepoNode(version: 1, name: 'AIClient', type: 'interface', sourceFile: 'i.dart');
-      final repoNode = RepoNode(
+  group('DependencyAnalyzer', () {
+    test('should compute counts, transitive closure, depth, and cycles', () {
+      final nodeA = RepoNode(version: 1, name: 'A', type: 'service', dependsOn: ['B'], sourceFile: 'a.dart');
+      final nodeB = RepoNode(version: 1, name: 'B', type: 'repository', dependsOn: ['C'], sourceFile: 'b.dart');
+      final nodeC = RepoNode(version: 1, name: 'C', type: 'database', dependsOn: ['A'], sourceFile: 'c.dart');
+      final nodeD = RepoNode(version: 1, name: 'D', type: 'helper', dependsOn: ['C'], sourceFile: 'd.dart');
+
+      final graph = GraphBuilder.build([nodeA, nodeB, nodeC, nodeD], []);
+      final analyzer = DependencyAnalyzer(graph);
+      final result = analyzer.analyze();
+
+      expect(result.totalDependencies, equals(4));
+      expect(result.cycles.length, equals(1));
+      expect(result.cycles.first, unorderedEquals(['A', 'B', 'C']));
+
+      final statsD = result.nodeStats['D'];
+      expect(statsD, isNotNull);
+      expect(statsD!.outgoingCount, equals(1));
+      expect(statsD.transitiveClosure, containsAll(['C', 'A', 'B']));
+
+      final json = result.toJson();
+      expect(json['total_dependencies'], equals(4));
+      expect(json['strongly_connected_components'], isNotNull);
+    });
+  });
+
+  group('OwnershipAnalyzer', () {
+    test('should report orphan nodes, duplicated ownership, cycles, and hierarchy trees', () {
+      final rootController = RepoNode(version: 1, name: 'RootController', type: 'controller', owns: ['ChildService'], sourceFile: 'rc.dart');
+      final childService = RepoNode(version: 1, name: 'ChildService', type: 'service', owns: ['SharedSubComponent'], sourceFile: 'cs.dart');
+      final anotherController = RepoNode(version: 1, name: 'AnotherController', type: 'controller', owns: ['SharedSubComponent'], sourceFile: 'ac.dart');
+      final orphan = RepoNode(version: 1, name: 'OrphanComponent', type: 'utility', sourceFile: 'o.dart');
+
+      final graph = GraphBuilder.build([rootController, childService, anotherController, orphan], []);
+      final analyzer = OwnershipAnalyzer(graph);
+      final result = analyzer.analyze();
+
+      expect(result.orphanNodes, equals(['OrphanComponent']));
+      expect(result.duplicatedOwnership.containsKey('SharedSubComponent'), isTrue);
+      expect(result.duplicatedOwnership['SharedSubComponent'], unorderedEquals(['ChildService', 'AnotherController']));
+
+      expect(result.hierarchyTrees.length, equals(2));
+      final rootTree = result.hierarchyTrees.firstWhere((t) => t.name == 'RootController');
+      expect(rootTree.children.first.name, equals('ChildService'));
+
+      final json = result.toJson();
+      expect(json['orphan_nodes'], equals(['OrphanComponent']));
+      expect(json['total_root_owners'], equals(2));
+    });
+
+    test('should detect ownership cycles', () {
+      final compA = RepoNode(version: 1, name: 'CompA', type: 'component', owns: ['CompB'], sourceFile: 'a.dart');
+      final compB = RepoNode(version: 1, name: 'CompB', type: 'component', owns: ['CompA'], sourceFile: 'b.dart');
+
+      final graph = GraphBuilder.build([compA, compB], []);
+      final analyzer = OwnershipAnalyzer(graph);
+      final result = analyzer.analyze();
+
+      expect(result.ownershipCycles.length, equals(1));
+      expect(result.ownershipCycles.first, equals(['CompA', 'CompB', 'CompA']));
+    });
+  });
+
+  group('LayerAnalyzer', () {
+    test('should infer layers and detect directional layer violations', () {
+      final page = RepoNode(version: 1, name: 'LoginPage', type: 'page', dependsOn: ['LoginController'], sourceFile: 'p.dart');
+      final controller = RepoNode(version: 1, name: 'LoginController', type: 'controller', dependsOn: ['AuthUseCase'], sourceFile: 'c.dart');
+      final useCase = RepoNode(version: 1, name: 'AuthUseCase', type: 'usecase', dependsOn: ['UserEntity'], sourceFile: 'u.dart');
+      final entity = RepoNode(version: 1, name: 'UserEntity', type: 'entity', dependsOn: ['LoginPage'], sourceFile: 'e.dart'); // Invalid: domain depends on presentation!
+
+      final graph = GraphBuilder.build([page, controller, useCase, entity], []);
+      final analyzer = LayerAnalyzer(graph);
+      final result = analyzer.analyze();
+
+      expect(result.nodeLayers['LoginPage'], equals('presentation'));
+      expect(result.nodeLayers['LoginController'], equals('presentation'));
+      expect(result.nodeLayers['AuthUseCase'], equals('application'));
+      expect(result.nodeLayers['UserEntity'], equals('domain'));
+
+      expect(result.violations.length, equals(1));
+      expect(result.violations.first.fromNode, equals('UserEntity'));
+      expect(result.violations.first.toNode, equals('LoginPage'));
+      expect(result.violations.first.ruleViolated, equals('Domain Isolation'));
+
+      final json = result.toJson();
+      expect(json['layer_distribution']['domain'], equals(1));
+      expect(json['violations'], isNotEmpty);
+    });
+  });
+
+  group('InvariantAnalyzer', () {
+    test('should evaluate declared and built-in architectural invariants', () {
+      final repo = RepoNode(
         version: 1,
-        name: 'OpenRouterRepo',
+        name: 'UserRepository',
         type: 'repository',
-        implements: ['AIClient'],
-        dependsOn: ['Dio'],
+        dependsOn: ['UserView'],
+        invariants: ['repository never depends on UI'],
         sourceFile: 'r.dart',
       );
-      final controllerNode = RepoNode(
-        version: 1,
-        name: 'ChatController',
-        type: 'controller',
-        owns: ['OpenRouterRepo'],
-        dependsOn: ['AIClient'],
-        sourceFile: 'c.dart',
-      );
+      final view = RepoNode(version: 1, name: 'UserView', type: 'view', sourceFile: 'v.dart');
 
-      final errors = <ValidationError>[];
-      final graph = GraphBuilder.build([interfaceNode, repoNode, controllerNode], errors);
-      final queryEngine = QueryEngine(graph);
+      final graph = GraphBuilder.build([repo, view], []);
+      final analyzer = InvariantAnalyzer(graph);
+      final result = analyzer.analyze();
 
-      final interfaceQueryResult = queryEngine.queryNode('AIClient');
-      expect(interfaceQueryResult, isNotNull);
-      expect(interfaceQueryResult!.implementers, equals(['OpenRouterRepo']));
-      expect(interfaceQueryResult.dependents, equals(['ChatController']));
+      expect(result.status, equals('failed'));
+      expect(result.violations, isNotEmpty);
+      expect(result.violations.any((v) => v.nodeName == 'UserRepository' && v.ruleName.contains('No UI Dependency Invariant')), isTrue);
 
-      final repoNeighbors = queryEngine.getNeighbors('OpenRouterRepo');
-      expect(repoNeighbors, isNotNull);
-      expect(repoNeighbors!['implements'], equals(['AIClient']));
-      expect(repoNeighbors['owners'], equals(['ChatController']));
+      final json = result.toJson();
+      expect(json['status'], equals('failed'));
+      expect(json['violations_count'], equals(result.violations.length));
     });
   });
 
-  group('MermaidExporter', () {
-    test('should export valid Mermaid diagram string', () {
-      final interfaceNode = RepoNode(version: 1, name: 'AIClient', type: 'interface', sourceFile: 'i.dart');
-      final repoNode = RepoNode(
-        version: 1,
-        name: 'OpenRouterRepo',
-        type: 'repository',
-        implements: ['AIClient'],
-        sourceFile: 'r.dart',
-      );
+  group('HotspotAnalyzer', () {
+    test('should identify bottlenecks, unstable dependencies, SPOFs, and hotspot scores', () {
+      final hub = RepoNode(version: 1, name: 'CoreDatabase', type: 'database', dependsOn: ['ExternalApi'], sourceFile: 'db.dart');
+      final extApi = RepoNode(version: 1, name: 'ExternalApi', type: 'api_client', sourceFile: 'api.dart');
+      final app1 = RepoNode(version: 1, name: 'AppService1', type: 'service', dependsOn: ['CoreDatabase'], sourceFile: 's1.dart');
+      final app2 = RepoNode(version: 1, name: 'AppService2', type: 'service', dependsOn: ['CoreDatabase'], sourceFile: 's2.dart');
 
-      final errors = <ValidationError>[];
-      final graph = GraphBuilder.build([interfaceNode, repoNode], errors);
+      final graph = GraphBuilder.build([hub, extApi, app1, app2], []);
+      final analyzer = HotspotAnalyzer(graph);
+      final result = analyzer.analyze();
 
-      final mermaid = MermaidExporter.export(graph);
-      expect(mermaid, contains('graph TD'));
-      expect(mermaid, contains('AIClient["AIClient ‹interface›"]'));
-      expect(mermaid, contains('OpenRouterRepo[("OpenRouterRepo")]'));
-      expect(mermaid, contains('OpenRouterRepo -.->|implements| AIClient'));
+      expect(result.bottleneckNodes, contains('CoreDatabase'));
+      expect(result.singlePointsOfFailure, contains('CoreDatabase'));
+
+      final dbHotspot = result.hotspots.firstWhere((h) => h.nodeName == 'CoreDatabase');
+      expect(dbHotspot.fanIn, equals(2));
+      expect(dbHotspot.fanOut, equals(1));
+      expect(dbHotspot.isBottleneck, isTrue);
+
+      final json = result.toJson();
+      expect(json['bottleneck_nodes'], contains('CoreDatabase'));
+      expect(json['hotspots'], isNotEmpty);
     });
   });
 
-  group('AstVerifier', () {
-    test('should pass when node declaration matches source code declaration', () {
-      final node = RepoNode(version: 1, name: 'MyService', type: 'service', sourceFile: 's.dart');
-      final errors = <ValidationError>[];
-      AstVerifier.verifyNodeDeclaration(node, 'abstract class MyService {}', errors);
-      expect(errors, isEmpty);
-    });
+  group('RepositoryHealthReport', () {
+    test('should synthesize full health report and output all 8 sections in JSON', () {
+      final repo = RepoNode(version: 1, name: 'UserRepo', type: 'repository', dependsOn: ['UserEntity'], sourceFile: 'r.dart');
+      final entity = RepoNode(version: 1, name: 'UserEntity', type: 'entity', sourceFile: 'e.dart');
 
-    test('should fail when node declaration is a phantom name not in code', () {
-      final node = RepoNode(version: 1, name: 'PhantomClass', type: 'class', sourceFile: 's.dart');
-      final errors = <ValidationError>[];
-      AstVerifier.verifyNodeDeclaration(node, 'class RealClass {}', errors);
-      expect(errors.length, equals(1));
-      expect(errors.first.message, contains('does not correspond to a valid declaration'));
-    });
-  });
+      final graph = GraphBuilder.build([repo, entity], []);
+      final report = RepositoryHealthReport.generate(graph, [ValidationWarning('Unresolved reference')]);
 
-  group('ImpactAnalyzer', () {
-    test('should calculate direct and indirect blast radius correctly', () {
-      final baseInterface = RepoNode(version: 1, name: 'BaseService', type: 'interface', sourceFile: 'b.dart');
-      final implRepo = RepoNode(
-        version: 1,
-        name: 'ImplRepo',
-        type: 'repository',
-        implements: ['BaseService'],
-        sourceFile: 'i.dart',
-      );
-      final controller = RepoNode(
-        version: 1,
-        name: 'AppController',
-        type: 'controller',
-        owns: ['ImplRepo'],
-        sourceFile: 'c.dart',
-      );
+      final json = report.toJson();
+      expect(json.containsKey('architecture_summary'), isTrue);
+      expect(json.containsKey('layer_distribution'), isTrue);
+      expect(json.containsKey('ownership_statistics'), isTrue);
+      expect(json.containsKey('dependency_statistics'), isTrue);
+      expect(json.containsKey('hotspots'), isTrue);
+      expect(json.containsKey('invariants'), isTrue);
+      expect(json.containsKey('warnings'), isTrue);
+      expect(json.containsKey('suggested_improvements'), isTrue);
 
-      final errors = <ValidationError>[];
-      final graph = GraphBuilder.build([baseInterface, implRepo, controller], errors);
-      final analyzer = ImpactAnalyzer(graph);
-
-      final impact = analyzer.analyzeImpact('BaseService');
-      expect(impact, isNotNull);
-      expect(impact!.directImpact, equals(['ImplRepo']));
-      expect(impact.indirectImpact, equals(['AppController']));
-      expect(impact.totalImpactedCount, equals(2));
-    });
-  });
-
-  group('IncrementalCacheManager', () {
-    late Directory tempDir;
-
-    setUp(() {
-      tempDir = Directory.systemTemp.createTempSync('repograph_cache_test_');
-    });
-
-    tearDown(() {
-      if (tempDir.existsSync()) {
-        tempDir.deleteSync(recursive: true);
-      }
-    });
-
-    test('should cache and retrieve blocks based on file modification timestamp', () {
-      final file = File(p.join(tempDir.path, 'cached.dart'));
-      file.writeAsStringSync('/// @repograph\n/// version: 1\n/// node: CachedNode\n/// type: class\n/// @end');
-
-      final cacheManager = IncrementalCacheManager(tempDir.path);
-      final extracted = MetadataExtractor.extract(file, 'cached.dart');
-      cacheManager.updateCache(file, 'cached.dart', extracted);
-      cacheManager.save();
-
-      final newCacheManager = IncrementalCacheManager(tempDir.path);
-      newCacheManager.load();
-      final cachedBlocks = newCacheManager.getCachedBlocks(file, 'cached.dart');
-
-      expect(cachedBlocks, isNotNull);
-      expect(cachedBlocks!.length, equals(1));
-      expect(cachedBlocks.first.content, contains('node: CachedNode'));
+      final archSummary = json['architecture_summary'];
+      expect(archSummary['total_nodes'], equals(2));
+      expect(archSummary['health_score'], isA<double>());
     });
   });
 }

@@ -1,6 +1,15 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../domain/ai_credential_store.dart';
 
+/// @repograph
+/// version: 1
+/// node: SecureCredentialStore
+/// type: repository
+/// implements:
+///   - AICredentialStore
+/// owns:
+///   - AICredentialStore
+/// @end
 class SecureCredentialStore implements AICredentialStore {
   final FlutterSecureStorage _storage;
 
