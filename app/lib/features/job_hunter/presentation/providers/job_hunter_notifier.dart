@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../../domain/entities/job_match.dart';
-import '../../domain/repositories/job_hunter_repository.dart';
-import '../../data/repositories/job_hunter_repository_impl.dart';
+import '../../data/repositories/job_hunter_repository.dart';
 
 final jobHunterRepositoryProvider = Provider<JobHunterRepository>((ref) {
-  return JobHunterRepositoryImpl(dio: Dio());
+  return JobHunterRepository(dio: Dio());
 });
 
 class JobHunterState {

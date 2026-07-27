@@ -4,7 +4,7 @@ import '../domain/entities/roadmap_draft.dart';
 import '../domain/entities/roadmap_node.dart';
 import '../domain/entities/roadmap_stage.dart';
 import '../domain/entities/node_completion_state.dart';
-import '../domain/repositories/ai_coach_repository.dart';
+import '../data/repositories/ai_coach_repository.dart';
 import '../domain/repositories/storage_repository.dart';
 import '../domain/utils/cycle_detector.dart';
 

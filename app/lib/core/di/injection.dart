@@ -8,13 +8,10 @@ import 'package:careercraft/features/career_path/data/local/models/career_dna_is
 import 'package:careercraft/features/career_path/data/local/models/roadmap_isar.dart';
 import 'package:careercraft/features/career_path/data/local/models/chat_history_isar.dart';
 import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
-import 'package:careercraft/core/ai/domain/ai_provider_client.dart';
-import 'package:careercraft/core/ai/data/openrouter_provider_client.dart';
+import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/data/secure_credential_store.dart';
-import 'package:careercraft/features/settings/domain/repositories/ai_config_repository.dart';
-import 'package:careercraft/features/settings/data/local_ai_config_repository.dart';
-import 'package:careercraft/features/career_path/domain/repositories/ai_coach_repository.dart';
-import 'package:careercraft/features/career_path/data/repositories/default_ai_coach_repository.dart';
+import 'package:careercraft/features/settings/data/ai_config_repository.dart';
+import 'package:careercraft/features/career_path/data/repositories/ai_coach_repository.dart';
 import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
 import 'package:careercraft/features/career_path/application/calculate_roadmap_pacing_use_case.dart';
 import 'package:careercraft/features/career_path/data/local/models/pacing_preferences_isar.dart';
@@ -42,7 +39,7 @@ Future<void> setupInjection() async {
   
   // AI Core
   getIt.registerLazySingleton<AICredentialStore>(() => SecureCredentialStore());
-  getIt.registerLazySingleton<AIProviderClient>(() => OpenRouterProviderClient(getIt()));
+  getIt.registerLazySingleton<AIProviderClient>(() => AIProviderClient(getIt()));
   
   // Research Tools
   getIt.registerLazySingleton<SearchProvider>(() => TavilySearchProvider(getIt(), getIt()));
@@ -50,8 +47,8 @@ Future<void> setupInjection() async {
   
   // Repositories
   getIt.registerLazySingleton<StorageRepository>(() => IsarStorageRepository(getIt()));
-  getIt.registerLazySingleton<AIConfigRepository>(() => LocalAIConfigRepository());
-  getIt.registerLazySingleton<AICoachRepository>(() => DefaultAICoachRepository(getIt(), getIt(), getIt(), getIt(), getIt()));
+  getIt.registerLazySingleton<AIConfigRepository>(() => AIConfigRepository());
+  getIt.registerLazySingleton<AICoachRepository>(() => AICoachRepository(getIt(), getIt(), getIt(), getIt(), getIt()));
   getIt.registerLazySingleton<GenerateRoadmapUseCase>(() => GenerateRoadmapUseCase(getIt(), getIt()));
   getIt.registerLazySingleton<CalculateRoadmapPacingUseCase>(() => CalculateRoadmapPacingUseCase(getIt()));
 }

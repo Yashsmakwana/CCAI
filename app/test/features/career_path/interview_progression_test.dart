@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/domain/entities/interview_evaluation_result.dart';
-import 'package:careercraft/features/career_path/domain/repositories/ai_coach_repository.dart';
+import 'package:careercraft/features/career_path/data/repositories/ai_coach_repository.dart';
 import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_draft.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_node.dart';
@@ -16,6 +16,8 @@ import '../../helpers/fake_storage_repository.dart';
 class MockAICoachRepository implements AICoachRepository {
   bool shouldFail = false;
   InterviewEvaluationResult? nextResult;
+  @override
+  Duration Function(int attempt, Duration? retryAfter)? testDelayProvider;
 
   @override
   Future<InterviewEvaluationResult> evaluateInterviewState({
@@ -80,11 +82,15 @@ void main() {
     
     // Wait for initial load
     await Future.delayed(Duration.zero);
+    
+    // Send a message to trigger the evaluation
+    await container.read(interviewControllerProvider.notifier).sendMessage('hello');
+    await Future.delayed(Duration.zero);
 
     final state = container.read(interviewControllerProvider);
     expect(state.dna.targetRole, 'Flutter Dev');
     expect(state.status, InterviewStatus.interviewing);
-    expect(state.chatHistory.length, 1); // Only assistant's welcome
+    expect(state.chatHistory.length, 2); // user's 'hello' + assistant's response
   });
 
   test('sufficiently populated CareerDNA can complete', () async {
@@ -120,6 +126,9 @@ void main() {
     final container = createContainer();
     await Future.delayed(Duration.zero);
 
+    await container.read(interviewControllerProvider.notifier).sendMessage('hi');
+    await Future.delayed(Duration.zero);
+
     var state = container.read(interviewControllerProvider);
     expect(state.error, contains('API Error'));
     expect(state.isLoading, false);
@@ -141,7 +150,8 @@ void main() {
     expect(state.error, null); // Error cleared
     expect(state.chatHistory.last['content'], contains('Recovered!'));
     final storedState = await fakeStorage.getChatState();
-    expect(storedState['history'].first['content'], 'Retry');
+    final userMessages = storedState['history'].where((m) => m['role'] == 'user').toList();
+    expect(userMessages.last['content'], 'Retry');
   });
 
   test('question limit requires critical details before generation', () {

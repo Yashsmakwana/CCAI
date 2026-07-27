@@ -1,12 +1,13 @@
 @Tags(['logic'])
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
 import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
-import 'package:careercraft/core/ai/domain/ai_provider_client.dart';
+import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
 import 'package:careercraft/core/ai/domain/ai_provider.dart';
-import 'package:careercraft/features/settings/domain/repositories/ai_config_repository.dart';
-import 'package:careercraft/features/career_path/data/repositories/default_ai_coach_repository.dart';
+import 'package:careercraft/features/settings/data/ai_config_repository.dart';
+import 'package:careercraft/features/career_path/data/repositories/ai_coach_repository.dart';
 import 'package:careercraft/features/career_path/domain/repositories/search_provider.dart';
 import 'package:careercraft/features/career_path/domain/services/evidence_curator.dart';
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
@@ -42,6 +43,8 @@ class MockSearchProvider implements SearchProvider {
 }
 
 class MockAIProviderClient implements AIProviderClient {
+  @override
+  Dio get dio => Dio();
   int callCount = 0;
   final List<dynamic> responses;
 
@@ -103,7 +106,7 @@ void main() {
     });
   });
 
-  group('DefaultAICoachRepository.expandNodeDetail validation & repair loop', () {
+  group('AICoachRepository.expandNodeDetail validation & repair loop', () {
     final dna = CareerDNA(
       targetRole: 'Flutter Dev',
       currentProficiency: 'Intermediate',
@@ -143,7 +146,7 @@ void main() {
 
     test('happy path: validates and returns expanded node successfully', () async {
       final client = MockAIProviderClient([validResponse]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
+      final repo = AICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
 
       final result = await repo.expandNodeDetail(node, dna);
       expect(result.deepDetail, 'A deep dive into Riverpod provider architecture.');
@@ -172,7 +175,7 @@ void main() {
       });
 
       final client = MockAIProviderClient([invalidTitleResponse, validResponse]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
+      final repo = AICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
 
       final result = await repo.expandNodeDetail(node, dna);
       expect(result.refinedEffortHours, 12);
@@ -197,7 +200,7 @@ void main() {
       });
 
       final client = MockAIProviderClient([urlResponse, validResponse]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
+      final repo = AICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
 
       final result = await repo.expandNodeDetail(node, dna);
       expect(result.resources.first.searchQuery, 'official Riverpod documentation package website');
@@ -212,7 +215,7 @@ void main() {
       final client = MockAIProviderClient([generatedQueriesResponse, validResponse]);
       
       final searchProvider = MockSearchProvider();
-      final repo = DefaultAICoachRepository(
+      final repo = AICoachRepository(
         client,
         FakeAIConfigRepository(),
         FakeAICredentialStore(),
@@ -232,7 +235,7 @@ void main() {
     test('fallback path: throws FormatException if all attempts fail', () async {
       final badResponse = '{malformed json}';
       final client = MockAIProviderClient([badResponse, badResponse, badResponse, badResponse]);
-      final repo = DefaultAICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
+      final repo = AICoachRepository(client, FakeAIConfigRepository(), FakeAICredentialStore(), FakeSearchProvider(), EvidenceCurator());
 
       expect(() => repo.expandNodeDetail(node, dna), throwsA(isA<FormatException>()));
     });

@@ -3,7 +3,7 @@ import '../../../core/ai/domain/ai_credential_store.dart';
 import '../../../core/ai/domain/ai_model_config.dart';
 import '../../../core/ai/domain/ai_provider.dart';
 import '../../../core/di/injection.dart';
-import '../domain/repositories/ai_config_repository.dart';
+import '../data/ai_config_repository.dart';
 import '../../../core/ai/application/credential_saver.dart';
 
 class AISettingsState {

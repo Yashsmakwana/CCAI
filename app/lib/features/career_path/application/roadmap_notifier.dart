@@ -4,7 +4,7 @@ import '../domain/entities/roadmap.dart';
 import '../domain/entities/roadmap_node.dart';
 import '../domain/entities/node_completion_state.dart';
 import '../domain/entities/pacing_preferences.dart';
-import '../domain/repositories/ai_coach_repository.dart';
+import '../data/repositories/ai_coach_repository.dart';
 import '../domain/repositories/storage_repository.dart';
 import 'calculate_roadmap_pacing_use_case.dart';
 import '../domain/entities/research_policy.dart';
@@ -35,7 +35,7 @@ class RoadmapState {
     final nextRoadmap = roadmap ?? this.roadmap;
     final nextLookup = (roadmap != null || nextRoadmap != this.roadmap)
         ? _buildLookup(nextRoadmap)
-        : this.nodeLookup;
+        : nodeLookup;
 
     return RoadmapState(
       roadmap: nextRoadmap,

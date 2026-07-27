@@ -4,12 +4,14 @@ import 'package:careercraft/features/career_path/domain/entities/career_dna.dart
 import 'package:careercraft/features/career_path/domain/entities/interview_evaluation_result.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_draft.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_node.dart';
-import 'package:careercraft/features/career_path/domain/repositories/ai_coach_repository.dart';
+import 'package:careercraft/features/career_path/data/repositories/ai_coach_repository.dart';
 import 'package:careercraft/features/career_path/domain/entities/research_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fake_storage_repository.dart';
 
 class _DraftRepository implements AICoachRepository {
+  @override
+  Duration Function(int attempt, Duration? retryAfter)? testDelayProvider;
   final RoadmapDraft draft;
 
   _DraftRepository(this.draft);

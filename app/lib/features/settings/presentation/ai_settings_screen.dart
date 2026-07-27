@@ -15,6 +15,7 @@ class AiSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
+  late final TextEditingController _modelController;
   late final TextEditingController _apiKeyController;
   late final TextEditingController _tavilyKeyController;
   bool _obscureApiKey = true;
@@ -23,19 +24,24 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
   @override
   void initState() {
     super.initState();
+    _modelController = TextEditingController();
     _apiKeyController = TextEditingController();
     _tavilyKeyController = TextEditingController();
 
-    // Listen to changes to initialize controller text
+    // Populate initial text controllers from state post-frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final state = ref.read(aiSettingsControllerProvider);
-      _apiKeyController.text = state.apiKey;
-      _tavilyKeyController.text = state.tavilyApiKey;
+      if (mounted) {
+        final state = ref.read(aiSettingsControllerProvider);
+        _modelController.text = state.modelId;
+        _apiKeyController.text = state.apiKey;
+        _tavilyKeyController.text = state.tavilyApiKey;
+      }
     });
   }
 
   @override
   void dispose() {
+    _modelController.dispose();
     _apiKeyController.dispose();
     _tavilyKeyController.dispose();
     super.dispose();
@@ -73,6 +79,19 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
     final fgMuted = theme.fgMuted;
     final fgSubtle = theme.fgSubtle;
     final accent = theme.accent;
+
+    // Reactively update controller text when credentials arrive from async store read
+    ref.listen<AISettingsState>(aiSettingsControllerProvider, (prev, next) {
+      if (_modelController.text != next.modelId && (prev == null || prev.modelId != next.modelId)) {
+        _modelController.text = next.modelId;
+      }
+      if (_apiKeyController.text != next.apiKey && (prev == null || prev.apiKey != next.apiKey)) {
+        _apiKeyController.text = next.apiKey;
+      }
+      if (_tavilyKeyController.text != next.tavilyApiKey && (prev == null || prev.tavilyApiKey != next.tavilyApiKey)) {
+        _tavilyKeyController.text = next.tavilyApiKey;
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -172,7 +191,7 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
                   ),
                 ),
                 TextFormField(
-                  initialValue: state.modelId,
+                  controller: _modelController,
                   style: GoogleFonts.jetBrainsMono(fontSize: 14),
                   decoration: const InputDecoration(
                     hintText: 'e.g. google/gemini-2.5-pro',

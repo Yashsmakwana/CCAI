@@ -6,7 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'interview_controller.dart';
 import 'leet_shifter_text.dart';
 import '../domain/entities/research_policy.dart';
-
+import 'package:flutter_animate/flutter_animate.dart';
 
 class InterviewScreen extends ConsumerStatefulWidget {
   const InterviewScreen({super.key});
@@ -70,10 +70,15 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
     final bubbleUserBg = theme.bubbleUserBg;
     final bubbleUserFg = theme.bubbleUserFg;
 
-    // Auto-scroll to bottom on new messages
+    // Auto-scroll to bottom on new messages & auto-redirect when roadmap is ready
     ref.listen<InterviewState>(interviewControllerProvider, (prev, next) {
       if (prev?.chatHistory.length != next.chatHistory.length || next.isLoading) {
         _scrollToBottom();
+      }
+      if (next.status == InterviewStatus.roadmapReady) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) context.go('/path');
+        });
       }
     });
 
@@ -215,7 +220,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                                 ),
                               ),
                             ],
-                          ),
+                          ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0, duration: 300.ms, curve: Curves.easeOutCubic),
                         );
                       },
                     ),
@@ -435,7 +440,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                     ),
                   ],
                 ),
-              ),
+              ).animate().fadeIn(duration: 400.ms, delay: 200.ms),
           ],
         ),
       ),
@@ -555,7 +560,7 @@ class _CriticalDetailsForm extends StatelessWidget {
 }
 
 class ChatMessageParser {
-  /// Extracts the content of <thought>...</thought> tags, returning both the thought and remaining message body.
+  /// Extracts the content of `<thought>...</thought>` tags, returning both the thought and remaining message body.
   static (String? thought, String content) parse(String content) {
     if (!content.contains('<thought>')) {
       return (null, content);

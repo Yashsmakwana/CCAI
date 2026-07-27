@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
-import 'package:careercraft/core/ai/domain/ai_provider_client.dart';
+import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
-import 'package:careercraft/features/settings/domain/repositories/ai_config_repository.dart';
+import 'package:careercraft/features/settings/data/ai_config_repository.dart';
 import '../../domain/entities/career_dna.dart';
 import '../../domain/entities/learning_resource.dart';
 import '../../domain/entities/roadmap_draft.dart';
 import '../../domain/entities/roadmap_node.dart';
-import '../../domain/repositories/ai_coach_repository.dart';
 import '../../domain/entities/interview_evaluation_result.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/interview_prompt.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/roadmap_prompt.dart';
@@ -21,18 +20,15 @@ import '../utils/llm_response_parser.dart';
 
 /// @repograph
 /// version: 1
-/// node: DefaultAICoachRepository
+/// node: AICoachRepository
 /// type: repository
+/// owns: []
 /// depends_on:
 ///   - AIProviderClient
 ///   - AIConfigRepository
 ///   - AICredentialStore
-/// implements:
-///   - AICoachRepository
-/// owns:
-///   - AICoachRepository
 /// @end
-class DefaultAICoachRepository implements AICoachRepository {
+class AICoachRepository {
   final AIProviderClient _client;
   final AIConfigRepository _configRepo;
   final AICredentialStore _credStore;
@@ -41,7 +37,7 @@ class DefaultAICoachRepository implements AICoachRepository {
 
   Duration Function(int attempt, Duration? retryAfter)? testDelayProvider;
 
-  DefaultAICoachRepository(
+  AICoachRepository(
     this._client,
     this._configRepo,
     this._credStore,
@@ -51,8 +47,9 @@ class DefaultAICoachRepository implements AICoachRepository {
 
   Future<String> _getApiKey(String providerName) async {
     final key = await _credStore.getApiKey(providerName);
-    if (key == null || key.isEmpty)
+    if (key == null || key.isEmpty) {
       throw Exception('API Key not found for $providerName');
+    }
     return key;
   }
 
@@ -104,8 +101,7 @@ class DefaultAICoachRepository implements AICoachRepository {
     }
   }
 
-  @override
-  Future<InterviewEvaluationResult> evaluateInterviewState({
+    Future<InterviewEvaluationResult> evaluateInterviewState({
     required CareerDNA currentDna,
     required List<Map<String, String>> chatHistory,
   }) async {
@@ -163,8 +159,7 @@ class DefaultAICoachRepository implements AICoachRepository {
     }
   }
 
-  @override
-  Future<RoadmapDraft> generateRoadmapSkeleton(CareerDNA dna) async {
+    Future<RoadmapDraft> generateRoadmapSkeleton(CareerDNA dna) async {
     final config = await _configRepo.getConfig();
     if (config == null) throw Exception('AI Configuration not found');
     final apiKey = await _getApiKey(config.provider.name);
@@ -237,8 +232,7 @@ Do not add commentary.''';
     }
   }
 
-  @override
-  Future<RoadmapNode> expandNodeDetail(
+    Future<RoadmapNode> expandNodeDetail(
     RoadmapNode node,
     CareerDNA dna, [
     ResearchPolicy? policy,
@@ -373,8 +367,9 @@ Do not add commentary.''';
         }
         final parsedTasks = <String>[];
         for (var t in tasks) {
-          if (t is! String)
+          if (t is! String) {
             throw const FormatException('All tasks must be strings.');
+          }
           parsedTasks.add(t);
         }
 
@@ -386,8 +381,9 @@ Do not add commentary.''';
         }
         final parsedMilestones = <String>[];
         for (var m in milestones) {
-          if (m is! String)
+          if (m is! String) {
             throw const FormatException('All milestones must be strings.');
+          }
           parsedMilestones.add(m);
         }
 
@@ -399,8 +395,9 @@ Do not add commentary.''';
         }
         final parsedResources = <LearningResource>[];
         for (var r in resources) {
-          if (r is! Map)
+          if (r is! Map) {
             throw const FormatException('Resource must be a JSON object.');
+          }
           final rMap = Map<String, dynamic>.from(r);
           final resTitle = rMap['title'];
           final resType = rMap['type'];

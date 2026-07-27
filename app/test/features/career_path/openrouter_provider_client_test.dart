@@ -1,10 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
-import 'package:careercraft/core/ai/data/openrouter_provider_client.dart';
+import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
 import 'package:careercraft/core/ai/domain/ai_provider.dart';
 import 'package:careercraft/core/ai/domain/generation_config.dart';
-import 'package:careercraft/core/ai/domain/ai_provider_client.dart';
 
 class MockDio implements Dio {
   final Future<Response> Function(String path, {Object? data, Options? options})? postHandler;
@@ -33,7 +32,7 @@ class MockDio implements Dio {
 }
 
 void main() {
-  group('OpenRouterProviderClient', () {
+  group('AIProviderClient', () {
     const config = AIModelConfig(
       provider: AIProvider.openRouter,
       modelId: 'google/gemma-4-26b-a4b-it',
@@ -84,7 +83,7 @@ void main() {
         },
       );
 
-      final client = OpenRouterProviderClient(mockDio);
+      final client = AIProviderClient(mockDio);
       final response = await client.generateText(
         config: config,
         apiKey: 'test-api-key',
@@ -117,7 +116,7 @@ void main() {
         },
       );
 
-      final client = OpenRouterProviderClient(mockDio);
+      final client = AIProviderClient(mockDio);
       final response = await client.generateText(
         config: config,
         apiKey: 'test-api-key',
@@ -152,7 +151,7 @@ void main() {
         },
       );
 
-      final client = OpenRouterProviderClient(mockDio);
+      final client = AIProviderClient(mockDio);
       final response = await client.generateText(
         config: config,
         apiKey: 'test-api-key',
@@ -187,7 +186,7 @@ void main() {
         },
       );
 
-      final client = OpenRouterProviderClient(mockDio);
+      final client = AIProviderClient(mockDio);
       final response = await client.generateText(
         config: config,
         apiKey: 'test-api-key',
@@ -222,7 +221,7 @@ void main() {
         },
       );
 
-      final client = OpenRouterProviderClient(mockDio);
+      final client = AIProviderClient(mockDio);
       final response = await client.generateText(
         config: config,
         apiKey: 'test-api-key',
@@ -249,7 +248,7 @@ void main() {
         },
       );
 
-      final client = OpenRouterProviderClient(mockDio);
+      final client = AIProviderClient(mockDio);
 
       expect(
         () => client.generateText(
@@ -280,7 +279,7 @@ void main() {
         },
       );
 
-      final client = OpenRouterProviderClient(mockDio);
+      final client = AIProviderClient(mockDio);
 
       expect(
         () => client.generateText(

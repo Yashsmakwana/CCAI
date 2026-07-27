@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/ai_credential_store.dart';
-import '../domain/ai_provider_client.dart';
+import '../data/ai_provider_client.dart';
 import '../domain/ai_model_config.dart';
-import '../../../features/settings/domain/repositories/ai_config_repository.dart';
+import '../../../features/settings/data/ai_config_repository.dart';
 import '../../di/injection.dart';
 
 class CredentialSaver {
@@ -22,8 +22,10 @@ class CredentialSaver {
 
     await _configRepo.saveConfig(config);
     await _credStore.saveApiKey(config.provider.name, apiKey);
-    if (tavilyApiKey != null && tavilyApiKey.isNotEmpty) {
-      await _credStore.saveApiKey('tavily', tavilyApiKey);
+    if (tavilyApiKey != null && tavilyApiKey.trim().isNotEmpty) {
+      await _credStore.saveApiKey('tavily', tavilyApiKey.trim());
+    } else {
+      await _credStore.deleteApiKey('tavily');
     }
     return true;
   }

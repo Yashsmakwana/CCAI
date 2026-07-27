@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
 import '../../domain/repositories/search_provider.dart';
@@ -26,6 +27,7 @@ class TavilySearchProvider implements SearchProvider {
       final response = await _dio.post(
         'https://api.tavily.com/search',
         data: {
+          'api_key': apiKey.trim(),
           'query': query,
           'max_results': limit,
           'include_raw_content': false,
@@ -56,7 +58,7 @@ class TavilySearchProvider implements SearchProvider {
       }
     } catch (e) {
       // Fail gracefully and return empty list rather than crashing, but log the error
-      print('Tavily search failed: $e');
+      debugPrint('Tavily search failed: $e');
     }
     return const [];
   }

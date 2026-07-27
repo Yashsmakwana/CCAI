@@ -1,13 +1,14 @@
 @Tags(['ui'])
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/core/di/injection.dart';
 import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
-import 'package:careercraft/features/settings/domain/repositories/ai_config_repository.dart';
+import 'package:careercraft/features/settings/data/ai_config_repository.dart';
 import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
-import 'package:careercraft/core/ai/domain/ai_provider_client.dart';
+import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/features/career_path/presentation/onboarding_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -29,6 +30,8 @@ class FakeAICredentialStore implements AICredentialStore {
 }
 
 class FakeAIProviderClient implements AIProviderClient {
+  @override
+  Dio get dio => Dio();
   bool shouldSucceed = true;
   @override
   Future<String> generateText({required config, required apiKey, required systemPrompt, required userPrompt, history = const []}) async => '';

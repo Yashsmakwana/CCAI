@@ -8,7 +8,7 @@ import '../../../core/ai/domain/ai_provider.dart';
 import '../../../core/ai/application/credential_saver.dart';
 import '../../../core/ai/domain/ai_model_config.dart';
 import '../../../core/di/injection.dart';
-
+import 'package:flutter_animate/flutter_animate.dart';
 /// The visual phases of the onboarding wizard.
 ///
 /// Controls which view is rendered: the intro/outro typewriter splash,
@@ -71,17 +71,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _runOutroSequence() {
     FocusScope.of(context).unfocus();
-    setState(() {
-      _view = OnboardingView.outroSplash;
-    });
+    if (mounted) {
+      setState(() {
+        _view = OnboardingView.outroSplash;
+      });
+    }
   }
 
   void _navigateToHome() {
-    try {
-      context.go('/');
-    } catch (e) {
-      debugPrint("GoRouter navigation skipped: $e");
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        try {
+          context.go('/');
+        } catch (e) {
+          debugPrint("GoRouter navigation fallback: $e");
+        }
+      }
+    });
   }
 
   Future<void> _finishAndSave() async {
@@ -223,7 +229,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 duration: const Duration(milliseconds: 300),
                 child: KeyedSubtree(
                   key: ValueKey(_currentStep),
-                  child: _buildStepContent(theme, fgMuted, fgSubtle, accent),
+                  child: _buildStepContent(theme, fgMuted, fgSubtle, accent)
+                      .animate()
+                      .fadeIn(duration: 300.ms)
+                      .slideX(begin: 0.05, end: 0, duration: 300.ms, curve: Curves.easeOut),
                 ),
               ),
               const SizedBox(height: 32),
@@ -324,7 +333,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             const SizedBox(height: 24),
             DropdownButtonFormField<AIProvider>(
-              value: _selectedProvider,
+              initialValue: _selectedProvider,
               dropdownColor: theme.scaffoldBackgroundColor,
               icon: Icon(Icons.arrow_drop_down, color: fgMuted),
               style: GoogleFonts.jetBrainsMono(
@@ -539,6 +548,7 @@ class TypewriterIntroView extends StatefulWidget {
 class _TypewriterIntroViewState extends State<TypewriterIntroView> {
   String _displayText = "";
   Timer? _timer;
+  bool _isFinished = false;
 
   @override
   void initState() {
@@ -550,6 +560,15 @@ class _TypewriterIntroViewState extends State<TypewriterIntroView> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  void _finish() {
+    if (_isFinished) return;
+    _isFinished = true;
+    _timer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onFinished();
+    });
   }
 
   Future<void> _wait(Duration duration) {
@@ -565,7 +584,7 @@ class _TypewriterIntroViewState extends State<TypewriterIntroView> {
     int charIndex = 1;
     _timer?.cancel();
     _timer = Timer.periodic(speed, (timer) {
-      if (!mounted) {
+      if (!mounted || _isFinished) {
         timer.cancel();
         return;
       }
@@ -574,7 +593,7 @@ class _TypewriterIntroViewState extends State<TypewriterIntroView> {
       });
       if (charIndex >= text.length) {
         timer.cancel();
-        completer.complete();
+        if (!completer.isCompleted) completer.complete();
       } else {
         charIndex++;
       }
@@ -592,7 +611,7 @@ class _TypewriterIntroViewState extends State<TypewriterIntroView> {
       return completer.future;
     }
     _timer = Timer.periodic(speed, (timer) {
-      if (!mounted) {
+      if (!mounted || _isFinished) {
         timer.cancel();
         return;
       }
@@ -601,7 +620,7 @@ class _TypewriterIntroViewState extends State<TypewriterIntroView> {
       });
       if (charIndex <= 0) {
         timer.cancel();
-        completer.complete();
+        if (!completer.isCompleted) completer.complete();
       } else {
         charIndex--;
       }
@@ -610,16 +629,16 @@ class _TypewriterIntroViewState extends State<TypewriterIntroView> {
   }
 
   Future<void> _runSequence() async {
-    await _typeText("Welcome to CCAI", const Duration(milliseconds: 50));
-    await _wait(const Duration(milliseconds: 900));
-    if (!mounted) return;
-    await _eraseText(const Duration(milliseconds: 30));
-    await _wait(const Duration(milliseconds: 300));
-    if (!mounted) return;
-    await _typeText("Let's get you started", const Duration(milliseconds: 50));
-    await _wait(const Duration(milliseconds: 1200));
-    if (mounted) {
-      widget.onFinished();
+    await _typeText("Welcome to CCAI", const Duration(milliseconds: 40));
+    await _wait(const Duration(milliseconds: 600));
+    if (!mounted || _isFinished) return;
+    await _eraseText(const Duration(milliseconds: 25));
+    await _wait(const Duration(milliseconds: 200));
+    if (!mounted || _isFinished) return;
+    await _typeText("Let's get you started", const Duration(milliseconds: 40));
+    await _wait(const Duration(milliseconds: 800));
+    if (mounted && !_isFinished) {
+      _finish();
     }
   }
 
@@ -627,28 +646,45 @@ class _TypewriterIntroViewState extends State<TypewriterIntroView> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final containerWidth = screenWidth > 500 ? 400.0 : screenWidth * 0.9;
-    return Center(
-      child: SizedBox(
-        width: containerWidth,
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: _displayText,
-                style: GoogleFonts.jetBrainsMono(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _finish,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: containerWidth,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: _displayText,
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 4.0),
+                        child: BlinkingCursor(),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Padding(
-                  padding: EdgeInsets.only(left: 4.0),
-                  child: BlinkingCursor(),
-                ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              "Tap anywhere to skip",
+              style: GoogleFonts.jetBrainsMono(
+                color: Theme.of(context).fgSubtle.withAlpha(120),
+                fontSize: 10,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -667,6 +703,7 @@ class TypewriterOutroView extends StatefulWidget {
 class _TypewriterOutroViewState extends State<TypewriterOutroView> {
   String _displayText = "";
   Timer? _timer;
+  bool _isFinished = false;
 
   @override
   void initState() {
@@ -680,11 +717,20 @@ class _TypewriterOutroViewState extends State<TypewriterOutroView> {
     super.dispose();
   }
 
+  void _finish() {
+    if (_isFinished) return;
+    _isFinished = true;
+    _timer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onFinished();
+    });
+  }
+
   Future<void> _runSequence() async {
     final text = "That's all, Here you go.";
     int charIndex = 1;
-    _timer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
-      if (!mounted) {
+    _timer = Timer.periodic(const Duration(milliseconds: 40), (timer) {
+      if (!mounted || _isFinished) {
         timer.cancel();
         return;
       }
@@ -693,8 +739,8 @@ class _TypewriterOutroViewState extends State<TypewriterOutroView> {
       });
       if (charIndex >= text.length) {
         timer.cancel();
-        Timer(const Duration(milliseconds: 1200), () {
-          if (mounted) widget.onFinished();
+        _timer = Timer(const Duration(milliseconds: 800), () {
+          _finish();
         });
       } else {
         charIndex++;
@@ -706,28 +752,45 @@ class _TypewriterOutroViewState extends State<TypewriterOutroView> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final containerWidth = screenWidth > 500 ? 400.0 : screenWidth * 0.9;
-    return Center(
-      child: SizedBox(
-        width: containerWidth,
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: _displayText,
-                style: GoogleFonts.jetBrainsMono(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _finish,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: containerWidth,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: _displayText,
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 4.0),
+                        child: BlinkingCursor(),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: Padding(
-                  padding: EdgeInsets.only(left: 4.0),
-                  child: BlinkingCursor(),
-                ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              "Tap anywhere to skip",
+              style: GoogleFonts.jetBrainsMono(
+                color: Theme.of(context).fgSubtle.withAlpha(120),
+                fontSize: 10,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

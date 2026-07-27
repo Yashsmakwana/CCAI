@@ -1,30 +1,24 @@
 import 'package:dio/dio.dart';
 import '../../domain/entities/job_match.dart';
-import '../../domain/repositories/job_hunter_repository.dart';
 
 /// @repograph
 /// version: 1
-/// node: JobHunterRepositoryImpl
+/// node: JobHunterRepository
 /// type: repository
 /// depends_on:
 ///   - DioClient
 ///   - JobMatch
-/// implements:
-///   - JobHunterRepository
-/// owns:
-///   - JobMatch
 /// @end
-class JobHunterRepositoryImpl implements JobHunterRepository {
+class JobHunterRepository {
   final Dio dio;
   final String baseUrl;
 
-  JobHunterRepositoryImpl({
+  JobHunterRepository({
     required this.dio,
     this.baseUrl = 'http://localhost:3000/api/job-hunter',
   });
 
-  @override
-  Future<List<JobMatch>> getJobFeed({required String userId}) async {
+    Future<List<JobMatch>> getJobFeed({required String userId}) async {
     try {
       final response = await dio.get(
         '$baseUrl/feed',
@@ -40,8 +34,7 @@ class JobHunterRepositoryImpl implements JobHunterRepository {
     return _getFallbackFeed(userId);
   }
 
-  @override
-  Future<bool> startJobHunterAgent({required String userId}) async {
+    Future<bool> startJobHunterAgent({required String userId}) async {
     try {
       final response = await dio.post(
         '$baseUrl/start',
@@ -53,8 +46,7 @@ class JobHunterRepositoryImpl implements JobHunterRepository {
     }
   }
 
-  @override
-  Future<JobMatch> updateMatchStatus({
+    Future<JobMatch> updateMatchStatus({
     required String matchId,
     required String status,
   }) async {

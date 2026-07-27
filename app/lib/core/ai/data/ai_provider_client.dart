@@ -1,26 +1,18 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../domain/ai_model_config.dart';
-import '../domain/ai_provider_client.dart';
 
 /// @repograph
 /// version: 1
-/// node: OpenRouterProviderClient
+/// node: AIProviderClient
 /// type: repository
-/// implements:
-///   - AIProviderClient
-/// depends_on:
-///   - DioClient
-/// owns:
-///   - AIProviderClient
-///   - DioClient
 /// @end
-class OpenRouterProviderClient implements AIProviderClient {
+class AIProviderClient {
   final Dio dio;
 
-  OpenRouterProviderClient(this.dio);
+  AIProviderClient(this.dio);
 
-  @override
-  Future<String> generateText({
+    Future<String> generateText({
     required AIModelConfig config,
     required String apiKey,
     required String systemPrompt,
@@ -113,8 +105,7 @@ class OpenRouterProviderClient implements AIProviderClient {
     }
   }
 
-  @override
-  Future<bool> testConnection({
+    Future<bool> testConnection({
     required AIModelConfig config,
     required String apiKey,
   }) async {
@@ -127,11 +118,13 @@ class OpenRouterProviderClient implements AIProviderClient {
       );
       return result.trim().toUpperCase().contains('OK');
     } catch (e) {
-      print('AI Connection Test failed: $e');
+      debugPrint('AI Connection Test failed: $e');
       if (e is AIFailure) {
-        print('AIFailure message: ${e.message}');
+        debugPrint('AIFailure message: ${e.message}');
       }
       return false;
     }
   }
 }
+enum AIFailureType { transient, nonRetryable, validation }
+class AIFailure implements Exception { final String message; final AIFailureType type; final Duration? retryAfter; AIFailure(this.message, [this.type = AIFailureType.nonRetryable, this.retryAfter]); }

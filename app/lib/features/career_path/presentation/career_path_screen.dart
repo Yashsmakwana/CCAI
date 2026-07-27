@@ -30,6 +30,11 @@ class CareerPathScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.work_outline),
+            tooltip: 'Job Hunter Agent',
+            onPressed: () => context.push('/job-hunter'),
+          ),
+          IconButton(
             icon: const Icon(Icons.speed),
             tooltip: 'Change Pace',
             onPressed: !hasRoadmap
@@ -38,6 +43,7 @@ class CareerPathScreen extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.settings),
+            tooltip: 'Settings',
             onPressed: () => context.push('/settings'),
           ),
           const SizedBox(width: 8),

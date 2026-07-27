@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/di/injection.dart';
 import '../application/generate_roadmap_use_case.dart';
 import '../domain/entities/career_dna.dart';
-import '../domain/repositories/ai_coach_repository.dart';
+import '../data/repositories/ai_coach_repository.dart';
 import '../domain/repositories/storage_repository.dart';
 import '../domain/services/interview_completion_policy.dart';
-import '../../../../core/ai/domain/ai_provider_client.dart';
+import '../../../../core/ai/data/ai_provider_client.dart';
 import '../domain/entities/research_policy.dart';
 
 enum InterviewStatus {
@@ -99,8 +99,6 @@ class InterviewController extends StateNotifier<InterviewState> {
       if (status == InterviewStatus.interviewing &&
           history.isNotEmpty &&
           history.last['role'] == 'user') {
-        await _evaluate();
-      } else if (history.isEmpty && status == InterviewStatus.interviewing) {
         await _evaluate();
       }
     } catch (error) {
