@@ -7,6 +7,8 @@ import 'interview_controller.dart';
 import 'leet_shifter_text.dart';
 import '../domain/entities/research_policy.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../chat_history/presentation/widgets/chat_sidebar.dart';
+import '../../chat_history/presentation/providers/chat_session_notifier.dart';
 
 class InterviewScreen extends ConsumerStatefulWidget {
   const InterviewScreen({super.key});
@@ -84,6 +86,10 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.home_outlined, size: 20),
+          onPressed: () => context.go('/'),
+        ),
         title: Row(
           children: [
             const Text('CCAI'),
@@ -124,6 +130,10 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
         ],
       ),
       body: SafeArea(
+        child: Stack(
+          children: [
+            // Main content
+            Positioned.fill(
         child: Column(
           children: [
             // Error Banner
@@ -441,10 +451,35 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                   ],
                 ),
               ).animate().fadeIn(duration: 400.ms, delay: 200.ms),
-          ],
-        ),
-      ),
-    );
+            ), // close Positioned.fill
+
+            // Slim Chat Sidebar overlay
+            ChatSidebar(
+              feature: 'career_path',
+              onSessionSelected: (sessionId) {
+                ref.read(chatSessionNotifierProvider.notifier).setActiveSession(sessionId);
+                ref.read(interviewControllerProvider.notifier).loadSession(sessionId);
+              },
+              onNewSession: () async {
+                final notifier = ref.read(chatSessionNotifierProvider.notifier);
+                final session = await notifier.createNewSession(
+                  feature: 'career_path',
+                  title: 'Career Path ${DateTime.now().day}/${DateTime.now().month}',
+                  iconName: 'route',
+                );
+                ref.read(interviewControllerProvider.notifier).loadSession(session.id);
+              },
+              onFork: () async {
+                final forked = await ref.read(chatSessionNotifierProvider.notifier).forkActiveSession();
+                if (forked != null) {
+                  ref.read(interviewControllerProvider.notifier).loadSession(forked.id);
+                }
+              },
+            ),
+          ], // close Stack children
+        ), // close Stack
+      ), // close SafeArea
+    ); // close Scaffold
   }
 
   Widget _buildMessageContent(

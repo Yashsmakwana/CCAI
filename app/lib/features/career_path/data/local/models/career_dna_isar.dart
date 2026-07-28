@@ -3,6 +3,14 @@ import '../../../domain/entities/career_dna.dart';
 
 part 'career_dna_isar.g.dart';
 
+/// @repograph
+/// version: 1
+/// node: CareerDnaIsar
+/// type: model
+/// depends_on:
+///   - CareerDNA
+/// owns: []
+/// @end
 @collection
 class CareerDnaIsar {
   Id id = 1;

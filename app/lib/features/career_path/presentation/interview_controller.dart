@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:careercraft/features/chat_history/domain/entities/chat_session.dart';
 import '../../../core/di/injection.dart';
 import '../application/generate_roadmap_use_case.dart';
 import '../domain/entities/career_dna.dart';
@@ -8,6 +9,19 @@ import '../domain/services/interview_completion_policy.dart';
 import '../../../../core/ai/data/ai_provider_client.dart';
 import '../domain/entities/research_policy.dart';
 
+/// @repograph
+/// version: 1
+/// node: InterviewController
+/// type: state_notifier
+/// depends_on:
+///   - AICoachRepository
+///   - StorageRepository
+///   - GenerateRoadmapUseCase
+///   - InterviewCompletionPolicy
+/// owns:
+///   - InterviewState
+/// @end
+
 enum InterviewStatus {
   interviewing,
   requiresCriticalDetails,
@@ -16,6 +30,14 @@ enum InterviewStatus {
   roadmapReady,
 }
 
+/// @repograph
+/// version: 1
+/// node: InterviewState
+/// type: state
+/// depends_on:
+///   - CareerDNA
+/// owns: []
+/// @end
 class InterviewState {
   final CareerDNA dna;
   final List<Map<String, String>> chatHistory;
@@ -54,6 +76,7 @@ class InterviewState {
 }
 
 class InterviewController extends StateNotifier<InterviewState> {
+  String sessionId;
   final AICoachRepository _aiCoachRepo;
   final StorageRepository _storageRepo;
   final GenerateRoadmapUseCase _generateRoadmap;
@@ -62,27 +85,47 @@ class InterviewController extends StateNotifier<InterviewState> {
   InterviewController(
     this._aiCoachRepo,
     this._storageRepo,
-    this._generateRoadmap,
-  ) : super(InterviewState(dna: CareerDNA())) {
+    this._generateRoadmap, {
+    this.sessionId = 'default_career_path',
+  }) : super(InterviewState(dna: CareerDNA())) {
     _init();
+  }
+
+  /// Switch to a different session, re-loading its chat history and state.
+  Future<void> loadSession(String newSessionId) async {
+    sessionId = newSessionId;
+    await _init();
   }
 
   Future<void> _init() async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final savedDna = await _storageRepo.getCareerDNA();
-      final chatData = await _storageRepo.getChatState();
-      final history = (chatData['history'] as List)
-          .whereType<Map>()
-          .map((message) => Map<String, String>.from(message))
-          .toList();
-      var status = InterviewStatus.values.firstWhere(
-        (value) => value.name == chatData['status'],
-        orElse: () => InterviewStatus.interviewing,
-      );
+      final savedDna = await _storageRepo.getCareerDNAForSession(sessionId);
+      final chatSession = await _storageRepo.getChatSession(sessionId);
+      final legacyChatState = await _storageRepo.getChatState();
 
-      // Fix: Override status if a roadmap has already been generated
-      final roadmap = await _storageRepo.getRoadmap();
+      final List<Map<String, String>> history;
+      if (chatSession != null && chatSession.messages.isNotEmpty) {
+        history = chatSession.messages;
+      } else if (sessionId == 'default_career_path') {
+        history = (legacyChatState['history'] as List?)
+                ?.whereType<Map>()
+                .map((message) => Map<String, String>.from(message))
+                .toList() ??
+            [];
+      } else {
+        history = [];
+      }
+
+      var status = InterviewStatus.interviewing;
+      if (chatSession == null && sessionId == 'default_career_path' && legacyChatState['status'] != null) {
+        status = InterviewStatus.values.firstWhere(
+          (value) => value.name == legacyChatState['status'],
+          orElse: () => InterviewStatus.interviewing,
+        );
+      }
+
+      final roadmap = await _storageRepo.getRoadmapForSession(sessionId);
       if (roadmap != null) {
         status = InterviewStatus.roadmapReady;
       }
@@ -95,7 +138,6 @@ class InterviewController extends StateNotifier<InterviewState> {
         status: savedDna == null ? InterviewStatus.interviewing : status,
       );
 
-      // Recover interrupted flow: if history ends with a user message, trigger _evaluate
       if (status == InterviewStatus.interviewing &&
           history.isNotEmpty &&
           history.last['role'] == 'user') {
@@ -112,6 +154,27 @@ class InterviewController extends StateNotifier<InterviewState> {
     }
   }
 
+  Future<void> _persistSessionData(List<Map<String, String>> history, InterviewStatus status) async {
+    final existingSession = await _storageRepo.getChatSession(sessionId);
+    final now = DateTime.now();
+    final updatedSession = (existingSession ??
+            ChatSession(
+              id: sessionId,
+              feature: 'career_path',
+              title: state.dna.targetRole.isNotEmpty ? state.dna.targetRole : 'Career Path Chat',
+              createdAt: now,
+              updatedAt: now,
+            ))
+        .copyWith(
+      messages: history,
+      updatedAt: now,
+      title: state.dna.targetRole.isNotEmpty ? state.dna.targetRole : null,
+    );
+
+    await _storageRepo.saveChatSession(updatedSession);
+    await _storageRepo.saveChatState(history, status.name);
+  }
+
   Future<void> sendMessage(String message) async {
     if (message.trim().isEmpty ||
         state.isLoading ||
@@ -126,7 +189,7 @@ class InterviewController extends StateNotifier<InterviewState> {
       clearError: true,
     );
     try {
-      await _storageRepo.saveChatState(history, InterviewStatus.interviewing.name);
+      await _persistSessionData(history, InterviewStatus.interviewing);
       await _evaluate();
     } catch (error) {
       if (mounted) {
@@ -159,8 +222,10 @@ class InterviewController extends StateNotifier<InterviewState> {
     );
     final history = [...state.chatHistory, {'role': 'assistant', 'content': assistantMessage}];
 
+    await _storageRepo.saveCareerDNAForSession(sessionId, dna);
     await _storageRepo.saveCareerDNA(dna);
-    await _storageRepo.saveChatState(history, status.name);
+    await _persistSessionData(history, status);
+
     if (!mounted) return;
     state = state.copyWith(
       dna: dna,
@@ -194,8 +259,9 @@ class InterviewController extends StateNotifier<InterviewState> {
     ];
     state = state.copyWith(isLoading: true, clearError: true);
     try {
+      await _storageRepo.saveCareerDNAForSession(sessionId, dna);
       await _storageRepo.saveCareerDNA(dna);
-      await _storageRepo.saveChatState(history, InterviewStatus.generationAvailable.name);
+      await _persistSessionData(history, InterviewStatus.generationAvailable);
       state = state.copyWith(
         dna: dna,
         chatHistory: history,
@@ -211,7 +277,7 @@ class InterviewController extends StateNotifier<InterviewState> {
     if (state.status != InterviewStatus.generationAvailable || state.isLoading) return;
     state = state.copyWith(status: InterviewStatus.interviewing, clearError: true);
     try {
-      await _storageRepo.saveChatState(state.chatHistory, InterviewStatus.interviewing.name);
+      await _persistSessionData(state.chatHistory, InterviewStatus.interviewing);
     } catch (error) {
       state = state.copyWith(error: error.toString(), status: InterviewStatus.generationAvailable);
     }
@@ -229,7 +295,8 @@ class InterviewController extends StateNotifier<InterviewState> {
       clearError: true,
     );
     try {
-      await _generateRoadmap.execute(state.dna, state.researchPolicy.type.name);
+      final roadmap = await _generateRoadmap.execute(state.dna, state.researchPolicy.type.name);
+      await _storageRepo.saveRoadmapForSession(sessionId, roadmap);
       state = state.copyWith(
         status: InterviewStatus.roadmapReady,
         isLoading: false,
@@ -254,10 +321,21 @@ class InterviewController extends StateNotifier<InterviewState> {
   }
 }
 
+final interviewControllerFamilyProvider = StateNotifierProvider.autoDispose
+    .family<InterviewController, InterviewState, String>((ref, sessionId) {
+  return InterviewController(
+    ref.watch(aiCoachRepositoryProvider),
+    ref.watch(storageRepositoryProvider),
+    ref.watch(generateRoadmapUseCaseProvider),
+    sessionId: sessionId,
+  );
+});
+
 final interviewControllerProvider = StateNotifierProvider.autoDispose<InterviewController, InterviewState>((ref) {
   return InterviewController(
     ref.watch(aiCoachRepositoryProvider),
     ref.watch(storageRepositoryProvider),
     ref.watch(generateRoadmapUseCaseProvider),
+    sessionId: 'default_career_path',
   );
 });

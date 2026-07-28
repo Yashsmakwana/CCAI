@@ -8,6 +8,15 @@ import '../data/repositories/ai_coach_repository.dart';
 import '../domain/repositories/storage_repository.dart';
 import '../domain/utils/cycle_detector.dart';
 
+/// @repograph
+/// version: 1
+/// node: GenerateRoadmapUseCase
+/// type: use_case
+/// depends_on:
+///   - AICoachRepository
+///   - StorageRepository
+/// owns: []
+/// @end
 class GenerateRoadmapUseCase {
   final AICoachRepository _aiCoachRepository;
   final StorageRepository _storageRepository;

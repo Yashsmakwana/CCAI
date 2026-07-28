@@ -7,6 +7,8 @@ import 'package:careercraft/features/career_path/data/local/isar_storage_reposit
 import 'package:careercraft/features/career_path/data/local/models/career_dna_isar.dart';
 import 'package:careercraft/features/career_path/data/local/models/roadmap_isar.dart';
 import 'package:careercraft/features/career_path/data/local/models/chat_history_isar.dart';
+import 'package:careercraft/features/chat_history/data/models/chat_session_isar.dart';
+import 'package:careercraft/features/chat_history/data/models/path_version_isar.dart';
 import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
 import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/data/secure_credential_store.dart';
@@ -28,7 +30,14 @@ final getIt = GetIt.instance;
 Future<void> setupInjection() async {
   final dir = await getApplicationDocumentsDirectory();
   final isar = await Isar.open(
-    [CareerDnaIsarSchema, RoadmapIsarSchema, ChatHistoryIsarSchema, PacingPreferencesIsarSchema],
+    [
+      CareerDnaIsarSchema,
+      RoadmapIsarSchema,
+      ChatHistoryIsarSchema,
+      PacingPreferencesIsarSchema,
+      ChatSessionIsarSchema,
+      PathVersionIsarSchema,
+    ],
     directory: dir.path,
   );
   getIt.registerSingleton<Isar>(isar);
@@ -36,15 +45,15 @@ Future<void> setupInjection() async {
   // Core Dependencies
   getIt.registerLazySingleton<Logger>(() => appLogger);
   getIt.registerLazySingleton<Dio>(() => createDioClient());
-  
+
   // AI Core
   getIt.registerLazySingleton<AICredentialStore>(() => SecureCredentialStore());
   getIt.registerLazySingleton<AIProviderClient>(() => AIProviderClient(getIt()));
-  
+
   // Research Tools
   getIt.registerLazySingleton<SearchProvider>(() => TavilySearchProvider(getIt(), getIt()));
   getIt.registerLazySingleton<EvidenceCurator>(() => EvidenceCurator());
-  
+
   // Repositories
   getIt.registerLazySingleton<StorageRepository>(() => IsarStorageRepository(getIt()));
   getIt.registerLazySingleton<AIConfigRepository>(() => AIConfigRepository());
@@ -65,10 +74,9 @@ final generateRoadmapUseCaseProvider = Provider<GenerateRoadmapUseCase>((ref) =>
 final aiConfigStateProvider = FutureProvider<bool>((ref) async {
   final repo = ref.watch(aiConfigRepositoryProvider);
   final cred = ref.watch(aiCredentialStoreProvider);
-  
+
   final config = await repo.getConfig();
   if (config == null) return false;
-  
+
   return await cred.hasApiKey(config.provider.name);
 });
-

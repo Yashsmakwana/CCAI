@@ -19,6 +19,10 @@ class CareerPathScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.home_outlined, size: 20),
+          onPressed: () => context.go('/'),
+        ),
         title: Row(
           children: [
             const Text('CCAI'),
@@ -29,6 +33,14 @@ class CareerPathScreen extends ConsumerWidget {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.inventory_2_outlined, size: 20),
+            tooltip: 'Version Archive',
+            onPressed: () {
+              final sessionId = ref.read(roadmapNotifierProvider.notifier).sessionId;
+              context.push('/path/archive/$sessionId');
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.work_outline),
             tooltip: 'Job Hunter Agent',

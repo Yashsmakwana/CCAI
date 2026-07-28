@@ -232,5 +232,39 @@ Perform a comprehensive audit of the CareerCraft AI codebase and output a critic
 - [ ] The critique cites specific files in the workspace directory (e.g. repositories, models, presentation screens) with concrete code evidence rather than generic advice.
 - [ ] All recommendations are ranked by priority (Critical, High, Medium, Low) and mapped to execution complexity and architectural risk.
 
+## Follow-up — 2026-07-28T20:21:59Z
+
+Implement a centralized HomeScreen with navigation to three core features, a unified slim chat history sidebar with glitch-preview tooltips, and isolated in-place chat versioning (with archiving and UI forking) for the CareerCraft AI Flutter application.
+
+Working directory: D:\Projects\CCAI
+Integrity mode: development
+
+## Requirements
+
+### R1. Central HomeScreen Navigation
+Replace the current immediate redirect to `InterviewScreen` with a new `HomeScreen` serving as the main hub. It must contain three prominent navigation options: Career Path Generator, Job Hunter, and Deep Research Agent.
+
+### R2. Slim Chat History Sidebar
+Implement a hidden-by-default, slim sidebar toggled via a top-left icon, available within each of the three feature screens. It must display a vertical list of icons representing isolated past chat sessions. Long-pressing an icon should apply a blur/glitch effect to the main screen and display a summary preview of that session.
+
+### R3. In-Place Versioning & Forking
+When a user personalizes a path, update the current path in-place without cluttering the sidebar. Provide a "Fork" UI button (🔀) to explicitly branch a chat into a new isolated session. The LLM context must remain isolated per session.
+
+### R4. Version Archives
+Implement a localized Archive button at the end of a generated path to view its specific version history, alongside a Global Archive section accessible from the HomeScreen to view all maintained versions across the app.
+
+## Acceptance Criteria
+
+### UI & Navigation Verification
+- [ ] The app launches to the `HomeScreen` instead of immediately starting a career path chat.
+- [ ] The slim sidebar toggles correctly and displays session icons.
+- [ ] Long-pressing a sidebar icon triggers the glitch overlay and preview tooltip.
+
+### State & Architecture Verification
+- [ ] Forking duplicates a session in the state manager (Riverpod) and adds a new icon to the sidebar.
+- [ ] Updating a path increments its version in-place without duplicating the sidebar icon.
+- [ ] The app compiles cleanly and passes static analysis (`dart analyze`).
+
+
 
 

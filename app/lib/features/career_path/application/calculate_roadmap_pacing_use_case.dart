@@ -4,6 +4,15 @@ import '../domain/entities/node_completion_state.dart';
 import '../domain/repositories/storage_repository.dart';
 import '../domain/utils/cycle_detector.dart';
 
+/// @repograph
+/// version: 1
+/// node: CalculateRoadmapPacingUseCase
+/// type: use_case
+/// depends_on:
+///   - StorageRepository
+///   - Roadmap
+/// owns: []
+/// @end
 class CalculateRoadmapPacingUseCase {
   final StorageRepository _storageRepo;
 

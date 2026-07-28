@@ -7,6 +7,14 @@ final jobHunterRepositoryProvider = Provider<JobHunterRepository>((ref) {
   return JobHunterRepository(dio: Dio());
 });
 
+/// @repograph
+/// version: 1
+/// node: JobHunterState
+/// type: state
+/// depends_on:
+///   - JobMatch
+/// owns: []
+/// @end
 class JobHunterState {
   final bool isLoading;
   final bool isAgentRunning;
@@ -43,7 +51,7 @@ class JobHunterState {
 ///   - JobHunterRepository
 ///   - JobMatch
 /// owns:
-///   - JobHunterRepository
+///   - JobHunterState
 /// @end
 class JobHunterNotifier extends StateNotifier<JobHunterState> {
   final JobHunterRepository repository;

@@ -1,0 +1,284 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import '../../../core/theme/app_theme.dart';
+
+/// @repograph
+/// version: 1
+/// node: HomeScreen
+/// type: widget
+/// depends_on: []
+/// owns: []
+/// @end
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = theme.accent;
+    final fgMuted = theme.fgMuted;
+    final fgSubtle = theme.fgSubtle;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Logo / Brand
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: accent.withAlpha(20),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: accent.withAlpha(60),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'CC',
+                        style: GoogleFonts.jetBrainsMono(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          color: accent,
+                        ),
+                      ),
+                    ),
+                  )
+                      .animate()
+                      .fadeIn(duration: 600.ms)
+                      .scale(begin: const Offset(0.8, 0.8), end: const Offset(1.0, 1.0), duration: 600.ms),
+                  const SizedBox(height: 16),
+                  Text(
+                    'CCAI',
+                    style: GoogleFonts.jetBrainsMono(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 4,
+                    ),
+                  ).animate().fadeIn(delay: 200.ms, duration: 500.ms),
+                  const SizedBox(height: 4),
+                  Text(
+                    'CareerCraft AI',
+                    style: GoogleFonts.jetBrainsMono(
+                      fontSize: 12,
+                      color: fgSubtle,
+                      letterSpacing: 2,
+                    ),
+                  ).animate().fadeIn(delay: 400.ms, duration: 500.ms),
+
+                  const SizedBox(height: 48),
+
+                  // Feature Cards
+                  _FeatureCard(
+                    index: 0,
+                    icon: Icons.route_rounded,
+                    title: 'Career Path Generator',
+                    subtitle: 'AI-powered personalized career roadmaps',
+                    accentColor: accent,
+                    onTap: () => context.go('/career-path'),
+                  ),
+                  const SizedBox(height: 16),
+                  _FeatureCard(
+                    index: 1,
+                    icon: Icons.radar_rounded,
+                    title: 'Job Hunter',
+                    subtitle: 'Async agent for real-time job discovery',
+                    accentColor: const Color(0xFF3B82F6), // Blue
+                    onTap: () => context.go('/job-hunter'),
+                  ),
+                  const SizedBox(height: 16),
+                  _FeatureCard(
+                    index: 2,
+                    icon: Icons.hub_rounded,
+                    title: 'Deep Research Agent',
+                    subtitle: 'Evidence-backed deep-dive analysis',
+                    accentColor: const Color(0xFFA855F7), // Purple
+                    onTap: () => context.go('/deep-research'),
+                  ),
+
+                  const SizedBox(height: 48),
+
+                  // Global Archive Link
+                  TextButton.icon(
+                    onPressed: () => context.go('/archive'),
+                    icon: Icon(Icons.inventory_2_outlined, size: 16, color: fgSubtle),
+                    label: Text(
+                      'Global Archive',
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 11,
+                        color: fgSubtle,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ).animate().fadeIn(delay: 800.ms, duration: 500.ms),
+
+                  const SizedBox(height: 8),
+
+                  // Settings
+                  TextButton.icon(
+                    onPressed: () => context.push('/settings'),
+                    icon: Icon(Icons.settings_outlined, size: 16, color: fgSubtle),
+                    label: Text(
+                      'Settings',
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 11,
+                        color: fgSubtle,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ).animate().fadeIn(delay: 900.ms, duration: 500.ms),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FeatureCard extends StatefulWidget {
+  final int index;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color accentColor;
+  final VoidCallback onTap;
+
+  const _FeatureCard({
+    required this.index,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.accentColor,
+    required this.onTap,
+  });
+
+  @override
+  State<_FeatureCard> createState() => _FeatureCardState();
+}
+
+class _FeatureCardState extends State<_FeatureCard> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final borderColor = isDark ? const Color(0xFF1F2937) : const Color(0xFFE5E7EB);
+    final surfaceColor = isDark ? const Color(0xFF111827) : const Color(0xFFF9FAFB);
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      child: AnimatedScale(
+        scale: _isPressed ? 0.97 : 1.0,
+        duration: const Duration(milliseconds: 100),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: _isPressed
+                ? widget.accentColor.withAlpha(isDark ? 15 : 8)
+                : surfaceColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: _isPressed ? widget.accentColor.withAlpha(100) : borderColor,
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            children: [
+              // Icon Container
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: widget.accentColor.withAlpha(25),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  widget.icon,
+                  color: widget.accentColor,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 16),
+              // Text
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.title,
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.subtitle,
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 11,
+                        color: theme.fgMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: theme.fgSubtle,
+                size: 20,
+              ),
+            ],
+          ),
+        ),
+      ),
+    )
+        .animate()
+        .fadeIn(delay: Duration(milliseconds: 300 + (widget.index * 150)), duration: 500.ms)
+        .slideX(begin: 0.05, end: 0, delay: Duration(milliseconds: 300 + (widget.index * 150)), duration: 500.ms);
+  }
+}

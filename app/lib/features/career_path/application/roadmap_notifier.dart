@@ -9,6 +9,26 @@ import '../domain/repositories/storage_repository.dart';
 import 'calculate_roadmap_pacing_use_case.dart';
 import '../domain/entities/research_policy.dart';
 
+/// @repograph
+/// version: 1
+/// node: RoadmapNotifier
+/// type: state_notifier
+/// depends_on:
+///   - StorageRepository
+///   - AICoachRepository
+///   - CalculateRoadmapPacingUseCase
+/// owns:
+///   - RoadmapState
+/// @end
+
+/// @repograph
+/// version: 1
+/// node: RoadmapState
+/// type: state
+/// depends_on:
+///   - Roadmap
+/// owns: []
+/// @end
 class RoadmapState {
   final Roadmap? roadmap;
   final bool isLoading;
@@ -69,19 +89,24 @@ class RoadmapState {
 }
 
 class RoadmapNotifier extends StateNotifier<RoadmapState> {
+  final String sessionId;
   final StorageRepository _storageRepo;
   final AICoachRepository _aiCoachRepo;
   final CalculateRoadmapPacingUseCase _pacingUseCase;
 
-  RoadmapNotifier(this._storageRepo, this._aiCoachRepo, this._pacingUseCase)
-      : super(const RoadmapState()) {
+  RoadmapNotifier(
+    this._storageRepo,
+    this._aiCoachRepo,
+    this._pacingUseCase, {
+    this.sessionId = 'default_career_path',
+  }) : super(const RoadmapState()) {
     _init();
   }
 
   Future<void> _init() async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final roadmap = await _storageRepo.getRoadmap();
+      final roadmap = await _storageRepo.getRoadmapForSession(sessionId);
       if (!mounted) return;
       state = state.copyWith(roadmap: roadmap, isLoading: false);
     } catch (error) {
@@ -94,7 +119,7 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
   Future<void> reload() async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final roadmap = await _storageRepo.getRoadmap();
+      final roadmap = await _storageRepo.getRoadmapForSession(sessionId);
       if (!mounted) return;
       state = state.copyWith(roadmap: roadmap, isLoading: false);
     } catch (error) {
@@ -111,7 +136,7 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
 
     state = state.copyWith(expandingNodeId: nodeId, clearError: true);
     try {
-      final dna = await _storageRepo.getCareerDNA();
+      final dna = await _storageRepo.getCareerDNAForSession(sessionId);
       if (!mounted) return;
       if (dna == null) {
         state = state.copyWith(
@@ -131,7 +156,7 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
       );
 
       final updatedRoadmap = _replaceNode(state.roadmap!, updatedNode);
-      await _storageRepo.saveRoadmap(updatedRoadmap);
+      await _storageRepo.saveRoadmapForSession(sessionId, updatedRoadmap);
       if (!mounted) return;
 
       state = state.copyWith(
@@ -157,7 +182,7 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
 
     final updatedNode = node.copyWith(taskCompletionStates: states);
     final updatedRoadmap = _replaceNode(state.roadmap!, updatedNode);
-    await _storageRepo.saveRoadmap(updatedRoadmap);
+    await _storageRepo.saveRoadmapForSession(sessionId, updatedRoadmap);
     if (!mounted) return;
     state = state.copyWith(roadmap: updatedRoadmap);
   }
@@ -172,7 +197,7 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
 
     final updatedNode = node.copyWith(milestoneCompletionStates: states);
     final updatedRoadmap = _replaceNode(state.roadmap!, updatedNode);
-    await _storageRepo.saveRoadmap(updatedRoadmap);
+    await _storageRepo.saveRoadmapForSession(sessionId, updatedRoadmap);
     if (!mounted) return;
     state = state.copyWith(roadmap: updatedRoadmap);
   }
@@ -198,7 +223,7 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
     var updatedRoadmap = _replaceNode(state.roadmap!, completedNode);
     updatedRoadmap = _cascadeUnlock(updatedRoadmap);
 
-    await _storageRepo.saveRoadmap(updatedRoadmap);
+    await _storageRepo.saveRoadmapForSession(sessionId, updatedRoadmap);
     if (!mounted) return;
     state = state.copyWith(roadmap: updatedRoadmap, clearError: true);
   }
@@ -211,6 +236,7 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
     try {
       await _storageRepo.savePacingPreferences(preferences);
       final updatedRoadmap = await _pacingUseCase.execute(state.roadmap!, preferences);
+      await _storageRepo.saveRoadmapForSession(sessionId, updatedRoadmap);
       if (!mounted) return;
       state = state.copyWith(roadmap: updatedRoadmap, isLoading: false);
     } catch (error) {
@@ -255,11 +281,22 @@ class RoadmapNotifier extends StateNotifier<RoadmapState> {
   }
 }
 
+final roadmapNotifierFamilyProvider = StateNotifierProvider.autoDispose
+    .family<RoadmapNotifier, RoadmapState, String>((ref, sessionId) {
+  return RoadmapNotifier(
+    ref.watch(storageRepositoryProvider),
+    ref.watch(aiCoachRepositoryProvider),
+    ref.watch(calculateRoadmapPacingUseCaseProvider),
+    sessionId: sessionId,
+  );
+});
+
 final roadmapNotifierProvider =
     StateNotifierProvider.autoDispose<RoadmapNotifier, RoadmapState>((ref) {
   return RoadmapNotifier(
     ref.watch(storageRepositoryProvider),
     ref.watch(aiCoachRepositoryProvider),
     ref.watch(calculateRoadmapPacingUseCaseProvider),
+    sessionId: 'default_career_path',
   );
 });
