@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'helpers/fake_storage_repository.dart';
 
 import 'package:careercraft/features/settings/data/ai_config_repository.dart';
-import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
+import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
 import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 
@@ -18,7 +18,7 @@ class FakeAIConfigRepository implements AIConfigRepository {
   @override Future<void> clearConfig() async {}
 }
 
-class FakeAICredentialStore implements AICredentialStore {
+class FakeAICredentialStore implements SecureCredentialStore {
   @override Future<void> saveApiKey(String providerName, String apiKey) async {}
   @override Future<String?> getApiKey(String providerName) async => null;
   @override Future<bool> hasApiKey(String providerName) async => false;
@@ -37,7 +37,7 @@ void main() {
     getIt.allowReassignment = true;
     getIt.registerSingleton<StorageRepository>(FakeStorageRepository());
     getIt.registerSingleton<AIConfigRepository>(FakeAIConfigRepository());
-    getIt.registerSingleton<AICredentialStore>(FakeAICredentialStore());
+    getIt.registerSingleton<SecureCredentialStore>(FakeAICredentialStore());
     getIt.registerSingleton<AIProviderClient>(FakeAIProviderClient());
   });
 

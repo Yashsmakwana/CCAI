@@ -43,7 +43,7 @@ class CareerPathScreen extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.work_outline),
-            tooltip: 'Job Hunter Agent',
+            tooltip: 'Job Hunting Agent',
             onPressed: () => context.push('/job-hunter'),
           ),
           IconButton(
@@ -189,6 +189,98 @@ class _CareerPathBody extends ConsumerWidget {
           ],
           const SizedBox(height: 24),
         ],
+
+        // Bottom Section: Personalize Further & Version Archive
+        const Divider(height: 32, thickness: 1),
+        const SizedBox(height: 8),
+        Text(
+          'PATH ACTIONS & HISTORY',
+          style: GoogleFonts.jetBrainsMono(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1,
+            color: theme.fgSubtle,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.edit_note_rounded, size: 18),
+                label: Text(
+                  'Personalize Further',
+                  style: GoogleFonts.jetBrainsMono(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: () => context.push('/career-path'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: InkWell(
+            onTap: () {
+              final sessionId = ref.read(roadmapNotifierProvider.notifier).sessionId;
+              context.push('/path/archive/$sessionId');
+            },
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: theme.accent.withAlpha(20),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.history_rounded,
+                      color: theme.accent,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Version History & Archives',
+                          style: GoogleFonts.jetBrainsMono(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'View past iterations, changes & global archive',
+                          style: GoogleFonts.jetBrainsMono(
+                            fontSize: 10,
+                            color: fgMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: theme.fgSubtle,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 40),
       ],
     );
   }

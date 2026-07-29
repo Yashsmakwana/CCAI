@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/core/di/injection.dart';
-import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
-import 'package:careercraft/features/settings/data/ai_config_repository.dart';
-import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
-import 'package:careercraft/core/ai/domain/ai_model_config.dart';
+import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 import 'package:careercraft/core/ai/data/ai_provider_client.dart';
+import 'package:careercraft/core/ai/domain/ai_model_config.dart';
+import 'package:careercraft/features/settings/data/ai_config_repository.dart';
+import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
 import 'package:careercraft/features/career_path/presentation/onboarding_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -21,7 +21,7 @@ class FakeAIConfigRepository implements AIConfigRepository {
   @override Future<void> clearConfig() async { currentConfig = null; }
 }
 
-class FakeAICredentialStore implements AICredentialStore {
+class FakeAICredentialStore implements SecureCredentialStore {
   final Map<String, String> keys = {};
   @override Future<void> saveApiKey(String providerName, String apiKey) async { keys[providerName] = apiKey; }
   @override Future<String?> getApiKey(String providerName) async => keys[providerName];
@@ -57,7 +57,7 @@ void main() {
 
     getIt.registerSingleton<StorageRepository>(FakeStorageRepository());
     getIt.registerSingleton<AIConfigRepository>(fakeConfigRepo);
-    getIt.registerSingleton<AICredentialStore>(fakeCredStore);
+    getIt.registerSingleton<SecureCredentialStore>(fakeCredStore);
     getIt.registerSingleton<AIProviderClient>(fakeClient);
   });
 

@@ -9,7 +9,6 @@ import 'package:careercraft/features/career_path/data/local/models/roadmap_isar.
 import 'package:careercraft/features/career_path/data/local/models/chat_history_isar.dart';
 import 'package:careercraft/features/chat_history/data/models/chat_session_isar.dart';
 import 'package:careercraft/features/chat_history/data/models/path_version_isar.dart';
-import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
 import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 import 'package:careercraft/features/settings/data/ai_config_repository.dart';
@@ -47,7 +46,7 @@ Future<void> setupInjection() async {
   getIt.registerLazySingleton<Dio>(() => createDioClient());
 
   // AI Core
-  getIt.registerLazySingleton<AICredentialStore>(() => SecureCredentialStore());
+  getIt.registerLazySingleton<SecureCredentialStore>(() => SecureCredentialStore());
   getIt.registerLazySingleton<AIProviderClient>(() => AIProviderClient(getIt()));
 
   // Research Tools
@@ -66,7 +65,7 @@ Future<void> setupInjection() async {
 final storageRepositoryProvider = Provider<StorageRepository>((ref) => getIt<StorageRepository>());
 final aiCoachRepositoryProvider = Provider<AICoachRepository>((ref) => getIt<AICoachRepository>());
 final aiConfigRepositoryProvider = Provider<AIConfigRepository>((ref) => getIt<AIConfigRepository>());
-final aiCredentialStoreProvider = Provider<AICredentialStore>((ref) => getIt<AICredentialStore>());
+final aiCredentialStoreProvider = Provider<SecureCredentialStore>((ref) => getIt<SecureCredentialStore>());
 final aiProviderClientProvider = Provider<AIProviderClient>((ref) => getIt<AIProviderClient>());
 final calculateRoadmapPacingUseCaseProvider = Provider<CalculateRoadmapPacingUseCase>((ref) => getIt<CalculateRoadmapPacingUseCase>());
 final generateRoadmapUseCaseProvider = Provider<GenerateRoadmapUseCase>((ref) => getIt<GenerateRoadmapUseCase>());

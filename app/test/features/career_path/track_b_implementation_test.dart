@@ -2,7 +2,7 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
-import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
+import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
 import 'package:careercraft/core/ai/domain/ai_provider.dart';
@@ -84,7 +84,7 @@ class FakeAIConfigRepository implements AIConfigRepository {
   @override Future<void> clearConfig() async {}
 }
 
-class FakeAICredentialStore implements AICredentialStore {
+class FakeAICredentialStore implements SecureCredentialStore {
   @override Future<void> saveApiKey(String providerName, String apiKey) async {}
   @override Future<String?> getApiKey(String providerName) async => 'fake-key';
   @override Future<bool> hasApiKey(String providerName) async => true;

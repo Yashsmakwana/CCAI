@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/features/chat_history/domain/entities/chat_session.dart';
+import 'package:careercraft/features/chat_history/domain/entities/path_version.dart';
 import '../../../core/di/injection.dart';
 import '../application/generate_roadmap_use_case.dart';
 import '../domain/entities/career_dna.dart';
@@ -296,7 +298,37 @@ class InterviewController extends StateNotifier<InterviewState> {
     );
     try {
       final roadmap = await _generateRoadmap.execute(state.dna, state.researchPolicy.type.name);
+      
+      // Save roadmap and track version history
       await _storageRepo.saveRoadmapForSession(sessionId, roadmap);
+
+      final existingSession = await _storageRepo.getChatSession(sessionId);
+      final existingVersions = await _storageRepo.getPathVersions(sessionId);
+      final isUpdate = existingVersions.isNotEmpty;
+      final newVersionNumber = isUpdate ? (existingSession?.currentVersion ?? 1) + 1 : 1;
+
+      final versionRecord = PathVersion(
+        id: 'ver_${DateTime.now().millisecondsSinceEpoch}',
+        sessionId: sessionId,
+        versionNumber: newVersionNumber,
+        roadmapJson: jsonEncode({'title': roadmap.title, 'summary': roadmap.summary}),
+        changeSummary: isUpdate
+            ? 'Refined path with ${state.researchPolicy.name} policy'
+            : 'Initial career path created',
+        createdAt: DateTime.now(),
+      );
+
+      await _storageRepo.savePathVersion(versionRecord);
+
+      if (existingSession != null && isUpdate) {
+        await _storageRepo.saveChatSession(
+          existingSession.copyWith(
+            currentVersion: newVersionNumber,
+            updatedAt: DateTime.now(),
+          ),
+        );
+      }
+
       state = state.copyWith(
         status: InterviewStatus.roadmapReady,
         isLoading: false,

@@ -8,6 +8,7 @@ import '../../features/career_path/presentation/onboarding_screen.dart';
 import '../../features/career_path/domain/repositories/storage_repository.dart';
 import '../../features/job_hunter/presentation/screens/job_hunter_hub_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/deep_research/presentation/screens/deep_research_screen.dart';
 import '../../features/chat_history/presentation/screens/version_archive_screen.dart';
 import '../di/injection.dart';
 
@@ -86,10 +87,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const JobHunterHubScreen(),
       ),
 
-      // Deep Research (placeholder for now)
+      // Deep Research Agent
       GoRoute(
         path: '/deep-research',
-        builder: (context, state) => const _DeepResearchPlaceholder(),
+        builder: (context, state) => const DeepResearchScreen(),
       ),
 
       // Global Archive
@@ -100,18 +101,3 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-/// Temporary placeholder for the Deep Research feature screen.
-class _DeepResearchPlaceholder extends StatelessWidget {
-  const _DeepResearchPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Deep Research Agent')),
-      body: const Center(
-        child: Text('Deep Research Agent — coming soon.'),
-      ),
-    );
-  }
-}

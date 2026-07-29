@@ -1,12 +1,12 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
-import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
+import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 import '../../domain/repositories/search_provider.dart';
 
 class TavilySearchProvider implements SearchProvider {
   final Dio _dio;
-  final AICredentialStore _credStore;
+  final SecureCredentialStore _credStore;
 
   TavilySearchProvider(this._dio, this._credStore);
 

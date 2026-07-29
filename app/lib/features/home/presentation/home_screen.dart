@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,7 +43,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accent = theme.accent;
-    final fgMuted = theme.fgMuted;
     final fgSubtle = theme.fgSubtle;
 
     return Scaffold(
@@ -102,37 +100,109 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                   ).animate().fadeIn(delay: 400.ms, duration: 500.ms),
 
-                  const SizedBox(height: 48),
+                  const SizedBox(height: 36),
 
-                  // Feature Cards
+                  // AGENTS DASHBOARD HEADER
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF111827) : const Color(0xFFF3F4F6),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE5E7EB),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF22C55E), // Green active indicator
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'AGENTS DASHBOARD',
+                              style: GoogleFonts.jetBrainsMono(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 2,
+                                color: accent,
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF22C55E).withAlpha(25),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(color: const Color(0xFF22C55E).withAlpha(80)),
+                              ),
+                              child: Text(
+                                '3 ONLINE',
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF22C55E),
+                                  letterSpacing: 1,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Multi-agent command center. Select an agent to launch or switch context.',
+                          style: GoogleFonts.jetBrainsMono(
+                            fontSize: 10,
+                            color: fgSubtle,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ).animate().fadeIn(delay: 500.ms, duration: 500.ms),
+
+                  const SizedBox(height: 20),
+
+                  // Feature Agent Cards
                   _FeatureCard(
                     index: 0,
                     icon: Icons.route_rounded,
-                    title: 'Career Path Generator',
+                    title: 'Career Strategist Agent',
                     subtitle: 'AI-powered personalized career roadmaps',
+                    badgeText: 'READY',
                     accentColor: accent,
                     onTap: () => context.go('/career-path'),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   _FeatureCard(
                     index: 1,
                     icon: Icons.radar_rounded,
-                    title: 'Job Hunter',
+                    title: 'Job Hunting Agent',
                     subtitle: 'Async agent for real-time job discovery',
+                    badgeText: 'ONLINE',
                     accentColor: const Color(0xFF3B82F6), // Blue
                     onTap: () => context.go('/job-hunter'),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   _FeatureCard(
                     index: 2,
                     icon: Icons.hub_rounded,
                     title: 'Deep Research Agent',
                     subtitle: 'Evidence-backed deep-dive analysis',
+                    badgeText: 'STANDBY',
                     accentColor: const Color(0xFFA855F7), // Purple
                     onTap: () => context.go('/deep-research'),
                   ),
 
-                  const SizedBox(height: 48),
+                  const SizedBox(height: 36),
 
                   // Global Archive Link
                   TextButton.icon(
@@ -178,6 +248,7 @@ class _FeatureCard extends StatefulWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final String? badgeText;
   final Color accentColor;
   final VoidCallback onTap;
 
@@ -186,6 +257,7 @@ class _FeatureCard extends StatefulWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.badgeText,
     required this.accentColor,
     required this.onTap,
   });
@@ -249,12 +321,38 @@ class _FeatureCardState extends State<_FeatureCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      widget.title,
-                      style: GoogleFonts.jetBrainsMono(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            widget.title,
+                            style: GoogleFonts.jetBrainsMono(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        if (widget.badgeText != null) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                            decoration: BoxDecoration(
+                              color: widget.accentColor.withAlpha(20),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: widget.accentColor.withAlpha(60)),
+                            ),
+                            child: Text(
+                              widget.badgeText!,
+                              style: GoogleFonts.jetBrainsMono(
+                                fontSize: 8,
+                                fontWeight: FontWeight.bold,
+                                color: widget.accentColor,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(

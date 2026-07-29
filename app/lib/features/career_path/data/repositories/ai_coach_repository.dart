@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:careercraft/core/ai/domain/ai_credential_store.dart';
+import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
 import 'package:careercraft/features/settings/data/ai_config_repository.dart';
@@ -26,12 +26,12 @@ import '../utils/llm_response_parser.dart';
 /// depends_on:
 ///   - AIProviderClient
 ///   - AIConfigRepository
-///   - AICredentialStore
+///   - SecureCredentialStore
 /// @end
 class AICoachRepository {
   final AIProviderClient _client;
   final AIConfigRepository _configRepo;
-  final AICredentialStore _credStore;
+  final SecureCredentialStore _credStore;
   final SearchProvider _searchProvider;
   final EvidenceCurator _evidenceCurator;
 

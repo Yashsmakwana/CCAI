@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../domain/ai_credential_store.dart';
+import '../data/secure_credential_store.dart';
 import '../data/ai_provider_client.dart';
 import '../domain/ai_model_config.dart';
 import '../../../features/settings/data/ai_config_repository.dart';
@@ -7,7 +7,7 @@ import '../../di/injection.dart';
 
 class CredentialSaver {
   final AIConfigRepository _configRepo;
-  final AICredentialStore _credStore;
+  final SecureCredentialStore _credStore;
   final AIProviderClient _client;
 
   CredentialSaver(this._configRepo, this._credStore, this._client);

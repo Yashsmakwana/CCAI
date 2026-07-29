@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/ai/domain/ai_credential_store.dart';
+import '../../../core/ai/data/secure_credential_store.dart';
 import '../../../core/ai/domain/ai_model_config.dart';
 import '../../../core/ai/domain/ai_provider.dart';
 import '../../../core/di/injection.dart';
@@ -48,7 +48,7 @@ class AISettingsState {
 
 class AISettingsController extends StateNotifier<AISettingsState> {
   final AIConfigRepository _configRepo;
-  final AICredentialStore _credStore;
+  final SecureCredentialStore _credStore;
   final CredentialSaver _credentialSaver;
 
   AISettingsController(this._configRepo, this._credStore, this._credentialSaver)

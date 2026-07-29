@@ -1,14 +1,13 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/di/injection.dart';
-import '../../chat_history/domain/entities/chat_session.dart';
-import '../../chat_history/domain/entities/path_version.dart';
-import '../../career_path/domain/repositories/storage_repository.dart';
+import 'package:careercraft/core/theme/app_theme.dart';
+import 'package:careercraft/core/di/injection.dart';
+import 'package:careercraft/features/chat_history/domain/entities/chat_session.dart';
+import 'package:careercraft/features/chat_history/domain/entities/path_version.dart';
+import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
 
 /// @repograph
 /// version: 1

@@ -96,7 +96,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
             const SizedBox(width: 8),
             Text('•', style: TextStyle(color: fgSubtle)),
             const SizedBox(width: 8),
-            Text('INTERVIEW', style: GoogleFonts.jetBrainsMono(color: fgSubtle, fontSize: 11)),
+            Text('CAREER STRATEGIST', style: GoogleFonts.jetBrainsMono(color: fgSubtle, fontSize: 11)),
           ],
         ),
         actions: [
@@ -451,7 +451,9 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                   ],
                 ),
               ).animate().fadeIn(duration: 400.ms, delay: 200.ms),
-            ), // close Positioned.fill
+            ],
+          ),
+        ),
 
             // Slim Chat Sidebar overlay
             ChatSidebar(
@@ -464,7 +466,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                 final notifier = ref.read(chatSessionNotifierProvider.notifier);
                 final session = await notifier.createNewSession(
                   feature: 'career_path',
-                  title: 'Career Path ${DateTime.now().day}/${DateTime.now().month}',
+                  title: 'Career Strategist ${DateTime.now().day}/${DateTime.now().month}',
                   iconName: 'route',
                 );
                 ref.read(interviewControllerProvider.notifier).loadSession(session.id);
@@ -476,10 +478,10 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                 }
               },
             ),
-          ], // close Stack children
-        ), // close Stack
-      ), // close SafeArea
-    ); // close Scaffold
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildMessageContent(

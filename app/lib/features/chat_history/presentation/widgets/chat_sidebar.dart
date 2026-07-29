@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../chat_history/domain/entities/chat_session.dart';
-import '../../chat_history/presentation/providers/chat_session_notifier.dart';
+import 'package:careercraft/core/theme/app_theme.dart';
+import 'package:careercraft/features/chat_history/domain/entities/chat_session.dart';
+import 'package:careercraft/features/chat_history/presentation/providers/chat_session_notifier.dart';
 
 /// @repograph
 /// version: 1
