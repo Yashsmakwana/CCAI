@@ -2,15 +2,21 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:careercraft/core/ai/data/secure_credential_store.dart';
-import '../../domain/repositories/search_provider.dart';
 
-class TavilySearchProvider implements SearchProvider {
+/// @repograph
+/// version: 1
+/// node: TavilySearchProvider
+/// type: repository
+/// depends_on:
+///   - SecureCredentialStore
+/// owns: []
+/// @end
+class TavilySearchProvider {
   final Dio _dio;
   final SecureCredentialStore _credStore;
 
   TavilySearchProvider(this._dio, this._credStore);
 
-  @override
   Future<List<Map<String, String>>> search(String query, {int limit = 5}) async {
     try {
       // 1. Resolve api key from environment or secure credential store

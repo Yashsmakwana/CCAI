@@ -11,11 +11,11 @@ import 'package:careercraft/features/career_path/data/repositories/ai_coach_repo
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/presentation/interview_controller.dart';
 import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
-import 'package:careercraft/features/career_path/domain/repositories/search_provider.dart';
+import 'package:careercraft/features/career_path/data/repositories/tavily_search_provider.dart';
 import 'package:careercraft/features/career_path/domain/services/evidence_curator.dart';
 import '../../helpers/fake_storage_repository.dart';
 
-class FakeSearchProvider implements SearchProvider {
+class FakeSearchProvider implements TavilySearchProvider {
   @override
   Future<List<Map<String, String>>> search(String query, {int limit = 5}) async => const [];
 }

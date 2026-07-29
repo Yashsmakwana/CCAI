@@ -13,7 +13,7 @@ import 'package:careercraft/features/career_path/data/ai/prompts/roadmap_prompt.
 import 'package:careercraft/features/career_path/data/ai/prompts/node_expansion_prompt.dart';
 import 'package:careercraft/features/career_path/data/ai/prompts/search_query_prompt.dart';
 import '../../domain/entities/research_policy.dart';
-import '../../domain/repositories/search_provider.dart';
+import 'tavily_search_provider.dart';
 import '../../domain/services/evidence_curator.dart';
 import '../utils/roadmap_schema_migrator.dart';
 import '../utils/llm_response_parser.dart';
@@ -27,12 +27,13 @@ import '../utils/llm_response_parser.dart';
 ///   - AIProviderClient
 ///   - AIConfigRepository
 ///   - SecureCredentialStore
+///   - TavilySearchProvider
 /// @end
 class AICoachRepository {
   final AIProviderClient _client;
   final AIConfigRepository _configRepo;
   final SecureCredentialStore _credStore;
-  final SearchProvider _searchProvider;
+  final TavilySearchProvider _searchProvider;
   final EvidenceCurator _evidenceCurator;
 
   Duration Function(int attempt, Duration? retryAfter)? testDelayProvider;

@@ -16,7 +16,6 @@ import 'package:careercraft/features/career_path/data/repositories/ai_coach_repo
 import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
 import 'package:careercraft/features/career_path/application/calculate_roadmap_pacing_use_case.dart';
 import 'package:careercraft/features/career_path/data/local/models/pacing_preferences_isar.dart';
-import 'package:careercraft/features/career_path/domain/repositories/search_provider.dart';
 import 'package:careercraft/features/career_path/data/repositories/tavily_search_provider.dart';
 import 'package:careercraft/features/career_path/domain/services/evidence_curator.dart';
 import 'package:dio/dio.dart';
@@ -50,7 +49,7 @@ Future<void> setupInjection() async {
   getIt.registerLazySingleton<AIProviderClient>(() => AIProviderClient(getIt()));
 
   // Research Tools
-  getIt.registerLazySingleton<SearchProvider>(() => TavilySearchProvider(getIt(), getIt()));
+  getIt.registerLazySingleton<TavilySearchProvider>(() => TavilySearchProvider(getIt(), getIt()));
   getIt.registerLazySingleton<EvidenceCurator>(() => EvidenceCurator());
 
   // Repositories

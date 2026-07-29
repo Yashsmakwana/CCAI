@@ -8,7 +8,7 @@ import 'package:careercraft/core/ai/domain/ai_model_config.dart';
 import 'package:careercraft/core/ai/domain/ai_provider.dart';
 import 'package:careercraft/features/settings/data/ai_config_repository.dart';
 import 'package:careercraft/features/career_path/data/repositories/ai_coach_repository.dart';
-import 'package:careercraft/features/career_path/domain/repositories/search_provider.dart';
+import 'package:careercraft/features/career_path/data/repositories/tavily_search_provider.dart';
 import 'package:careercraft/features/career_path/domain/services/evidence_curator.dart';
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap.dart';
@@ -21,12 +21,12 @@ import 'package:careercraft/features/career_path/data/ai/prompts/node_expansion_
 import 'package:careercraft/features/career_path/domain/entities/research_policy.dart';
 import '../../helpers/fake_storage_repository.dart';
 
-class FakeSearchProvider implements SearchProvider {
+class FakeSearchProvider implements TavilySearchProvider {
   @override
   Future<List<Map<String, String>>> search(String query, {int limit = 5}) async => const [];
 }
 
-class MockSearchProvider implements SearchProvider {
+class MockSearchProvider implements TavilySearchProvider {
   final List<String> calledQueries = [];
 
   @override
