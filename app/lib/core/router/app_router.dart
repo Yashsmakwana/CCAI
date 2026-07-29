@@ -5,7 +5,7 @@ import '../../features/career_path/presentation/interview_screen.dart';
 import '../../features/career_path/presentation/career_path_screen.dart';
 import '../../features/career_path/presentation/node_details_screen.dart';
 import '../../features/career_path/presentation/onboarding_screen.dart';
-import '../../features/career_path/domain/repositories/storage_repository.dart';
+import '../../features/career_path/data/local/isar_storage_repository.dart';
 import '../../features/job_hunter/presentation/screens/job_hunter_hub_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/deep_research/presentation/screens/deep_research_screen.dart';
@@ -13,7 +13,7 @@ import '../../features/chat_history/presentation/screens/version_archive_screen.
 import '../di/injection.dart';
 
 final hasRoadmapProvider = FutureProvider<bool>((ref) async {
-  final roadmap = await getIt<StorageRepository>().getRoadmap();
+  final roadmap = await getIt<IsarStorageRepository>().getRoadmap();
   return roadmap != null;
 });
 

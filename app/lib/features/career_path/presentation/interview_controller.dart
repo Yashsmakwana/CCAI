@@ -6,7 +6,7 @@ import '../../../core/di/injection.dart';
 import '../application/generate_roadmap_use_case.dart';
 import '../domain/entities/career_dna.dart';
 import '../data/repositories/ai_coach_repository.dart';
-import '../domain/repositories/storage_repository.dart';
+import '../data/local/isar_storage_repository.dart';
 import '../domain/services/interview_completion_policy.dart';
 import '../../../../core/ai/data/ai_provider_client.dart';
 import '../domain/entities/research_policy.dart';
@@ -17,7 +17,7 @@ import '../domain/entities/research_policy.dart';
 /// type: state_notifier
 /// depends_on:
 ///   - AICoachRepository
-///   - StorageRepository
+///   - IsarStorageRepository
 ///   - GenerateRoadmapUseCase
 ///   - InterviewCompletionPolicy
 /// owns:
@@ -80,7 +80,7 @@ class InterviewState {
 class InterviewController extends StateNotifier<InterviewState> {
   String sessionId;
   final AICoachRepository _aiCoachRepo;
-  final StorageRepository _storageRepo;
+  final IsarStorageRepository _storageRepo;
   final GenerateRoadmapUseCase _generateRoadmap;
   final InterviewCompletionPolicy _policy = InterviewCompletionPolicy();
 

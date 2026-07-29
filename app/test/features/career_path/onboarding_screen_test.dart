@@ -8,7 +8,7 @@ import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
 import 'package:careercraft/features/settings/data/ai_config_repository.dart';
-import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
+import 'package:careercraft/features/career_path/data/local/isar_storage_repository.dart';
 import 'package:careercraft/features/career_path/presentation/onboarding_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -55,7 +55,7 @@ void main() {
     fakeCredStore = FakeAICredentialStore();
     fakeClient = FakeAIProviderClient();
 
-    getIt.registerSingleton<StorageRepository>(FakeStorageRepository());
+    getIt.registerSingleton<IsarStorageRepository>(FakeStorageRepository());
     getIt.registerSingleton<AIConfigRepository>(fakeConfigRepo);
     getIt.registerSingleton<SecureCredentialStore>(fakeCredStore);
     getIt.registerSingleton<AIProviderClient>(fakeClient);

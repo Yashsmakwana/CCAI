@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/di/injection.dart';
-import '../../../career_path/domain/repositories/storage_repository.dart';
+import '../../../career_path/data/local/isar_storage_repository.dart';
 import '../../domain/entities/chat_session.dart';
 import '../../domain/entities/path_version.dart';
 
@@ -10,7 +10,7 @@ import '../../domain/entities/path_version.dart';
 /// node: ChatSessionNotifier
 /// type: state_notifier
 /// depends_on:
-///   - StorageRepository
+///   - IsarStorageRepository
 ///   - ChatSession
 /// owns:
 ///   - ChatSessionState
@@ -67,7 +67,7 @@ class ChatSessionState {
 }
 
 class ChatSessionNotifier extends StateNotifier<ChatSessionState> {
-  final StorageRepository _storageRepo;
+  final IsarStorageRepository _storageRepo;
 
   ChatSessionNotifier(this._storageRepo) : super(const ChatSessionState()) {
     loadSessions();

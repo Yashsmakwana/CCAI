@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:careercraft/main.dart';
 import 'package:careercraft/core/di/injection.dart';
-import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
+import 'package:careercraft/features/career_path/data/local/isar_storage_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'helpers/fake_storage_repository.dart';
@@ -35,7 +35,7 @@ void main() {
   setUpAll(() async {
     await getIt.reset();
     getIt.allowReassignment = true;
-    getIt.registerSingleton<StorageRepository>(FakeStorageRepository());
+    getIt.registerSingleton<IsarStorageRepository>(FakeStorageRepository());
     getIt.registerSingleton<AIConfigRepository>(FakeAIConfigRepository());
     getIt.registerSingleton<SecureCredentialStore>(FakeAICredentialStore());
     getIt.registerSingleton<AIProviderClient>(FakeAIProviderClient());

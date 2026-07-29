@@ -7,14 +7,14 @@ import 'package:careercraft/core/theme/app_theme.dart';
 import 'package:careercraft/core/di/injection.dart';
 import 'package:careercraft/features/chat_history/domain/entities/chat_session.dart';
 import 'package:careercraft/features/chat_history/domain/entities/path_version.dart';
-import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
+import 'package:careercraft/features/career_path/data/local/isar_storage_repository.dart';
 
 /// @repograph
 /// version: 1
 /// node: VersionArchiveScreen
 /// type: widget
 /// depends_on:
-///   - StorageRepository
+///   - IsarStorageRepository
 ///   - PathVersion
 ///   - ChatSession
 /// owns: []
@@ -44,7 +44,7 @@ class _VersionArchiveScreenState extends ConsumerState<VersionArchiveScreen> {
 
   Future<void> _loadArchiveData() async {
     setState(() => _isLoading = true);
-    final storageRepo = getIt<StorageRepository>();
+    final storageRepo = getIt<IsarStorageRepository>();
 
     if (widget.sessionId != null) {
       // Single session archive

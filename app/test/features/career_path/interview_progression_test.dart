@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/domain/entities/interview_evaluation_result.dart';
 import 'package:careercraft/features/career_path/data/repositories/ai_coach_repository.dart';
-import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
+import 'package:careercraft/features/career_path/data/local/isar_storage_repository.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_draft.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap_node.dart';
 import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
@@ -44,7 +44,7 @@ class MockAICoachRepository implements AICoachRepository {
 
 void main() {
   late MockAICoachRepository mockAiRepo;
-  late StorageRepository fakeStorage;
+  late IsarStorageRepository fakeStorage;
 
   setUp(() {
     mockAiRepo = MockAICoachRepository();

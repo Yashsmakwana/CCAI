@@ -5,7 +5,7 @@ import '../domain/entities/roadmap_node.dart';
 import '../domain/entities/node_completion_state.dart';
 import '../domain/entities/pacing_preferences.dart';
 import '../data/repositories/ai_coach_repository.dart';
-import '../domain/repositories/storage_repository.dart';
+import '../data/local/isar_storage_repository.dart';
 import 'calculate_roadmap_pacing_use_case.dart';
 import '../domain/entities/research_policy.dart';
 
@@ -14,7 +14,7 @@ import '../domain/entities/research_policy.dart';
 /// node: RoadmapNotifier
 /// type: state_notifier
 /// depends_on:
-///   - StorageRepository
+///   - IsarStorageRepository
 ///   - AICoachRepository
 ///   - CalculateRoadmapPacingUseCase
 /// owns:
@@ -90,7 +90,7 @@ class RoadmapState {
 
 class RoadmapNotifier extends StateNotifier<RoadmapState> {
   final String sessionId;
-  final StorageRepository _storageRepo;
+  final IsarStorageRepository _storageRepo;
   final AICoachRepository _aiCoachRepo;
   final CalculateRoadmapPacingUseCase _pacingUseCase;
 

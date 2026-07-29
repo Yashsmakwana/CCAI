@@ -5,7 +5,7 @@ import '../domain/entities/roadmap_node.dart';
 import '../domain/entities/roadmap_stage.dart';
 import '../domain/entities/node_completion_state.dart';
 import '../data/repositories/ai_coach_repository.dart';
-import '../domain/repositories/storage_repository.dart';
+import '../data/local/isar_storage_repository.dart';
 import '../domain/utils/cycle_detector.dart';
 
 /// @repograph
@@ -14,12 +14,12 @@ import '../domain/utils/cycle_detector.dart';
 /// type: use_case
 /// depends_on:
 ///   - AICoachRepository
-///   - StorageRepository
+///   - IsarStorageRepository
 /// owns: []
 /// @end
 class GenerateRoadmapUseCase {
   final AICoachRepository _aiCoachRepository;
-  final StorageRepository _storageRepository;
+  final IsarStorageRepository _storageRepository;
 
   GenerateRoadmapUseCase(this._aiCoachRepository, this._storageRepository);
 

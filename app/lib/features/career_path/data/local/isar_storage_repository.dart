@@ -4,7 +4,6 @@ import 'package:isar/isar.dart';
 import '../../domain/entities/career_dna.dart';
 import '../../domain/entities/roadmap.dart';
 import '../../domain/entities/pacing_preferences.dart';
-import '../../domain/repositories/storage_repository.dart';
 import '../../../chat_history/domain/entities/chat_session.dart';
 import '../../../chat_history/domain/entities/path_version.dart';
 import '../../../chat_history/data/models/chat_session_isar.dart';
@@ -19,7 +18,6 @@ import 'models/pacing_preferences_isar.dart';
 /// node: IsarStorageRepository
 /// type: repository_impl
 /// depends_on:
-///   - StorageRepository
 ///   - ChatSessionIsar
 ///   - PathVersionIsar
 ///   - RoadmapIsar
@@ -28,7 +26,7 @@ import 'models/pacing_preferences_isar.dart';
 ///   - ChatSessionIsar
 ///   - PathVersionIsar
 /// @end
-class IsarStorageRepository implements StorageRepository {
+class IsarStorageRepository {
   final Isar isar;
 
   IsarStorageRepository(this.isar);

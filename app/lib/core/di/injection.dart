@@ -2,7 +2,6 @@ import 'package:get_it/get_it.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/core/logger/app_logger.dart';
 import 'package:careercraft/core/network/dio_client.dart';
-import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
 import 'package:careercraft/features/career_path/data/local/isar_storage_repository.dart';
 import 'package:careercraft/features/career_path/data/local/models/career_dna_isar.dart';
 import 'package:careercraft/features/career_path/data/local/models/roadmap_isar.dart';
@@ -53,7 +52,7 @@ Future<void> setupInjection() async {
   getIt.registerLazySingleton<EvidenceCurator>(() => EvidenceCurator());
 
   // Repositories
-  getIt.registerLazySingleton<StorageRepository>(() => IsarStorageRepository(getIt()));
+  getIt.registerLazySingleton<IsarStorageRepository>(() => IsarStorageRepository(getIt()));
   getIt.registerLazySingleton<AIConfigRepository>(() => AIConfigRepository());
   getIt.registerLazySingleton<AICoachRepository>(() => AICoachRepository(getIt(), getIt(), getIt(), getIt(), getIt()));
   getIt.registerLazySingleton<GenerateRoadmapUseCase>(() => GenerateRoadmapUseCase(getIt(), getIt()));
@@ -61,7 +60,7 @@ Future<void> setupInjection() async {
 }
 
 // Riverpod DI Providers wrapping GetIt locator
-final storageRepositoryProvider = Provider<StorageRepository>((ref) => getIt<StorageRepository>());
+final storageRepositoryProvider = Provider<IsarStorageRepository>((ref) => getIt<IsarStorageRepository>());
 final aiCoachRepositoryProvider = Provider<AICoachRepository>((ref) => getIt<AICoachRepository>());
 final aiConfigRepositoryProvider = Provider<AIConfigRepository>((ref) => getIt<AIConfigRepository>());
 final aiCredentialStoreProvider = Provider<SecureCredentialStore>((ref) => getIt<SecureCredentialStore>());

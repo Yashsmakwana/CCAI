@@ -1,12 +1,16 @@
 import 'dart:math';
+import 'package:isar/isar.dart';
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/domain/entities/roadmap.dart';
 import 'package:careercraft/features/career_path/domain/entities/pacing_preferences.dart';
-import 'package:careercraft/features/career_path/domain/repositories/storage_repository.dart';
+import 'package:careercraft/features/career_path/data/local/isar_storage_repository.dart';
 import 'package:careercraft/features/chat_history/domain/entities/chat_session.dart';
 import 'package:careercraft/features/chat_history/domain/entities/path_version.dart';
 
-class FakeStorageRepository implements StorageRepository {
+class FakeStorageRepository implements IsarStorageRepository {
+  @override
+  Isar get isar => throw UnimplementedError();
+
   CareerDNA? _dna;
   Roadmap? _roadmap;
   PacingPreferences? _preferences;
