@@ -1,17 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/theme/app_theme.dart';
 
-/// @repograph
-/// version: 1
-/// node: HomeScreen
-/// type: widget
-/// depends_on: []
-/// owns: []
-/// @end
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -380,3 +373,4 @@ class _FeatureCardState extends State<_FeatureCard> {
         .slideX(begin: 0.05, end: 0, delay: Duration(milliseconds: 300 + (widget.index * 150)), duration: 500.ms);
   }
 }
+

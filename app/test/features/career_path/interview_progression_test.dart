@@ -1,4 +1,6 @@
-@Tags(['logic'])
+﻿
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
@@ -175,3 +177,6 @@ void main() {
     expect(storedState['history'].last['content'], 'My answer');
   });
 }
+
+
+

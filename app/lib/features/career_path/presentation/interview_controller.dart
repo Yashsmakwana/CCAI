@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/features/chat_history/domain/entities/chat_session.dart';
 import 'package:careercraft/features/chat_history/domain/entities/path_version.dart';
@@ -11,18 +11,6 @@ import '../domain/services/interview_completion_policy.dart';
 import '../../../../core/ai/data/ai_provider_client.dart';
 import '../domain/entities/research_policy.dart';
 
-/// @repograph
-/// version: 1
-/// node: InterviewController
-/// type: state_notifier
-/// depends_on:
-///   - AICoachRepository
-///   - IsarStorageRepository
-///   - GenerateRoadmapUseCase
-///   - InterviewCompletionPolicy
-/// owns:
-///   - InterviewState
-/// @end
 
 enum InterviewStatus {
   interviewing,
@@ -32,14 +20,6 @@ enum InterviewStatus {
   roadmapReady,
 }
 
-/// @repograph
-/// version: 1
-/// node: InterviewState
-/// type: state
-/// depends_on:
-///   - CareerDNA
-/// owns: []
-/// @end
 class InterviewState {
   final CareerDNA dna;
   final List<Map<String, String>> chatHistory;
@@ -371,3 +351,4 @@ final interviewControllerProvider = StateNotifierProvider.autoDispose<InterviewC
     sessionId: 'default_career_path',
   );
 });
+

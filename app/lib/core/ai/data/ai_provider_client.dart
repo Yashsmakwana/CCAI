@@ -1,24 +1,27 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import '../../logger/app_logger.dart';
 import '../domain/ai_model_config.dart';
 
-/// @repograph
-/// version: 1
-/// node: AIProviderClient
-/// type: repository
-/// @end
 class AIProviderClient {
   final Dio dio;
 
   AIProviderClient(this.dio);
 
-    Future<String> generateText({
+  Future<String> generateText({
     required AIModelConfig config,
     required String apiKey,
     required String systemPrompt,
     required String userPrompt,
     List<Map<String, String>> history = const [],
   }) async {
+    const maxPromptLength = 50000;
+    if (userPrompt.length > maxPromptLength) {
+      throw AIFailure(
+        'Prompt too long (${userPrompt.length} chars). Max allowed: $maxPromptLength.',
+        AIFailureType.validation,
+      );
+    }
+
     final messages = [
       {'role': 'system', 'content': systemPrompt},
       ...history,
@@ -97,7 +100,6 @@ class AIProviderClient {
       } else if (e.type == DioExceptionType.connectionError) {
         throw AIFailure('Network connection failed. Please check your internet connection.', AIFailureType.transient);
       }
-      // If we got a status code but it wasn't handled, treat as non-retryable by default unless it's a transient server issue.
       throw AIFailure('An unknown AI provider error occurred.', AIFailureType.nonRetryable);
     } catch (e) {
       if (e is AIFailure) rethrow;
@@ -105,7 +107,7 @@ class AIProviderClient {
     }
   }
 
-    Future<bool> testConnection({
+  Future<bool> testConnection({
     required AIModelConfig config,
     required String apiKey,
   }) async {
@@ -118,9 +120,9 @@ class AIProviderClient {
       );
       return result.trim().toUpperCase().contains('OK');
     } catch (e) {
-      debugPrint('AI Connection Test failed: $e');
+      appLogger.w('AI Connection Test failed', error: e);
       if (e is AIFailure) {
-        debugPrint('AIFailure message: ${e.message}');
+        appLogger.w('AIFailure message: ${e.message}');
       }
       return false;
     }

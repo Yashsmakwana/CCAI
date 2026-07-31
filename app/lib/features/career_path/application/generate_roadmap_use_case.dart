@@ -1,4 +1,4 @@
-import '../domain/entities/career_dna.dart';
+﻿import '../domain/entities/career_dna.dart';
 import '../domain/entities/roadmap.dart';
 import '../domain/entities/roadmap_draft.dart';
 import '../domain/entities/roadmap_node.dart';
@@ -8,15 +8,6 @@ import '../data/repositories/ai_coach_repository.dart';
 import '../data/local/isar_storage_repository.dart';
 import '../domain/utils/cycle_detector.dart';
 
-/// @repograph
-/// version: 1
-/// node: GenerateRoadmapUseCase
-/// type: use_case
-/// depends_on:
-///   - AICoachRepository
-///   - IsarStorageRepository
-/// owns: []
-/// @end
 class GenerateRoadmapUseCase {
   final AICoachRepository _aiCoachRepository;
   final IsarStorageRepository _storageRepository;
@@ -155,3 +146,4 @@ class _NodeEntry {
 
   const _NodeEntry(this.stageIndex, this.draft, this.id);
 }
+

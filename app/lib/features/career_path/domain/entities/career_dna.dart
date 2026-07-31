@@ -1,11 +1,4 @@
-/// @repograph
-/// version: 1
-/// node: CareerDNA
-/// type: entity
-/// depends_on: []
-/// owns: []
-/// @end
-class CareerDNA {
+﻿class CareerDNA {
   final String targetRole;
   final String currentProficiency;
   final List<String> backgroundSkills;
@@ -36,3 +29,4 @@ class CareerDNA {
     );
   }
 }
+

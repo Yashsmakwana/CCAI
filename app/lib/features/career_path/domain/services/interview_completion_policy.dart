@@ -1,4 +1,4 @@
-import '../entities/career_dna.dart';
+﻿import '../entities/career_dna.dart';
 
 enum InterviewDecision {
   continueInterview,
@@ -6,14 +6,6 @@ enum InterviewDecision {
   offerGeneration,
 }
 
-/// @repograph
-/// version: 1
-/// node: InterviewCompletionPolicy
-/// type: service
-/// depends_on:
-///   - CareerDNA
-/// owns: []
-/// @end
 class InterviewCompletionPolicy {
   static const int minQuestions = 3;
   static const int recommendedQuestions = 5;
@@ -46,3 +38,4 @@ class InterviewCompletionPolicy {
     return InterviewDecision.continueInterview;
   }
 }
+

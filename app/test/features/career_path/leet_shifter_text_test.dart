@@ -1,4 +1,6 @@
-@Tags(['ui'])
+﻿
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:careercraft/features/career_path/presentation/leet_shifter_text.dart';
@@ -111,3 +113,6 @@ void main() {
     expect(seenShift, isTrue, reason: 'Expected to see at least one Leet shift over 20 iterations');
   });
 }
+
+
+

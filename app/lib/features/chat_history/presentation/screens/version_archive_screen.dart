@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
@@ -9,16 +9,6 @@ import 'package:careercraft/features/chat_history/domain/entities/chat_session.d
 import 'package:careercraft/features/chat_history/domain/entities/path_version.dart';
 import 'package:careercraft/features/career_path/data/local/isar_storage_repository.dart';
 
-/// @repograph
-/// version: 1
-/// node: VersionArchiveScreen
-/// type: widget
-/// depends_on:
-///   - IsarStorageRepository
-///   - PathVersion
-///   - ChatSession
-/// owns: []
-/// @end
 class VersionArchiveScreen extends ConsumerStatefulWidget {
   /// If non-null, shows archive for this specific session only.
   /// If null, shows the global archive across all sessions.
@@ -57,7 +47,7 @@ class _VersionArchiveScreenState extends ConsumerState<VersionArchiveScreen> {
         _isLoading = false;
       });
     } else {
-      // Global archive — load all sessions with versions
+      // Global archive â€” load all sessions with versions
       final allSessions = await storageRepo.getChatSessions(includeArchived: true);
       final versionsMap = <String, List<PathVersion>>{};
       for (final session in allSessions) {
@@ -185,7 +175,7 @@ class _VersionArchiveScreenState extends ConsumerState<VersionArchiveScreen> {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          'v${session.currentVersion} • ${versions.length} version${versions.length == 1 ? '' : 's'}',
+                                          'v${session.currentVersion} â€¢ ${versions.length} version${versions.length == 1 ? '' : 's'}',
                                           style: GoogleFonts.jetBrainsMono(
                                             fontSize: 10,
                                             color: fgSubtle,
@@ -418,3 +408,4 @@ class _VersionArchiveScreenState extends ConsumerState<VersionArchiveScreen> {
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 }
+

@@ -1,16 +1,8 @@
-import 'package:isar/isar.dart';
+﻿import 'package:isar/isar.dart';
 import '../../domain/entities/path_version.dart';
 
 part 'path_version_isar.g.dart';
 
-/// @repograph
-/// version: 1
-/// node: PathVersionIsar
-/// type: model
-/// depends_on:
-///   - PathVersion
-/// owns: []
-/// @end
 @collection
 class PathVersionIsar {
   Id id = Isar.autoIncrement;
@@ -48,3 +40,4 @@ class PathVersionIsar {
     );
   }
 }
+

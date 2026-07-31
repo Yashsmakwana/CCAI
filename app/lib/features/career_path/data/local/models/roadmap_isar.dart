@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+﻿import 'package:isar/isar.dart';
 import '../../../domain/entities/roadmap.dart';
 import 'roadmap_stage_isar.dart';
 import 'roadmap_node_isar.dart';
@@ -6,14 +6,6 @@ import 'learning_resource_isar.dart';
 
 part 'roadmap_isar.g.dart';
 
-/// @repograph
-/// version: 1
-/// node: RoadmapIsar
-/// type: model
-/// depends_on:
-///   - Roadmap
-/// owns: []
-/// @end
 @collection
 class RoadmapIsar {
   Id id = 1;
@@ -52,3 +44,4 @@ class RoadmapIsar {
     );
   }
 }
+

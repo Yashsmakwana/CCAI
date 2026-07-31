@@ -1,11 +1,4 @@
-/// @repograph
-/// version: 1
-/// node: ChatSession
-/// type: entity
-/// depends_on: []
-/// owns: []
-/// @end
-class ChatSession {
+﻿class ChatSession {
   final String id;
   final String feature; // 'career_path' | 'job_hunter' | 'deep_research'
   final String title;
@@ -89,3 +82,4 @@ class ChatSession {
     );
   }
 }
+

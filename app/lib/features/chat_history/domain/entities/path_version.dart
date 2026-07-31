@@ -1,11 +1,4 @@
-/// @repograph
-/// version: 1
-/// node: PathVersion
-/// type: entity
-/// depends_on: []
-/// owns: []
-/// @end
-class PathVersion {
+﻿class PathVersion {
   final String id;
   final String sessionId;
   final int versionNumber;
@@ -62,3 +55,4 @@ class PathVersion {
     );
   }
 }
+

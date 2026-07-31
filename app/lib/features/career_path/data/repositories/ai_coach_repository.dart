@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/domain/ai_model_config.dart';
@@ -18,17 +18,6 @@ import '../../domain/services/evidence_curator.dart';
 import '../utils/roadmap_schema_migrator.dart';
 import '../utils/llm_response_parser.dart';
 
-/// @repograph
-/// version: 1
-/// node: AICoachRepository
-/// type: repository
-/// owns: []
-/// depends_on:
-///   - AIProviderClient
-///   - AIConfigRepository
-///   - SecureCredentialStore
-///   - TavilySearchProvider
-/// @end
 class AICoachRepository {
   final AIProviderClient _client;
   final AIConfigRepository _configRepo;
@@ -571,3 +560,4 @@ Error details: $sanitizedDescription''';
     return values.cast<String>();
   }
 }
+

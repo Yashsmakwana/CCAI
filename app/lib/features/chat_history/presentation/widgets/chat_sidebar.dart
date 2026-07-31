@@ -1,4 +1,4 @@
-import 'dart:ui';
+﻿import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,15 +8,6 @@ import 'package:careercraft/core/theme/app_theme.dart';
 import 'package:careercraft/features/chat_history/domain/entities/chat_session.dart';
 import 'package:careercraft/features/chat_history/presentation/providers/chat_session_notifier.dart';
 
-/// @repograph
-/// version: 1
-/// node: ChatSidebar
-/// type: widget
-/// depends_on:
-///   - ChatSessionNotifier
-///   - ChatSession
-/// owns: []
-/// @end
 class ChatSidebar extends ConsumerStatefulWidget {
   /// The feature key to filter sessions by (e.g. 'career_path', 'job_hunter').
   final String feature;
@@ -281,7 +272,7 @@ class _ChatSidebarState extends ConsumerState<ChatSidebar>
                     child: IconButton(
                       onPressed: widget.onFork,
                       icon: Icon(Icons.call_split_rounded, color: theme.fgSubtle, size: 18),
-                      tooltip: 'Fork Session 🔀',
+                      tooltip: 'Fork Session ðŸ”€',
                       style: IconButton.styleFrom(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -431,3 +422,4 @@ class _PreviewInfoRow extends StatelessWidget {
     );
   }
 }
+

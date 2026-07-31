@@ -1,4 +1,6 @@
-@Tags(['logic'])
+﻿
+library;
+
 import 'package:careercraft/features/career_path/application/generate_roadmap_use_case.dart';
 import 'package:careercraft/features/career_path/domain/entities/career_dna.dart';
 import 'package:careercraft/features/career_path/domain/entities/interview_evaluation_result.dart';
@@ -93,3 +95,6 @@ void main() {
     await expectLater(useCase.execute(dna), throwsFormatException);
   });
 }
+
+
+

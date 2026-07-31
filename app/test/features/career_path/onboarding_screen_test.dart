@@ -1,4 +1,6 @@
-@Tags(['ui'])
+
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
@@ -181,3 +183,6 @@ void main() {
     expect(find.text('Connection failed. Check API key and model ID.'), findsOneWidget);
   });
 }
+
+
+

@@ -1,4 +1,6 @@
-@Tags(['logic'])
+﻿
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:careercraft/features/career_path/domain/entities/research_policy.dart';
 import 'package:careercraft/features/career_path/domain/entities/evidence_packet.dart';
@@ -129,3 +131,6 @@ void main() {
     });
   });
 }
+
+
+

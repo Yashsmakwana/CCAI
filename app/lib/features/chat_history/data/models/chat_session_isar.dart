@@ -1,17 +1,9 @@
-import 'package:isar/isar.dart';
+﻿import 'package:isar/isar.dart';
 import '../../domain/entities/chat_session.dart';
 import '../../../career_path/data/local/isar_storage_repository.dart';
 
 part 'chat_session_isar.g.dart';
 
-/// @repograph
-/// version: 1
-/// node: ChatSessionIsar
-/// type: model
-/// depends_on:
-///   - ChatSession
-/// owns: []
-/// @end
 @collection
 class ChatSessionIsar {
   Id id = Isar.autoIncrement;
@@ -59,3 +51,4 @@ class ChatSessionIsar {
     );
   }
 }
+

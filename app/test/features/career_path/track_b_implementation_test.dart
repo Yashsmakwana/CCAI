@@ -1,4 +1,6 @@
-@Tags(['logic'])
+﻿
+library;
+
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
@@ -418,3 +420,6 @@ void main() {
     });
   });
 }
+
+
+

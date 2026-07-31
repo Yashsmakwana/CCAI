@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/di/injection.dart';
 import '../domain/entities/roadmap.dart';
 import '../domain/entities/roadmap_node.dart';
@@ -9,26 +9,7 @@ import '../data/local/isar_storage_repository.dart';
 import 'calculate_roadmap_pacing_use_case.dart';
 import '../domain/entities/research_policy.dart';
 
-/// @repograph
-/// version: 1
-/// node: RoadmapNotifier
-/// type: state_notifier
-/// depends_on:
-///   - IsarStorageRepository
-///   - AICoachRepository
-///   - CalculateRoadmapPacingUseCase
-/// owns:
-///   - RoadmapState
-/// @end
 
-/// @repograph
-/// version: 1
-/// node: RoadmapState
-/// type: state
-/// depends_on:
-///   - Roadmap
-/// owns: []
-/// @end
 class RoadmapState {
   final Roadmap? roadmap;
   final bool isLoading;
@@ -300,3 +281,4 @@ final roadmapNotifierProvider =
     sessionId: 'default_career_path',
   );
 });
+

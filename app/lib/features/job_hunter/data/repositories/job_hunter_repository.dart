@@ -1,14 +1,6 @@
-import 'package:dio/dio.dart';
+﻿import 'package:dio/dio.dart';
 import '../../domain/entities/job_match.dart';
 
-/// @repograph
-/// version: 1
-/// node: JobHunterRepository
-/// type: repository
-/// depends_on:
-///   - DioClient
-///   - JobMatch
-/// @end
 class JobHunterRepository {
   final Dio dio;
   final String baseUrl;
@@ -171,3 +163,4 @@ class JobHunterRepository {
     ];
   }
 }
+

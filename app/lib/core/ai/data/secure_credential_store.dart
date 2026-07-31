@@ -1,12 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// @repograph
-/// version: 1
-/// node: SecureCredentialStore
-/// type: repository
-/// depends_on: []
-/// owns: []
-/// @end
 class SecureCredentialStore {
   final FlutterSecureStorage _storage;
 
@@ -15,24 +8,21 @@ class SecureCredentialStore {
 
   String _getKey(String providerName) => 'ai_key_$providerName';
 
-  @override
   Future<void> saveApiKey(String providerName, String apiKey) async {
     await _storage.write(key: _getKey(providerName), value: apiKey);
   }
 
-  @override
   Future<String?> getApiKey(String providerName) async {
     return await _storage.read(key: _getKey(providerName));
   }
 
-  @override
   Future<bool> hasApiKey(String providerName) async {
     final key = await getApiKey(providerName);
     return key != null && key.isNotEmpty;
   }
 
-  @override
   Future<void> deleteApiKey(String providerName) async {
     await _storage.delete(key: _getKey(providerName));
   }
 }
+

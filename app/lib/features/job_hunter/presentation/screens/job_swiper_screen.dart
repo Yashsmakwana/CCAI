@@ -1,19 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/job_hunter_notifier.dart';
 import '../widgets/eligibility_grind_modal.dart';
 
-/// @repograph
-/// version: 1
-/// node: JobSwiperScreen
-/// type: widget
-/// depends_on:
-///   - JobHunterNotifier
-///   - JobMatch
-///   - EligibilityGrindModal
-/// owns:
-///   - EligibilityGrindModal
-/// @end
 class JobSwiperScreen extends ConsumerStatefulWidget {
   const JobSwiperScreen({super.key});
 
@@ -195,7 +184,7 @@ class _JobSwiperScreenState extends ConsumerState<JobSwiperScreen> {
                                               child: Row(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
-                                                  const Text('• ', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                  const Text('â€¢ ', style: TextStyle(fontWeight: FontWeight.bold)),
                                                   Expanded(
                                                     child: Text(
                                                       b,
@@ -276,3 +265,4 @@ class _JobSwiperScreenState extends ConsumerState<JobSwiperScreen> {
     );
   }
 }
+

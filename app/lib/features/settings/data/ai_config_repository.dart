@@ -1,13 +1,8 @@
-import 'package:shared_preferences/shared_preferences.dart';
+﻿import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/ai/domain/ai_model_config.dart';
 import '../../../core/ai/domain/ai_provider.dart';
 import '../../../core/ai/domain/generation_config.dart';
 
-/// @repograph
-/// version: 1
-/// node: AIConfigRepository
-/// type: repository
-/// @end
 class AIConfigRepository {
   static const _keyProvider = 'ai_config_provider';
   static const _keyModelId = 'ai_config_model_id';
@@ -45,3 +40,4 @@ class AIConfigRepository {
     await prefs.remove(_keyModelId);
   }
 }
+

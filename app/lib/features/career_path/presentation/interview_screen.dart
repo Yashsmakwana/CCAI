@@ -316,15 +316,30 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                               ),
                               child: Row(
                                 children: [
-                                  Radio<ResearchPolicyType>(
-                                    value: policy.type,
-                                    groupValue: state.researchPolicy.type,
-                                    onChanged: state.isLoading
-                                        ? null
-                                        : (_) => ref.read(interviewControllerProvider.notifier).selectResearchPolicy(policy),
-                                    activeColor: Theme.of(context).colorScheme.primary,
-                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    visualDensity: VisualDensity.compact,
+                                  Container(
+                                    width: 18,
+                                    height: 18,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Theme.of(context).colorScheme.primary
+                                            : Theme.of(context).colorScheme.outline,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: isSelected
+                                        ? Center(
+                                            child: Container(
+                                              width: 10,
+                                              height: 10,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: Theme.of(context).colorScheme.primary,
+                                              ),
+                                            ),
+                                          )
+                                        : null,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(

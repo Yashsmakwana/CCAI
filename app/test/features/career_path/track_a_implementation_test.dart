@@ -1,4 +1,6 @@
-@Tags(['logic'])
+﻿
+library;
+
 import 'package:careercraft/features/career_path/domain/entities/learning_resource.dart';
 import 'package:careercraft/features/career_path/domain/entities/node_completion_state.dart';
 import 'package:careercraft/features/career_path/domain/entities/pacing_preferences.dart';
@@ -143,3 +145,6 @@ void main() {
     });
   });
 }
+
+
+

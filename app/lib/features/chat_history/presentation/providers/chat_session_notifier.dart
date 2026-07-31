@@ -1,28 +1,10 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/di/injection.dart';
 import '../../../career_path/data/local/isar_storage_repository.dart';
 import '../../domain/entities/chat_session.dart';
 import '../../domain/entities/path_version.dart';
 
-/// @repograph
-/// version: 1
-/// node: ChatSessionNotifier
-/// type: state_notifier
-/// depends_on:
-///   - IsarStorageRepository
-///   - ChatSession
-/// owns:
-///   - ChatSessionState
-/// @end
-/// @repograph
-/// version: 1
-/// node: ChatSessionState
-/// type: state
-/// depends_on:
-///   - ChatSession
-/// owns: []
-/// @end
 class ChatSessionState {
   final List<ChatSession> sessions;
   final String? activeSessionId;
@@ -122,7 +104,7 @@ class ChatSessionNotifier extends StateNotifier<ChatSessionState> {
     return newSession;
   }
 
-  /// Explicit Session Forking (🔀)
+  /// Explicit Session Forking (ðŸ”€)
   Future<ChatSession?> forkActiveSession() async {
     final activeId = state.activeSessionId;
     if (activeId == null) return null;
@@ -199,3 +181,4 @@ final chatSessionNotifierProvider =
     StateNotifierProvider<ChatSessionNotifier, ChatSessionState>((ref) {
   return ChatSessionNotifier(ref.watch(storageRepositoryProvider));
 });
+

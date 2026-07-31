@@ -1,11 +1,4 @@
-/// @repograph
-/// version: 1
-/// node: PacingPreferences
-/// type: entity
-/// depends_on: []
-/// owns: []
-/// @end
-class PacingPreferences {
+﻿class PacingPreferences {
   final int availableHoursPerWeek;
   final DateTime? targetDeadline;
 
@@ -36,3 +29,4 @@ class PacingPreferences {
       availableHoursPerWeek.hashCode ^
       targetDeadline.hashCode;
 }
+

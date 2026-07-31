@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../../domain/entities/job_match.dart';
 import '../../data/repositories/job_hunter_repository.dart';
@@ -7,14 +7,6 @@ final jobHunterRepositoryProvider = Provider<JobHunterRepository>((ref) {
   return JobHunterRepository(dio: Dio());
 });
 
-/// @repograph
-/// version: 1
-/// node: JobHunterState
-/// type: state
-/// depends_on:
-///   - JobMatch
-/// owns: []
-/// @end
 class JobHunterState {
   final bool isLoading;
   final bool isAgentRunning;
@@ -43,16 +35,6 @@ class JobHunterState {
   }
 }
 
-/// @repograph
-/// version: 1
-/// node: JobHunterNotifier
-/// type: controller
-/// depends_on:
-///   - JobHunterRepository
-///   - JobMatch
-/// owns:
-///   - JobHunterState
-/// @end
 class JobHunterNotifier extends StateNotifier<JobHunterState> {
   final JobHunterRepository repository;
   final String userId;
@@ -118,3 +100,4 @@ final jobHunterNotifierProvider = StateNotifierProvider<JobHunterNotifier, JobHu
   final repo = ref.watch(jobHunterRepositoryProvider);
   return JobHunterNotifier(repository: repo);
 });
+

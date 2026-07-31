@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:math';
 import 'package:isar/isar.dart';
 import '../../domain/entities/career_dna.dart';
@@ -13,19 +13,6 @@ import 'models/chat_history_isar.dart';
 import 'models/roadmap_isar.dart';
 import 'models/pacing_preferences_isar.dart';
 
-/// @repograph
-/// version: 1
-/// node: IsarStorageRepository
-/// type: repository_impl
-/// depends_on:
-///   - ChatSessionIsar
-///   - PathVersionIsar
-///   - RoadmapIsar
-///   - CareerDnaIsar
-/// owns:
-///   - ChatSessionIsar
-///   - PathVersionIsar
-/// @end
 class IsarStorageRepository {
   final Isar isar;
 
@@ -42,7 +29,6 @@ class IsarStorageRepository {
   }
 
   // --- Multi-Session Methods ---
-  @override
   Future<List<ChatSession>> getChatSessions({String? feature, bool includeArchived = false}) async {
     final query = isar.chatSessionIsars.where();
     final results = await query.findAll();
@@ -53,13 +39,11 @@ class IsarStorageRepository {
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   }
 
-  @override
   Future<ChatSession?> getChatSession(String id) async {
     final isarSession = await isar.chatSessionIsars.get(_fastHash(id));
     return isarSession?.toEntity();
   }
 
-  @override
   Future<void> saveChatSession(ChatSession session) async {
     final isarSession = ChatSessionIsar.fromEntity(session, _fastHash(session.id));
     await isar.writeTxn(() async {
@@ -67,7 +51,6 @@ class IsarStorageRepository {
     });
   }
 
-  @override
   Future<ChatSession> forkSession(String sourceSessionId) async {
     final sourceSession = await getChatSession(sourceSessionId);
     final now = DateTime.now();
@@ -118,7 +101,6 @@ class IsarStorageRepository {
     return forkedSession;
   }
 
-  @override
   Future<void> deleteChatSession(String id) async {
     await isar.writeTxn(() async {
       await isar.chatSessionIsars.delete(_fastHash(id));
@@ -126,7 +108,6 @@ class IsarStorageRepository {
   }
 
   // --- Session-Scoped Entities ---
-  @override
   Future<void> saveRoadmapForSession(String sessionId, Roadmap roadmap) async {
     final isarRoadmap = RoadmapIsar.fromEntity(roadmap);
     isarRoadmap.id = _fastHash(sessionId);
@@ -135,13 +116,11 @@ class IsarStorageRepository {
     });
   }
 
-  @override
   Future<Roadmap?> getRoadmapForSession(String sessionId) async {
     final isarRoadmap = await isar.roadmapIsars.get(_fastHash(sessionId));
     return isarRoadmap?.toEntity();
   }
 
-  @override
   Future<void> saveCareerDNAForSession(String sessionId, CareerDNA dna) async {
     final isarDna = CareerDnaIsar.fromEntity(dna);
     isarDna.id = _fastHash(sessionId);
@@ -150,14 +129,12 @@ class IsarStorageRepository {
     });
   }
 
-  @override
   Future<CareerDNA?> getCareerDNAForSession(String sessionId) async {
     final isarDna = await isar.careerDnaIsars.get(_fastHash(sessionId));
     return isarDna?.toEntity();
   }
 
   // --- Version History ---
-  @override
   Future<List<PathVersion>> getPathVersions(String sessionId) async {
     final results = await isar.pathVersionIsars.filter().sessionIdEqualTo(sessionId).findAll();
     return results
@@ -166,7 +143,6 @@ class IsarStorageRepository {
       ..sort((a, b) => a.versionNumber.compareTo(b.versionNumber));
   }
 
-  @override
   Future<void> savePathVersion(PathVersion version) async {
     final isarVersion = PathVersionIsar.fromEntity(version, _fastHash(version.id));
     await isar.writeTxn(() async {
@@ -175,7 +151,6 @@ class IsarStorageRepository {
   }
 
   // --- Legacy / Global Methods ---
-  @override
   Future<void> saveCareerDNA(CareerDNA dna) async {
     final isarDna = CareerDnaIsar.fromEntity(dna);
     isarDna.id = 1;
@@ -184,13 +159,11 @@ class IsarStorageRepository {
     });
   }
 
-  @override
   Future<CareerDNA?> getCareerDNA() async {
     final isarDna = await isar.careerDnaIsars.get(1);
     return isarDna?.toEntity();
   }
 
-  @override
   Future<void> saveRoadmap(Roadmap roadmap) async {
     final isarRoadmap = RoadmapIsar.fromEntity(roadmap);
     isarRoadmap.id = _fastHash(roadmap.id);
@@ -199,14 +172,12 @@ class IsarStorageRepository {
     });
   }
 
-  @override
   Future<Roadmap?> getRoadmap() async {
     final isarRoadmaps = await isar.roadmapIsars.where().findAll();
     if (isarRoadmaps.isEmpty) return null;
     return isarRoadmaps.last.toEntity();
   }
 
-  @override
   Future<void> saveChatState(List<Map<String, String>> history, String status) async {
     final flatList = ChatSerialization.serialize(history);
     final isarHistory = ChatHistoryIsar()..id = 1..messages = flatList..status = status;
@@ -215,7 +186,6 @@ class IsarStorageRepository {
     });
   }
 
-  @override
   Future<Map<String, dynamic>> getChatState() async {
     final isarHistory = await isar.chatHistoryIsars.get(1);
     if (isarHistory == null || isarHistory.messages == null) {
@@ -225,7 +195,6 @@ class IsarStorageRepository {
     return {'history': history, 'status': isarHistory.status};
   }
 
-  @override
   Future<void> savePacingPreferences(PacingPreferences preferences) async {
     final isarPreferences = PacingPreferencesIsar.fromEntity(preferences);
     isarPreferences.id = 1;
@@ -234,13 +203,11 @@ class IsarStorageRepository {
     });
   }
 
-  @override
   Future<PacingPreferences?> getPacingPreferences() async {
     final isarPreferences = await isar.pacingPreferencesIsars.get(1);
     return isarPreferences?.toEntity();
   }
 
-  @override
   Future<void> clearAll() async {
     await isar.writeTxn(() async {
       await isar.clear();
@@ -276,3 +243,4 @@ class ChatSerialization {
     }).toList();
   }
 }
+

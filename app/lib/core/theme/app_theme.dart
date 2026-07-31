@@ -135,6 +135,31 @@ class AppTheme {
           fontSize: 13,
         ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: lightSurface,
+        contentTextStyle: GoogleFonts.jetBrainsMono(color: lightFg, fontSize: 12),
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: lightBorder),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: lightAccent,
+        linearTrackColor: lightSurface,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: lightFg,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        textStyle: GoogleFonts.jetBrainsMono(color: lightBg, fontSize: 11),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: lightBorder,
+        thickness: 1,
+        space: 1,
+      ),
     );
   }
 
@@ -248,6 +273,32 @@ class AppTheme {
           color: darkFgMuted,
           fontSize: 13,
         ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: darkSurface,
+        contentTextStyle: GoogleFonts.jetBrainsMono(color: darkFg, fontSize: 12),
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: darkBorder),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: darkAccent,
+        linearTrackColor: darkSurface,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: darkSurface,
+          border: Border.all(color: darkBorder),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        textStyle: GoogleFonts.jetBrainsMono(color: darkFg, fontSize: 11),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: darkBorder,
+        thickness: 1,
+        space: 1,
       ),
     );
   }

@@ -1,14 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../domain/entities/job_match.dart';
 
-/// @repograph
-/// version: 1
-/// node: EligibilityGrindModal
-/// type: widget
-/// depends_on:
-///   - JobMatch
-/// @end
 class EligibilityGrindModal extends StatelessWidget {
   final JobMatch match;
   final VoidCallback? onApplyPressed;
@@ -229,3 +222,4 @@ class EligibilityGrindModal extends StatelessWidget {
     );
   }
 }
+

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:careercraft/features/chat_history/presentation/widgets/chat_sidebar.dart';
@@ -6,19 +6,6 @@ import 'package:careercraft/features/chat_history/presentation/providers/chat_se
 import '../providers/job_hunter_notifier.dart';
 import 'job_swiper_screen.dart';
 
-/// @repograph
-/// version: 1
-/// node: JobHunterHubScreen
-/// type: widget
-/// depends_on:
-///   - JobHunterNotifier
-///   - JobSwiperScreen
-///   - ChatSidebar
-///   - ChatSessionNotifier
-/// owns:
-///   - JobHunterNotifier
-///   - JobSwiperScreen
-/// @end
 class JobHunterHubScreen extends ConsumerWidget {
   const JobHunterHubScreen({super.key});
 
@@ -276,3 +263,4 @@ class JobHunterHubScreen extends ConsumerWidget {
     );
   }
 }
+

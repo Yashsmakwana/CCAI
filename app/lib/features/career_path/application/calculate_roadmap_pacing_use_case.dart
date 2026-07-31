@@ -1,18 +1,9 @@
-import '../domain/entities/roadmap.dart';
+﻿import '../domain/entities/roadmap.dart';
 import '../domain/entities/pacing_preferences.dart';
 import '../domain/entities/node_completion_state.dart';
 import '../data/local/isar_storage_repository.dart';
 import '../domain/utils/cycle_detector.dart';
 
-/// @repograph
-/// version: 1
-/// node: CalculateRoadmapPacingUseCase
-/// type: use_case
-/// depends_on:
-///   - IsarStorageRepository
-///   - Roadmap
-/// owns: []
-/// @end
 class CalculateRoadmapPacingUseCase {
   final IsarStorageRepository _storageRepo;
 
@@ -108,3 +99,4 @@ class CalculateRoadmapPacingUseCase {
     return order;
   }
 }
+

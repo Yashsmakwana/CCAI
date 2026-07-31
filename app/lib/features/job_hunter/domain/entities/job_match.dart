@@ -1,9 +1,4 @@
-/// @repograph
-/// version: 1
-/// node: JobItem
-/// type: model
-/// @end
-class JobItem {
+﻿class JobItem {
   final String id;
   final String companyName;
   final String roleTitle;
@@ -38,15 +33,6 @@ class JobItem {
   }
 }
 
-/// @repograph
-/// version: 1
-/// node: JobMatch
-/// type: entity
-/// depends_on:
-///   - JobItem
-/// owns:
-///   - JobItem
-/// @end
 class JobMatch {
   final String id;
   final String userId;
@@ -98,3 +84,4 @@ class JobMatch {
     );
   }
 }
+

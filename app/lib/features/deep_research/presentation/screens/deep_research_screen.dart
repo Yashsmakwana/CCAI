@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
@@ -7,15 +7,6 @@ import 'package:careercraft/core/theme/app_theme.dart';
 import 'package:careercraft/features/chat_history/presentation/widgets/chat_sidebar.dart';
 import 'package:careercraft/features/chat_history/presentation/providers/chat_session_notifier.dart';
 
-/// @repograph
-/// version: 1
-/// node: DeepResearchScreen
-/// type: widget
-/// depends_on:
-///   - ChatSidebar
-///   - ChatSessionNotifier
-/// owns: []
-/// @end
 class DeepResearchScreen extends ConsumerStatefulWidget {
   const DeepResearchScreen({super.key});
 
@@ -317,3 +308,4 @@ class _DeepResearchScreenState extends ConsumerState<DeepResearchScreen> {
     );
   }
 }
+

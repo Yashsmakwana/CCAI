@@ -1,16 +1,8 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
+import 'package:careercraft/core/logger/app_logger.dart';
 import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 
-/// @repograph
-/// version: 1
-/// node: TavilySearchProvider
-/// type: repository
-/// depends_on:
-///   - SecureCredentialStore
-/// owns: []
-/// @end
 class TavilySearchProvider {
   final Dio _dio;
   final SecureCredentialStore _credStore;
@@ -64,8 +56,9 @@ class TavilySearchProvider {
       }
     } catch (e) {
       // Fail gracefully and return empty list rather than crashing, but log the error
-      debugPrint('Tavily search failed: $e');
+      appLogger.w('Tavily search failed', error: e);
     }
     return const [];
   }
 }
+

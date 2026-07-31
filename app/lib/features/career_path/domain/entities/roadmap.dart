@@ -1,12 +1,5 @@
-import 'roadmap_stage.dart';
+﻿import 'roadmap_stage.dart';
 
-/// @repograph
-/// version: 1
-/// node: Roadmap
-/// type: entity
-/// depends_on: []
-/// owns: []
-/// @end
 class Roadmap {
   final String id;
   final String generatedForRole;
@@ -50,3 +43,4 @@ class Roadmap {
     );
   }
 }
+
