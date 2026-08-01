@@ -8,6 +8,9 @@ import 'package:careercraft/features/career_path/data/local/models/roadmap_isar.
 import 'package:careercraft/features/career_path/data/local/models/chat_history_isar.dart';
 import 'package:careercraft/features/chat_history/data/models/chat_session_isar.dart';
 import 'package:careercraft/features/chat_history/data/models/path_version_isar.dart';
+import 'package:careercraft/features/skill_builder/data/models/skill_session_isar.dart';
+import 'package:careercraft/features/skill_builder/data/repositories/skill_isar_storage_repository.dart';
+import 'package:careercraft/features/skill_builder/application/generate_skill_roadmap_use_case.dart';
 import 'package:careercraft/core/ai/data/ai_provider_client.dart';
 import 'package:careercraft/core/ai/data/secure_credential_store.dart';
 import 'package:careercraft/features/settings/data/ai_config_repository.dart';
@@ -34,6 +37,7 @@ Future<void> setupInjection() async {
       PacingPreferencesIsarSchema,
       ChatSessionIsarSchema,
       PathVersionIsarSchema,
+      SkillSessionIsarSchema,
     ],
     directory: dir.path,
   );
@@ -57,6 +61,12 @@ Future<void> setupInjection() async {
   getIt.registerLazySingleton<AICoachRepository>(() => AICoachRepository(getIt(), getIt(), getIt(), getIt(), getIt()));
   getIt.registerLazySingleton<GenerateRoadmapUseCase>(() => GenerateRoadmapUseCase(getIt(), getIt()));
   getIt.registerLazySingleton<CalculateRoadmapPacingUseCase>(() => CalculateRoadmapPacingUseCase(getIt()));
+
+  // Skill Builder
+  getIt.registerLazySingleton<SkillIsarStorageRepository>(() => SkillIsarStorageRepository(getIt()));
+  getIt.registerLazySingleton<GenerateSkillRoadmapUseCase>(
+    () => GenerateSkillRoadmapUseCase(getIt(), getIt(), getIt(), getIt(), getIt()),
+  );
 }
 
 // Riverpod DI Providers wrapping GetIt locator

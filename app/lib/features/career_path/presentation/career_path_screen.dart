@@ -207,6 +207,32 @@ class _CareerPathBody extends ConsumerWidget {
           children: [
             Expanded(
               child: ElevatedButton.icon(
+                icon: const Icon(Icons.school_rounded, size: 18),
+                label: Text(
+                  'Generate Targeted Skill Path',
+                  style: GoogleFonts.jetBrainsMono(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF10B981),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: () {
+                  final role = Uri.encodeComponent(roadmap.generatedForRole);
+                  context.push('/skill-builder/new?role=$role');
+                },
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
                 icon: const Icon(Icons.edit_note_rounded, size: 18),
                 label: Text(
                   'Personalize Further',

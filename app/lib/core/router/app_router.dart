@@ -11,6 +11,8 @@ import '../../features/job_hunter/presentation/screens/job_hunter_hub_screen.dar
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/deep_research/presentation/screens/deep_research_screen.dart';
 import '../../features/chat_history/presentation/screens/version_archive_screen.dart';
+import '../../features/skill_builder/presentation/screens/skill_builder_screen.dart';
+import '../../features/skill_builder/presentation/screens/skill_wizard_screen.dart';
 import '../di/injection.dart';
 
 final hasRoadmapProvider = FutureProvider<bool>((ref) async {
@@ -95,6 +97,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/deep-research',
         pageBuilder: (context, state) => _fadePage(const DeepResearchScreen(), state),
+      ),
+
+      // Skill Builder Agent
+      GoRoute(
+        path: '/skill-builder',
+        pageBuilder: (context, state) => _fadePage(const SkillBuilderScreen(), state),
+        routes: [
+          GoRoute(
+            path: 'new',
+            pageBuilder: (context, state) {
+              final inheritedRole = state.uri.queryParameters['role'];
+              return _fadePage(SkillWizardScreen(inheritedRole: inheritedRole), state);
+            },
+          ),
+        ],
       ),
 
       // Global Archive

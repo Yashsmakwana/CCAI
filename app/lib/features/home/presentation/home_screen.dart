@@ -139,7 +139,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 border: Border.all(color: const Color(0xFF22C55E).withAlpha(80)),
                               ),
                               child: Text(
-                                '3 ONLINE',
+                                '4 ONLINE',
                                 style: GoogleFonts.jetBrainsMono(
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
@@ -194,6 +194,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     badgeText: 'STANDBY',
                     accentColor: const Color(0xFFA855F7), // Purple
                     onTap: () => context.go('/deep-research'),
+                  ),
+                  const SizedBox(height: 14),
+                  _FeatureCard(
+                    index: 3,
+                    icon: Icons.school_rounded,
+                    title: 'Skill Builder Agent',
+                    subtitle: 'DAG-based personalized skill roadmaps',
+                    badgeText: 'NEW',
+                    accentColor: const Color(0xFF10B981), // Emerald
+                    onTap: () => context.go('/skill-builder'),
                   ),
 
                   const SizedBox(height: 36),
