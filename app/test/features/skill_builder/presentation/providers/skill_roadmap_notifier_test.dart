@@ -107,6 +107,13 @@ void main() {
       expect(updatedNode.state, equals(NodeState.completed));
     });
 
+    test('selectSession reports a missing session without throwing', () async {
+      await notifier.selectSession('missing-session');
+
+      expect(notifier.state.activeSession, isNull);
+      expect(notifier.state.error, equals('Skill session not found.'));
+    });
+
     test('deleteSession removes session and adjusts active session', () async {
       await notifier.createSession(
         targetSkill: 'Skill 1',

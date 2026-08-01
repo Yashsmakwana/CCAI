@@ -2,7 +2,6 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:careercraft/core/di/injection.dart';
 import '../../domain/entities/skill_session.dart';
-import '../../domain/entities/skill_roadmap.dart';
 import '../../domain/entities/node_state.dart';
 import '../../domain/repositories/i_skill_storage_repository.dart';
 import '../../data/repositories/skill_isar_storage_repository.dart';
@@ -73,8 +72,11 @@ class SkillRoadmapNotifier extends StateNotifier<SkillBuilderState> {
 
   Future<void> reload() => _loadSessions();
 
-  /// Creates a new [SkillSession] and saves it without generating a roadmap.
-  Future<void> createSession({
+  /// Creates and persists a new [SkillSession].
+  ///
+  /// Returns `false` and exposes the failure through [SkillBuilderState.error]
+  /// when persistence fails.
+  Future<bool> createSession({
     required String targetSkill,
     required String targetRole,
     required int weeklyHourBudget,
@@ -82,10 +84,8 @@ class SkillRoadmapNotifier extends StateNotifier<SkillBuilderState> {
     required bool webSearchEnabled,
   }) async {
     final now = DateTime.now();
-    final sessionId =
-        'skill_${now.microsecondsSinceEpoch}_${Random().nextInt(9999)}';
     final session = SkillSession(
-      id: sessionId,
+      id: 'skill_${now.microsecondsSinceEpoch}_${Random().nextInt(9999)}',
       title: targetSkill,
       targetRole: targetRole,
       weeklyHourBudget: weeklyHourBudget,
@@ -95,11 +95,21 @@ class SkillRoadmapNotifier extends StateNotifier<SkillBuilderState> {
       updatedAt: now,
     );
 
-    await _storageRepo.saveSession(session);
-    if (!mounted) return;
-
-    final updatedSessions = [session, ...state.sessions];
-    state = state.copyWith(sessions: updatedSessions, activeSession: session, clearError: true);
+    try {
+      await _storageRepo.saveSession(session);
+      if (!mounted) return false;
+      state = state.copyWith(
+        sessions: [session, ...state.sessions],
+        activeSession: session,
+        clearError: true,
+      );
+      return true;
+    } catch (error) {
+      if (mounted) {
+        state = state.copyWith(error: error.toString());
+      }
+      return false;
+    }
   }
 
   /// Generates a [SkillRoadmap] for the [activeSession].
@@ -132,18 +142,19 @@ class SkillRoadmapNotifier extends StateNotifier<SkillBuilderState> {
 
   /// Generates a [SkillRoadmap] for a specific [sessionId].
   Future<void> generateRoadmapForSession(String sessionId) async {
-    final session = state.sessions.firstWhere(
-      (s) => s.id == sessionId,
-      orElse: () => state.activeSession!,
-    );
+    final session = _findLoadedSession(sessionId);
+    if (session == null) {
+      state = state.copyWith(error: 'Skill session not found.');
+      return;
+    }
 
     state = state.copyWith(isGenerating: true, clearError: true);
     try {
       final updatedSession = await _generateUseCase.execute(session);
       if (!mounted) return;
 
-      final updatedSessions = state.sessions.map((s) {
-        return s.id == updatedSession.id ? updatedSession : s;
+      final updatedSessions = state.sessions.map((current) {
+        return current.id == updatedSession.id ? updatedSession : current;
       }).toList();
 
       state = state.copyWith(
@@ -151,19 +162,37 @@ class SkillRoadmapNotifier extends StateNotifier<SkillBuilderState> {
         activeSession: updatedSession,
         isGenerating: false,
       );
-    } catch (e) {
+    } catch (error) {
       if (!mounted) return;
-      state = state.copyWith(error: e.toString(), isGenerating: false);
+      state = state.copyWith(error: error.toString(), isGenerating: false);
     }
   }
 
-  /// Sets [sessionId] as the active session, loading it from storage if needed.
+  /// Sets [sessionId] as the active session, retrieving it when not loaded.
   Future<void> selectSession(String sessionId) async {
-    final existing = state.sessions.firstWhere(
-      (s) => s.id == sessionId,
-      orElse: () => state.activeSession!,
-    );
-    state = state.copyWith(activeSession: existing, clearError: true);
+    final loadedSession = _findLoadedSession(sessionId);
+    if (loadedSession != null) {
+      state = state.copyWith(activeSession: loadedSession, clearError: true);
+      return;
+    }
+
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final session = await _storageRepo.getSession(sessionId);
+      if (!mounted) return;
+      if (session == null) {
+        state = state.copyWith(error: 'Skill session not found.', isLoading: false);
+        return;
+      }
+      state = state.copyWith(
+        sessions: [session, ...state.sessions],
+        activeSession: session,
+        isLoading: false,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      state = state.copyWith(error: error.toString(), isLoading: false);
+    }
   }
 
   /// Updates the [NodeState] for [nodeId] in the active session's roadmap.
@@ -195,6 +224,13 @@ class SkillRoadmapNotifier extends StateNotifier<SkillBuilderState> {
       activeSession: nextActive,
       clearActiveSession: nextActive == null,
     );
+  }
+
+  SkillSession? _findLoadedSession(String sessionId) {
+    for (final session in state.sessions) {
+      if (session.id == sessionId) return session;
+    }
+    return null;
   }
 
   void clearError() => state = state.copyWith(clearError: true);

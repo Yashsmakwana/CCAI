@@ -8,7 +8,7 @@ import '../domain/entities/skill_node.dart';
 import '../domain/entities/skill_roadmap.dart';
 import '../domain/entities/skill_session.dart';
 import '../domain/utils/dag_utils.dart';
-import '../data/repositories/skill_isar_storage_repository.dart';
+import '../domain/repositories/i_skill_storage_repository.dart';
 
 /// Orchestrates the generation of a [SkillRoadmap] DAG from a [SkillSession] configuration.
 ///
@@ -23,7 +23,7 @@ class GenerateSkillRoadmapUseCase {
   final AIConfigRepository _configRepo;
   final SecureCredentialStore _credStore;
   final TavilySearchProvider _searchProvider;
-  final SkillIsarStorageRepository _storageRepo;
+  final ISkillStorageRepository _storageRepo;
 
   GenerateSkillRoadmapUseCase(
     this._client,
@@ -33,6 +33,7 @@ class GenerateSkillRoadmapUseCase {
     this._storageRepo,
   );
 
+  /// Generates, validates, and persists a roadmap for [session].
   Future<SkillSession> execute(SkillSession session) async {
     final config = await _configRepo.getConfig();
     if (config == null) throw StateError('AI Configuration not found.');
@@ -47,7 +48,7 @@ class GenerateSkillRoadmapUseCase {
     if (session.webSearchEnabled) {
       try {
         final results = await _searchProvider.search(
-          '${session.targetRole} ${session.targetSkill} learning roadmap 2024',
+          '${session.targetRole} ${session.title} learning roadmap',
           limit: 3,
         );
         if (results.isNotEmpty) {
@@ -75,8 +76,6 @@ class GenerateSkillRoadmapUseCase {
     await _storageRepo.saveSession(updatedSession);
     return updatedSession;
   }
-
-  String get targetSkill => '';
 
   String _buildSystemPrompt() {
     return '''
@@ -144,7 +143,6 @@ RULES:
   }
 
   SkillRoadmap _parseRoadmap(String rawResponse, SkillSession session) {
-    // Strip any accidental markdown fences or <thought> blocks
     var cleaned = rawResponse;
     final thoughtEnd = cleaned.lastIndexOf('</thought>');
     if (thoughtEnd >= 0) {
@@ -155,45 +153,78 @@ RULES:
         .replaceAll(RegExp(r'```\s*'), '')
         .trim();
 
-    final Map<String, dynamic> data;
+    final Object? decoded;
     try {
-      data = json.decode(cleaned) as Map<String, dynamic>;
-    } catch (e) {
-      throw FormatException('AI returned invalid JSON for skill roadmap: $e');
+      decoded = json.decode(cleaned);
+    } on FormatException catch (error) {
+      throw FormatException('AI returned invalid JSON for skill roadmap: $error');
+    }
+    if (decoded is! Map) {
+      throw const FormatException('Skill roadmap JSON must be an object.');
     }
 
-    final rawNodes = data['nodes'] as Map<String, dynamic>?;
-    if (rawNodes == null || rawNodes.isEmpty) {
-      throw FormatException('Skill roadmap JSON contains no nodes.');
+    final data = Map<String, dynamic>.from(decoded);
+    final rawNodes = data['nodes'];
+    if (rawNodes is! Map || rawNodes.isEmpty) {
+      throw const FormatException('Skill roadmap JSON contains no nodes.');
     }
 
-    final Map<String, SkillNode> nodes = {};
+    final nodes = <String, SkillNode>{};
     for (final entry in rawNodes.entries) {
-      final nodeMap = entry.value as Map<String, dynamic>;
-      nodes[entry.key] = SkillNode.fromMap(nodeMap);
+      if (entry.key is! String || entry.value is! Map) {
+        throw const FormatException('Each roadmap node must have a string ID and object value.');
+      }
+      final nodeId = entry.key as String;
+      final node = SkillNode.fromMap(Map<String, dynamic>.from(entry.value as Map));
+      if (nodeId.isEmpty || node.id != nodeId) {
+        throw FormatException('Roadmap node "$nodeId" must match its embedded id.');
+      }
+      nodes[nodeId] = node;
     }
 
-    if (nodes.length < 5 || nodes.length > 12) {
-      throw FormatException('Roadmap must have 5-12 nodes, got ${nodes.length}.');
-    }
+    _validateNodes(nodes);
 
-    if (DagUtils.hasCycle(nodes)) {
-      throw FormatException('Generated roadmap contains a cycle — invalid DAG.');
-    }
-
-    final roadmapId = 'skill-${session.id}-${DateTime.now().microsecondsSinceEpoch}';
+    final now = DateTime.now();
     return SkillRoadmap(
-      id: roadmapId,
+      id: 'skill-${session.id}-${now.microsecondsSinceEpoch}',
       sessionId: session.id,
       targetSkill: (data['targetSkill'] as String?) ?? session.title,
       targetRole: (data['targetRole'] as String?) ?? session.targetRole,
       nodes: nodes,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
+      createdAt: now,
+      updatedAt: now,
     );
   }
-}
 
-extension on SkillSession {
-  String get targetSkill => title;
+  void _validateNodes(Map<String, SkillNode> nodes) {
+    if (nodes.length < 5 || nodes.length > 12) {
+      throw FormatException('Roadmap must have 5-12 nodes, got ${nodes.length}.');
+    }
+
+    for (final node in nodes.values) {
+      if (node.title.trim().isEmpty || node.description.trim().isEmpty) {
+        throw FormatException('Roadmap node "${node.id}" needs a title and description.');
+      }
+      if (node.estimatedHours < 2 || node.estimatedHours > 40) {
+        throw FormatException('Roadmap node "${node.id}" must estimate 2-40 hours.');
+      }
+      if (node.resources.isEmpty || node.resources.length > 3) {
+        throw FormatException('Roadmap node "${node.id}" must include 1-3 resources.');
+      }
+      if (node.quizQuestions.isEmpty || node.quizQuestions.length > 3) {
+        throw FormatException('Roadmap node "${node.id}" must include 1-3 quiz questions.');
+      }
+    }
+
+    final orphanIds = DagUtils.getOrphanPrerequisiteIds(nodes);
+    if (orphanIds.isNotEmpty) {
+      throw FormatException('Roadmap references missing prerequisites: ${orphanIds.join(', ')}.');
+    }
+    if (!nodes.values.any((node) => node.prerequisiteIds.isEmpty)) {
+      throw const FormatException('Roadmap must contain at least one root node.');
+    }
+    if (DagUtils.hasCycle(nodes)) {
+      throw const FormatException('Generated roadmap contains a cycle.');
+    }
+  }
 }

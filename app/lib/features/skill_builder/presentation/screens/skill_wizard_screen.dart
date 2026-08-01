@@ -50,14 +50,14 @@ class _SkillWizardScreenState extends ConsumerState<SkillWizardScreen> {
 
   Future<void> _finish() async {
     final notifier = ref.read(skillRoadmapNotifierProvider.notifier);
-    await notifier.createSession(
+    final created = await notifier.createSession(
       targetSkill: _skillController.text.trim(),
       targetRole: _roleController.text.trim(),
       weeklyHourBudget: _weeklyHours,
       experienceLevel: _experienceLevel,
       webSearchEnabled: _webSearchEnabled,
     );
-    if (mounted) context.go('/skill-builder');
+    if (created && mounted) context.go('/skill-builder');
   }
 
   @override
