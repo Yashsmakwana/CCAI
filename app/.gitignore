@@ -11,7 +11,7 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
-
+*.hprof
 # IntelliJ related
 *.iml
 *.ipr
@@ -48,3 +48,6 @@ app.*.map.json
 .env
 !.env.example
 
+#some logs and shi
+ /app/android/*.log
+ /app/android/*.hprof
