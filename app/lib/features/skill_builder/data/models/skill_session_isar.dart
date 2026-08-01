@@ -1,6 +1,9 @@
 import 'package:isar/isar.dart';
 import '../../domain/entities/skill_session.dart';
 import '../../domain/entities/skill_roadmap.dart';
+import 'skill_node_isar.dart';
+import 'skill_quiz_question_isar.dart';
+import 'skill_resource_isar.dart';
 import 'skill_roadmap_isar.dart';
 
 part 'skill_session_isar.g.dart';
