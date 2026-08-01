@@ -1,33 +1,64 @@
-# Project: CareerCraft AI MVP Day 4 Plan
+# Project: Skill Builder Agent (CCAI)
 
 ## Architecture
-- **Architecture Standard**: Clean Architecture (Presentation -> Application -> Domain -> Data -> Datasource)
-- **State Management**: Riverpod (Immutable, Predictable states)
-- **Local Persistence**: Isar (Offline-first local database)
-- **AI Gateway**: OpenRouter/Gemini integrations via Dio Client and secure credential storage.
-- **Modularity**: Feature-first structure. Feature modules do not depend directly on each other. Communication is event-driven.
+Clean Architecture with feature-first organization under `lib/features/skill_builder/`:
+- **Domain**: Entities (`SkillNode`, `SkillRoadmap`, `SkillSession`, `SkillResource`, `NodeState`), UseCases (`GenerateSkillRoadmapUseCase`, `MutateNodeStateUseCase`, `RunSkillQuizUseCase`), Repositories (`ISkillStorageRepository`).
+- **Data**: Isar Collection Schemas (`SkillSessionIsar`, `SkillRoadmapIsar`), `TavilySearchAdapter` querying Tavily API with fallback, mapper classes.
+- **Application**: Riverpod Notifiers (`SkillSessionNotifier`, `SkillRoadmapNotifier`), state providers.
+- **Presentation**: `SkillBuilderScreen`, `SkillBuilderWizard`, `SkillDagView`, `NodeDetailsModal`, `QuizGrindModal`.
+- **Integrations**: `CareerPathScreen` handoff CTA, `HomeScreen` feature card, `ChatSidebar` session list, `AppRouter` routes.
 
-## Code Layout
-- `app/lib/core/` — DI, network, router, theme, logging, environment, and AI provider clients.
-- `app/lib/features/career_path/`
-  - `domain/entities/` — Core entities: `CareerDNA`, `Roadmap`, `RoadmapStage`, `RoadmapNode`.
-  - `domain/repositories/` — Repository interfaces (`StorageRepository`, `AICoachRepository`).
-  - `domain/services/` — Core business policies (e.g. `InterviewCompletionPolicy`).
-  - `data/` — Isar models/collections, implementations of repositories (`DefaultAICoachRepository`, `IsarStorageRepository`), and AI prompts.
-  - `presentation/` — Screen widgets and state notifier controllers.
-- `app/test/` — Unit and integration tests (`roadmap_generation_test.dart`, etc.).
+## Feature Inventory
+| # | Feature | Description | Milestone | Source |
+|---|---------|-------------|-----------|--------|
+| 1 | Domain Models & Entities | Pure Dart entities: SkillNode, SkillRoadmap, SkillSession, SkillResource, NodeState with copyWith, equals, hashing | M1 | Survey & Specs |
+| 2 | Isar Persistence Schemas & Storage | Isar collections SkillSessionIsar & SkillRoadmapIsar, mapper, GetIt DI, FakeStorageRepository updates | M2 | Survey & Specs |
+| 3 | Tavily Search Provider Integration | Tavily search API client & enrichment logic for real-time web grounding with offline fallback | M3 | Survey & Specs |
+| 4 | Riverpod State Notifiers | SkillSessionNotifier & SkillRoadmapNotifier managing immutable state streams and mutations | M4 | Survey & Specs |
+| 5 | Presentation Screens & DAG Visualizer | SkillBuilderScreen, SkillDagView (interactive DAG layout), NodeDetailsModal, QuizGrindModal | M5 | Survey & Specs |
+| 6 | Career Path Synergy & Routing | Handoff CTA from CareerPathScreen, SkillBuilderWizard context transfer, GoRouter routing, HomeScreen & ChatSidebar cards | M6 | Survey & Specs |
+| 7 | Comprehensive Automated Test Suite | Unit tests for SkillRoadmapNotifier & SkillSessionIsar, widget tests for SkillBuilderScreen, full test pass | M7 | Survey & Specs |
 
 ## Milestones
 | # | Name | Scope | Dependencies | Status |
 |---|------|-------|-------------|--------|
-| 1 | Codebase Audit | Detailed exploration of current architecture, AI clients, state, and UI. | None | DONE (Subagents: 94b47883, f7c8c4c7, 4e5c9d68) |
-| 2 | AI / Node Expansion Design | Define structured prompt contracts and retry/repair strategy. | M1 | DONE |
-| 3 | Progression / Pacing System | Design LOCKED/UNLOCKED/COMPLETED state machine and pacing calculations. | M1 | DONE |
-| 4 | UI / Interaction Flows | Design CareerPathScreen interaction models and detail view integration. | M1 | DONE |
-| 5 | Bug Fix: Stale AI State | Diagnose and fix the interview screen stale AI state on restart. | M1 | DONE |
-| 6 | Unified Day 4 Plan | Compile comprehensive audit findings and ready implementation plan. | M2, M3, M4, M5 | IN_PROGRESS (Subagents: 6464d3bf, f3c36a1b) |
+| 1 | Domain Models & Entities | Domain entities, enums, value objects, DAG validation utils | none | PLANNED |
+| 2 | Isar Data Layer & Storage | Isar collections, mapper, GetIt DI, FakeStorageRepository updates | M1 | PLANNED |
+| 3 | Tavily Search Provider Integration | Tavily search provider adapter, web resource enrichment, fallback logic | M1 | PLANNED |
+| 4 | Riverpod State Management | Notifiers, state classes, provider wiring | M1, M2, M3 | PLANNED |
+| 5 | Presentation UI & DAG Graph | SkillBuilderScreen, SkillDagView, NodeDetailsModal, QuizGrindModal | M4 | PLANNED |
+| 6 | Career Path Synergy & Routing | CareerPathScreen handoff CTA, wizard, router, HomeScreen/ChatSidebar cards | M5 | PLANNED |
+| 7 | E2E & Automated Testing Suite | Unit tests for SkillRoadmapNotifier, SkillSessionIsar, widget tests for SkillBuilderScreen, full test pass | M1-M6 | PLANNED |
 
 ## Interface Contracts
-- **Node Expansion Output JSON Contract**: Defined in `plan.md#31`
-- **Pacing Input Model**: Defined in `plan.md#42`
-- **Progression State Transitions**: Defined in `plan.md#41`
+
+### Domain Entities
+- `NodeState`: Enum (`notStarted`, `inProgress`, `completed`, `skipped`).
+- `SkillNode`: Immutable entity with `id`, `title`, `description`, `estimatedHours`, `state`, `prerequisiteIds`, `resources` (`List<SkillResource>`), `keyTopics`, `quizQuestions`. Getter `bool isUnlocked(Map<String, SkillNode> lookup)`.
+- `SkillRoadmap`: Immutable entity with `id`, `sessionId`, `targetSkill`, `targetRole`, `nodes` (`Map<String, SkillNode>`), `createdAt`, `updatedAt`. Methods: `copyWithNodeState(...)`, `calculateProgress()`.
+- `SkillSession`: Immutable entity with `id`, `title`, `targetRole`, `weeklyHourBudget`, `experienceLevel`, `webSearchEnabled`, `roadmap`, `createdAt`, `updatedAt`.
+
+### Isar Storage Contract
+- `SkillSessionIsar`: `@collection` with fast-hashed `id` (int), `sessionId` (String `@Index(unique: true)`), title, targetRole, weeklyHourBudget, experienceLevel, webSearchEnabled, createdAt, updatedAt, `roadmap` (`SkillRoadmapIsar?`).
+- `SkillRoadmapIsar`: `@embedded` schema holding roadmap metadata and serialized JSON or embedded node list.
+
+### Riverpod Application State
+- `SkillSessionNotifier`: State notifier managing active sessions, listing sessions, switching session, creating session, deleting session.
+- `SkillRoadmapNotifier`: State notifier managing active roadmap, updating node state (`mutatingNodeState`), unlocking downstream nodes, running quiz/grind, refreshing resources.
+
+## Code Layout
+- `lib/features/skill_builder/domain/entities/node_state.dart`
+- `lib/features/skill_builder/domain/entities/skill_resource.dart`
+- `lib/features/skill_builder/domain/entities/skill_node.dart`
+- `lib/features/skill_builder/domain/entities/skill_roadmap.dart`
+- `lib/features/skill_builder/domain/entities/skill_session.dart`
+- `lib/features/skill_builder/data/models/skill_session_isar.dart`
+- `lib/features/skill_builder/data/models/skill_roadmap_isar.dart`
+- `lib/features/skill_builder/data/repositories/tavily_search_adapter.dart`
+- `lib/features/skill_builder/application/notifiers/skill_roadmap_notifier.dart`
+- `lib/features/skill_builder/application/notifiers/skill_session_notifier.dart`
+- `lib/features/skill_builder/presentation/screens/skill_builder_screen.dart`
+- `lib/features/skill_builder/presentation/screens/skill_builder_wizard.dart`
+- `lib/features/skill_builder/presentation/widgets/skill_dag_view.dart`
+- `lib/features/skill_builder/presentation/widgets/node_details_modal.dart`
+- `lib/features/skill_builder/presentation/widgets/quiz_grind_modal.dart`

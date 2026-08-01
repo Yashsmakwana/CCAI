@@ -11,12 +11,12 @@ class DioClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          // Ensure authorization headers are protected from log leaks
-          if (options.headers.containsKey('Authorization')) {
-            final authVal = options.headers['Authorization'] as String?;
-            if (authVal != null && authVal.length > 10) {
-              // Valid header present
-            }
+          // Sanitize auth headers before any logging — real request is untouched.
+          if (options.extra['_logged'] != true &&
+              options.headers.containsKey('Authorization')) {
+            final sanitized = Map<String, dynamic>.from(options.headers);
+            sanitized['Authorization'] = 'Bearer ***REDACTED***';
+            options.extra['_sanitizedHeaders'] = sanitized;
           }
           return handler.next(options);
         },

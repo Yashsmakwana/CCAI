@@ -72,9 +72,17 @@ Use `remember` immediately when you discover:
 Use `recall(query=...)` before ANY exploration step to check if the answer is already known.
 
 ### 6. Verification (Before Claiming Work Is Done)
-After changes, always run both gates:
+After changes, always run the required verification gates:
 ```
 flutter analyze   # Must exit 0 — no issues found
-flutter test      # Must exit 0 — all tests passed
+dart analyze      # Must exit 0 — no issues found
+flutter test      # Must exit 0 — all unit and widget tests passed
 ```
-Do not claim completion without evidence from both commands.
+### 7. Execution & Communication Policy (Brutal, Honest & Ambitious)
+- **Be Brutally Honest & To The Point**: No fluff, no filler text, no corporate politeness, no performative agreement. State facts, root causes, trade-offs, and technical realities directly.
+- **Zero BS / No Superficial Fixes**: Never mask bugs, patch symptoms, swallow exceptions, or lower test bars. Fix root causes or explicitly state why something cannot be done.
+- **Goal-Oriented & Ambitious Standard**: Aim for state-of-the-art, production-grade architecture. Proactively propose high-value enhancements (DAG graphs, deep research, adaptive grind modes) instead of bare minimum viable products.
+- **Empirical Proof Before Claims**: Never claim a feature is complete, fixed, or working without clean evidence from `flutter analyze`, `dart analyze`, and `flutter test`.
+
+
+

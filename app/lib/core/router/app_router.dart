@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/settings/presentation/ai_settings_screen.dart';
@@ -40,42 +41,45 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       // Home Hub — main landing page
-      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+      GoRoute(
+        path: '/',
+        pageBuilder: (context, state) => _fadePage(const HomeScreen(), state),
+      ),
 
       // Onboarding
       GoRoute(
         path: '/onboarding',
-        builder: (context, state) => const OnboardingScreen(),
+        pageBuilder: (context, state) => _fadePage(const OnboardingScreen(), state),
       ),
 
       // Settings
       GoRoute(
         path: '/settings',
-        builder: (context, state) => const AiSettingsScreen(),
+        pageBuilder: (context, state) => _fadePage(const AiSettingsScreen(), state),
       ),
 
       // Career Path Generator flow
       GoRoute(
         path: '/career-path',
-        builder: (context, state) => const InterviewScreen(),
+        pageBuilder: (context, state) => _fadePage(const InterviewScreen(), state),
       ),
       GoRoute(
         path: '/path',
-        builder: (context, state) => const CareerPathScreen(),
+        pageBuilder: (context, state) => _fadePage(const CareerPathScreen(), state),
         routes: [
           GoRoute(
             path: 'node/:nodeId',
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final nodeId = state.pathParameters['nodeId']!;
-              return NodeDetailsScreen(nodeId: nodeId);
+              return _fadePage(NodeDetailsScreen(nodeId: nodeId), state);
             },
           ),
           // Per-path version archive
           GoRoute(
             path: 'archive/:sessionId',
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final sessionId = state.pathParameters['sessionId']!;
-              return VersionArchiveScreen(sessionId: sessionId);
+              return _fadePage(VersionArchiveScreen(sessionId: sessionId), state);
             },
           ),
         ],
@@ -84,20 +88,31 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Job Hunter
       GoRoute(
         path: '/job-hunter',
-        builder: (context, state) => const JobHunterHubScreen(),
+        pageBuilder: (context, state) => _fadePage(const JobHunterHubScreen(), state),
       ),
 
       // Deep Research Agent
       GoRoute(
         path: '/deep-research',
-        builder: (context, state) => const DeepResearchScreen(),
+        pageBuilder: (context, state) => _fadePage(const DeepResearchScreen(), state),
       ),
 
       // Global Archive
       GoRoute(
         path: '/archive',
-        builder: (context, state) => const VersionArchiveScreen(),
+        pageBuilder: (context, state) => _fadePage(const VersionArchiveScreen(), state),
       ),
     ],
   );
 });
+
+/// Returns a [CustomTransitionPage] with a smooth fade transition.
+CustomTransitionPage<void> _fadePage(Widget child, GoRouterState state) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 300),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+        FadeTransition(opacity: animation, child: child),
+  );
+}

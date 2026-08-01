@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'dart:ui';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
@@ -267,7 +268,6 @@ class _FeatureCardState extends State<_FeatureCard> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final borderColor = isDark ? const Color(0xFF1F2937) : const Color(0xFFE5E7EB);
-    final surfaceColor = isDark ? const Color(0xFF111827) : const Color(0xFFF9FAFB);
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
@@ -278,92 +278,126 @@ class _FeatureCardState extends State<_FeatureCard> {
       onTapCancel: () => setState(() => _isPressed = false),
       child: AnimatedScale(
         scale: _isPressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 100),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 100),
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: _isPressed
-                ? widget.accentColor.withAlpha(isDark ? 15 : 8)
-                : surfaceColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: _isPressed ? widget.accentColor.withAlpha(100) : borderColor,
-              width: 1.5,
-            ),
-          ),
-          child: Row(
-            children: [
-              // Icon Container
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: widget.accentColor.withAlpha(25),
-                  borderRadius: BorderRadius.circular(12),
+        duration: const Duration(milliseconds: 120),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                // Glassmorphism base: semi-transparent surface
+                color: _isPressed
+                    ? widget.accentColor.withAlpha(isDark ? 20 : 12)
+                    : (isDark
+                        ? const Color(0xFF111827).withAlpha(200)
+                        : const Color(0xFFF9FAFB).withAlpha(210)),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: _isPressed
+                      ? widget.accentColor.withAlpha(120)
+                      : borderColor,
+                  width: 1.5,
                 ),
-                child: Icon(
-                  widget.icon,
-                  color: widget.accentColor,
-                  size: 22,
-                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.accentColor.withAlpha(_isPressed ? 30 : 10),
+                    blurRadius: _isPressed ? 20 : 10,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withAlpha(isDark ? 60 : 20),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+                // Gradient overlay on press
+                gradient: _isPressed
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          widget.accentColor.withAlpha(isDark ? 18 : 10),
+                          Colors.transparent,
+                        ],
+                      )
+                    : null,
               ),
-              const SizedBox(width: 16),
-              // Text
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+              child: Row(
+                children: [
+                  // Icon Container
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: widget.accentColor.withAlpha(25),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      widget.icon,
+                      color: widget.accentColor,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Text
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            widget.title,
-                            style: GoogleFonts.jetBrainsMono(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        if (widget.badgeText != null) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                            decoration: BoxDecoration(
-                              color: widget.accentColor.withAlpha(20),
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: widget.accentColor.withAlpha(60)),
-                            ),
-                            child: Text(
-                              widget.badgeText!,
-                              style: GoogleFonts.jetBrainsMono(
-                                fontSize: 8,
-                                fontWeight: FontWeight.bold,
-                                color: widget.accentColor,
-                                letterSpacing: 0.8,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                widget.title,
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
+                            if (widget.badgeText != null) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                decoration: BoxDecoration(
+                                  color: widget.accentColor.withAlpha(20),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: widget.accentColor.withAlpha(60)),
+                                ),
+                                child: Text(
+                                  widget.badgeText!,
+                                  style: GoogleFonts.jetBrainsMono(
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.bold,
+                                    color: widget.accentColor,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          widget.subtitle,
+                          style: GoogleFonts.jetBrainsMono(
+                            fontSize: 11,
+                            color: theme.fgMuted,
                           ),
-                        ],
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.subtitle,
-                      style: GoogleFonts.jetBrainsMono(
-                        fontSize: 11,
-                        color: theme.fgMuted,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: theme.fgSubtle,
+                    size: 20,
+                  ),
+                ],
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: theme.fgSubtle,
-                size: 20,
-              ),
-            ],
+            ),
           ),
         ),
       ),

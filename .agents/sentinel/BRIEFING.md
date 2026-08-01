@@ -1,23 +1,24 @@
-# BRIEFING — 2026-07-31T12:18:18Z
+# BRIEFING — 2026-08-01T20:09:40Z
 
 ## Mission
-Monitor project progress, run sentinel crons, maintain user state, and dispatch orchestrator and victory auditor.
+Supervise the Skill Builder Agent implementation in CCAI, run progress/liveness monitoring crons, start orchestrator, trigger mandatory Victory Audit on victory claim.
 
 ## 🔒 My Identity
 - Archetype: sentinel
 - Working directory: D:\Projects\CCAI\.agents\sentinel
-- Orchestrator: 20ce2cfa-2e44-46d8-b3e0-c77fcec6fdaa
-- Victory Auditor: to be spawned on victory claim
+- Orchestrator: 91ddc7a0-d6a6-47a9-8859-bea5515a8bff
+- Victory Auditor: TBD
 
 ## 🔒 Key Constraints
 - No technical decisions — relay only
 - Victory Audit is MANDATORY before reporting completion
-- Must not write code, analyze problems, or make any technical decisions
+- Must specify ORIGINAL_REQUEST.md in Victory Auditor prompt
+- Project working directory: D:\Projects\CCAI\app
 
 ## User Context
-- **Last user request**: Execute comprehensive production-grade pass across CCAI app (debugging, UI/UX polish, security hardening, CI/CD verification).
+- **Last user request**: Build a production-grade Skill Builder Agent in CareerCraft AI (CCAI) with DAG-based skill roadmaps, Tavily web search grounding, Isar persistence, and Riverpod state management.
 - **Pending clarifications**: none
-- **Delivered results**: none
+- **Delivered results**: Initialized sentinel workflow, ORIGINAL_REQUEST.md, and spawned Project Orchestrator (91ddc7a0-d6a6-47a9-8859-bea5515a8bff).
 
 ## Project Status
 - **Phase**: in progress
@@ -28,4 +29,5 @@ Monitor project progress, run sentinel crons, maintain user state, and dispatch 
 - **Retry count**: 0
 
 ## Artifact Index
-- D:\Projects\CCAI\.agents\ORIGINAL_REQUEST.md — Original User Request
+- D:\Projects\CCAI\.agents\ORIGINAL_REQUEST.md — Verbatim user request record
+- D:\Projects\CCAI\.agents\sentinel\BRIEFING.md — Sentinel state and constraints index

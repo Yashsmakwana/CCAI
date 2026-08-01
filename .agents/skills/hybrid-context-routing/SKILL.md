@@ -58,6 +58,9 @@ Call `recall(query=...)` **before** any exploration step.
 ## Verification Gate (Required Before Completion)
 ```bash
 flutter analyze   # Exit code 0, "No issues found"
+dart analyze      # Exit code 0, "No issues found"
 flutter test      # Exit code 0, "All tests passed"
 ```
-Do not report work as done without both gates passing.
+Do not report work as done without all verification gates passing.
+
+

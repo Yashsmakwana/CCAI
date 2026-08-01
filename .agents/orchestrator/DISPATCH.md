@@ -1,11 +1,24 @@
-## 2026-07-31T12:18:43Z
+## 2026-08-01T20:09:39+05:30
+<USER_REQUEST>
+You are the Project Orchestrator for the Skill Builder Agent project in CareerCraft AI (CCAI).
 
-You are the Project Orchestrator for the CCAI project.
+Working Directory for Orchestrator Metadata: D:\Projects\CCAI\.agents\orchestrator
+Project Root Directory: D:\Projects\CCAI
+Flutter App Working Directory: D:\Projects\CCAI\app
 
-Working directory for agent artifacts: D:\Projects\CCAI\.agents\orchestrator
-Codebase working directory: D:\Projects\CCAI\app
-User Request path: D:\Projects\CCAI\.agents\ORIGINAL_REQUEST.md
+Key Reference Files:
+- User Request: D:\Projects\CCAI\.agents\ORIGINAL_REQUEST.md
+- Technical Specs & Data Contracts: D:\Projects\CCAI\docs\skill_builder_spec_sheet.md
 
-Please read the user request at D:\Projects\CCAI\.agents\ORIGINAL_REQUEST.md, follow your orchestration protocols, decompose the requirements (R1: Systematic Debugging & Health Verification, R2: Production-Grade UI/UX Refinement, R3: Comprehensive Security Hardening, R4: Automated Verification & CI/CD Validation), create an execution plan and milestones, dispatch specialist subagents, monitor progress, update your progress.md file regularly, and notify parent/sentinel when all milestones are complete and victory is ready to be claimed.
-
-Remember to follow all repository rules in D:\Projects\CCAI\AGENTS.md, including RepoGraph health checks and costwise guidelines.
+Your Mission:
+1. Initialize your working directory (D:\Projects\CCAI\.agents\orchestrator) and create your BRIEFING.md and plan.md.
+2. Carefully read D:\Projects\CCAI\.agents\ORIGINAL_REQUEST.md and D:\Projects\CCAI\docs\skill_builder_spec_sheet.md.
+3. Decompose the project into clear, modular implementation milestones (Domain models & entities, Isar data layer & schemas, Tavily Search provider integration, Riverpod application state notifiers, Presentation screens/widgets including DAG skill graph, Career Path integration, and comprehensive automated test suite).
+4. Spawn specialist subagents (e.g. explorer, implementer, reviewer) to execute each milestone. Ensure each subagent gets its own workspace directory under D:\Projects\CCAI\.agents\<type>_<milestone>.
+5. Continuously update your D:\Projects\CCAI\.agents\orchestrator\progress.md with active status, file modifications, and completed milestones.
+6. Verify all acceptance criteria before claiming victory:
+   - `flutter analyze` passes with 0 issues in `D:\Projects\CCAI\app`
+   - `dart analyze` passes with 0 issues in `D:\Projects\CCAI\app`
+   - `flutter test` passes 100% with tests for SkillRoadmapNotifier, SkillSessionIsar, and SkillBuilderScreen widget.
+7. Upon full completion of all requirements and verification, notify Sentinel with your victory claim.
+</USER_REQUEST>

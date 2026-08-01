@@ -1,76 +1,69 @@
-# BRIEFING — 2026-07-31T12:35:45Z
+# BRIEFING — 2026-08-01T20:35:50+05:30
 
 ## Mission
-Orchestrate end-to-end execution of CCAI application enhancements: Systematic Debugging (R1), Production-Grade UI/UX Refinement (R2), Comprehensive Security Hardening (R3), and Automated Verification & CI/CD Validation (R4).
+Orchestrate the Skill Builder Agent development in CareerCraft AI (CCAI) across all layers: models, Isar persistence, Tavily search integration, Riverpod notifiers, UI/DAG visualization, Career Path integration, and automated test suite.
 
 ## 🔒 My Identity
-- Archetype: teamwork_project_orchestrator
+- Archetype: self
 - Roles: orchestrator, user_liaison, human_reporter, successor
 - Working directory: D:\Projects\CCAI\.agents\orchestrator
-- Original parent: top-level
-- Original parent conversation ID: 76246e2a-3e60-4596-9c55-f27be99a1124
+- Original parent: 55525778-9d19-4db6-99c3-dab7cf5fbcb1
+- Original parent conversation ID: 55525778-9d19-4db6-99c3-dab7cf5fbcb1
 
 ## 🔒 My Workflow
-- **Pattern**: Project
+- **Pattern**: Project Pattern (Orchestrator → Explorers/Spec Miners → Sub-orchestrators / Worker / Reviewer / Challenger / Auditor)
 - **Scope document**: D:\Projects\CCAI\PROJECT.md
-1. **Decompose**: Survey codebase via 3 parallel Explorers, extract Feature Inventory into PROJECT.md, define Milestones (M1..M4) and interface contracts.
-2. **Dispatch & Execute**:
-   - **Direct (iteration loop)**: Explorer → Worker → Reviewer / Challenger / Auditor loop per milestone.
-   - **Delegate (sub-orchestrator)**: Spawn sub-orchestrators for milestones or dual tracks.
-3. **On failure**: Retry → Replace → Skip → Redistribute → Redesign → Escalate.
-4. **Succession**: Self-succeed at 20 spawns, write handoff.md, spawn successor.
+1. **Decompose**: Milestone 1 DONE. Milestone 2 (Isar Data Layer & Storage) in progress.
+2. **Dispatch & Execute**: Iteration loop (Explorer -> Worker -> Reviewers -> Challengers -> Forensic Auditor -> Gate).
+3. **On failure**: Retry -> Replace -> Skip -> Redistribute -> Redesign -> Escalate.
+4. **Succession**: Self-succeed at 20 subagent spawns. Write handoff.md, cancel crons, spawn successor.
 - **Work items**:
-  1. Survey & Feature Inventory [done]
-  2. M1: Systematic Debugging & Health Verification [in-progress]
-  3. M2: Comprehensive Security Hardening [pending]
-  4. M3: Production-Grade UI/UX Refinement [pending]
-  5. M4: Automated Verification & CI/CD Validation [pending]
-  6. E2E Testing Track [in-progress]
-- **Current phase**: 1 (Implementation M1 & E2E Testing Track)
-- **Current focus**: Monitoring M1 Sub-Orchestrator and E2E Testing Track Orchestrator
+  1. Survey & Initial Specification Mining [done]
+  2. M1: Domain Models & Entities [done]
+  3. M2: Isar Data Layer & Schemas [in-progress]
+  4. M3: Tavily Search Provider Integration [pending]
+  5. M4: Riverpod State Notifiers [pending]
+  6. M5: Presentation Screens & DAG Graph [pending]
+  7. M6: Career Path Synergy & Routing [pending]
+  8. M7: E2E & Automated Test Suite [pending]
+- **Current phase**: 1 (Implementation Track — Milestone 2)
+- **Current focus**: Exploration & spec mining for Isar collection models (`SkillSessionIsar`, `SkillRoadmapIsar`, `SkillNodeIsar`), repository persistence methods, GetIt DI, and FakeStorageRepository doubles.
 
 ## 🔒 Key Constraints
 - NEVER write, modify, or create source code files directly.
-- NEVER run build/test commands directly — require workers to do so.
-- NEVER investigate or explore problem at code level — dispatch Explorers.
-- Audit failure is a BINARY VETO — violation means failure, no exceptions.
-- Follow D:\Projects\CCAI\AGENTS.md rules (RepoGraph 0 layer violations & 100/100 health score, costwise guidelines).
+- NEVER run build/test commands yourself — require workers to do so.
+- NEVER investigate or explore the problem at the code level — dispatch Explorers.
+- Verification gates must pass: flutter analyze (0 issues), dart analyze (0 issues), flutter test (100% passing).
+- Zero tolerance for cheating or unverified assertions. Forensic Auditor mandatory before milestone sign-off.
 
 ## Current Parent
-- Conversation ID: 76246e2a-3e60-4596-9c55-f27be99a1124
-- Updated: 2026-07-31T12:18:43Z
+- Conversation ID: 55525778-9d19-4db6-99c3-dab7cf5fbcb1
+- Updated: 2026-08-01T20:35:50+05:30
 
 ## Key Decisions Made
-- Completed Step 0 Survey phase with 3 parallel Explorers.
-- Created PROJECT.md with 22-item Feature Inventory mapped to M1..M4.
-- Dispatched M1 Sub-Orchestrator (`9acb0060-d3dd-4d3e-b15e-9c34a1e3fb92`) for Systematic Debugging & Health.
-- Dispatched E2E Testing Track Orchestrator (`e93ddb96-5bb5-4773-9be1-b7e65b7eae9a`) for requirement-driven testing.
+- Milestone 1 signed off (GATE PASS).
+- Dispatched M2 Schema Explorer and M2 Storage & DI Spec Miner.
 
 ## Team Roster
 | Agent | Type | Work Item | Status | Conv ID |
 |-------|------|-----------|--------|---------|
-| explorer_survey_1 | teamwork_preview_explorer | Architecture & Infra Survey | completed | befe80b8-c45f-42fb-9e44-e2e5727f96e0 |
-| spec_miner_survey_2 | teamwork_preview_spec_miner | Requirements & Specs Survey | completed | 4923d5e8-2724-499d-94ea-20234e8a6dc5 |
-| explorer_survey_3 | teamwork_preview_explorer | Health & Static Analysis Survey | completed | 479442fc-6104-46d6-ad47-6c063235c1a0 |
-| sub_orch_m1 | self | Milestone 1 (Debugging & Health) | in-progress | 9acb0060-d3dd-4d3e-b15e-9c34a1e3fb92 |
-| sub_orch_e2e | self | E2E Testing Track | in-progress | e93ddb96-5bb5-4773-9be1-b7e65b7eae9a |
+| m2_1 | teamwork_preview_explorer | Isar Collection Schemas & Mappers | in-progress | 534cf4bc-a819-4d07-a5ea-abaa372e0426 |
+| m2_2 | teamwork_preview_spec_miner | Storage Repo, DI & Fake Storage | in-progress | 2bba03b3-cf5b-4c94-a2b7-8af141c8b403 |
 
 ## Succession Status
 - Succession required: no
-- Spawn count: 5 / 20
-- Pending subagents: 9acb0060-d3dd-4d3e-b15e-9c34a1e3fb92, e93ddb96-5bb5-4773-9be1-b7e65b7eae9a
+- Spawn count: 16 / 20
+- Pending subagents: 534cf4bc-a819-4d07-a5ea-abaa372e0426, 2bba03b3-cf5b-4c94-a2b7-8af141c8b403
 - Predecessor: none
 - Successor: not yet spawned
 
 ## Active Timers
-- Heartbeat cron: task-11
+- Heartbeat cron: 91ddc7a0-d6a6-47a9-8859-bea5515a8bff/task-7
 - Safety timer: none
 
 ## Artifact Index
-- D:\Projects\CCAI\.agents\ORIGINAL_REQUEST.md — Original User Request
-- D:\Projects\CCAI\PROJECT.md — Global architecture, feature inventory, milestones, contracts
-- D:\Projects\CCAI\.agents\orchestrator\DISPATCH.md — Dispatch log
-- D:\Projects\CCAI\.agents\orchestrator\BRIEFING.md — Persistent working memory index
-- D:\Projects\CCAI\.agents\orchestrator\progress.md — Progress log & heartbeat checkpoint
-- D:\Projects\CCAI\.agents\sub_orch_m1\SCOPE.md — Milestone 1 Scope
-- D:\Projects\CCAI\.agents\sub_orch_e2e\SCOPE.md — E2E Track Scope
+- D:\Projects\CCAI\PROJECT.md — Master project specification & feature inventory
+- D:\Projects\CCAI\.agents\orchestrator\BRIEFING.md — Persistent memory index
+- D:\Projects\CCAI\.agents\orchestrator\progress.md — Liveness & progress log
+- D:\Projects\CCAI\.agents\orchestrator\plan.md — High-level orchestration plan
+- D:\Projects\CCAI\.agents\orchestrator\GATE_STATUS.md — Gate verdicts log
