@@ -72,10 +72,10 @@ Use `remember` immediately when you discover:
 Use `recall(query=...)` before ANY exploration step to check if the answer is already known.
 
 ### 6. Verification (Before Claiming Work Is Done)
-After changes, always run the required verification gates:
+After changes, always run the required verification gates. **You MUST run `dart analyze` whenever running `flutter analyze`**:
 ```
 flutter analyze   # Must exit 0 — no issues found
-dart analyze      # Must exit 0 — no issues found
+dart analyze      # Must exit 0 — no issues found (ALWAYS run alongside flutter analyze)
 flutter test      # Must exit 0 — all unit and widget tests passed
 ```
 ### 7. Execution & Communication Policy (Brutal, Honest & Ambitious)

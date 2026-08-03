@@ -1,4 +1,4 @@
-﻿
+
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +19,20 @@ import '../../helpers/fake_storage_repository.dart';
 
 class FakeSearchProvider implements TavilySearchProvider {
   @override
+  int get totalCreditsSpent => 0;
+
+  @override
   Future<List<Map<String, String>>> search(String query, {int limit = 5}) async => const [];
+
+  @override
+  Future<TavilySearchResponse> searchDetailed(
+    String query, {
+    int limit = 5,
+    String searchDepth = 'basic',
+    int max429Retries = 3,
+  }) async {
+    return TavilySearchResponse.success(results: const [], creditsUsed: 0);
+  }
 }
 
 class MockAIProviderClient implements AIProviderClient {
